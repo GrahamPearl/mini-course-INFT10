@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delphi Selection Lab | Grade 10 IT (South Africa CAPS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            delphi: {
+              red: '#E11D48',
+              crimson: '#BE123C',
+              dark: '#0B1120',
+              panel: '#111827',
+              card: '#1E293B',
+              border: '#334155',
+              accent: '#38BDF8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbars & IDE styling */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+    .code-editor-wrap {
+      position: relative;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .code-textarea, .code-highlight {
+      margin: 0;
+      padding: 16px;
+      border: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+    }
+
+    .code-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: #38BDF8;
+      resize: none;
+      z-index: 2;
+      outline: none;
+    }
+    html:not(.dark) .code-textarea {
+      caret-color: #E11D48;
+    }
+
+    .code-highlight {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      min-height: 100%;
+    }
+
+    /* Syntax Token Colors */
+    .tok-kw { color: #F43F5E; font-weight: 600; }
+    .tok-type { color: #38BDF8; font-weight: 600; }
+    .tok-func { color: #FBBF24; }
+    .tok-str { color: #34D399; }
+    .tok-num { color: #C084FC; }
+    .tok-com { color: #64748B; font-style: italic; }
+    .tok-op { color: #F472B6; }
+
+    html:not(.dark) .tok-kw { color: #BE123C; font-weight: 700; }
+    html:not(.dark) .tok-type { color: #0284C7; font-weight: 600; }
+    html:not(.dark) .tok-func { color: #B45309; }
+    html:not(.dark) .tok-str { color: #047857; }
+    html:not(.dark) .tok-num { color: #7E22CE; }
+    html:not(.dark) .tok-com { color: #64748B; font-style: italic; }
+    html:not(.dark) .tok-op { color: #DB2777; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-delphi-dark dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-rose-500/30">
+
+  <!-- Top RAD Studio / Delphi Inspired Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-delphi-panel/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 flex items-center justify-center shadow-lg shadow-rose-600/20 text-white font-mono font-extrabold text-lg shrink-0">
+          D10
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">Delphi Selection Lab</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+              CAPS Grade 10 IT
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Decision Making: <code class="font-mono text-rose-500">IF...THEN...ELSE</code> &amp; <code class="font-mono text-sky-500">CASE...OF</code></p>
+        </div>
+      </div>
+
+      <!-- Navigation Pills (Desktop) -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200 dark:border-slate-800" aria-label="Main sections">
+        <button onclick="switchTab('if-lesson')" id="nav-if-lesson" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          1. IF...THEN...ELSE
+        </button>
+        <button onclick="switchTab('case-lesson')" id="nav-case-lesson" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          2. CASE...OF
+        </button>
+        <button onclick="switchTab('sandbox')" id="nav-sandbox" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          3. Delphi Sandbox
+        </button>
+        <button onclick="switchTab('practice')" id="nav-practice" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          4. Practice &amp; Challenges
+          <span id="badge-score" class="px-1.5 py-0.2 rounded-md bg-rose-500/20 text-rose-500 text-[10px] font-bold">0/4</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('sandbox')" class="md:hidden px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold shadow">
+          Run IDE
+        </button>
+        <button id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark IDE Theme" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <svg id="icon-sun" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom-of-Header Navigation Bar -->
+    <div class="md:hidden flex overflow-x-auto gap-1.5 px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70">
+      <button onclick="switchTab('if-lesson')" id="mnav-if-lesson" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">1. IF...ELSE</button>
+      <button onclick="switchTab('case-lesson')" id="mnav-case-lesson" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">2. CASE...OF</button>
+      <button onclick="switchTab('sandbox')" id="mnav-sandbox" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">3. Delphi Sandbox</button>
+      <button onclick="switchTab('practice')" id="mnav-practice" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">4. Practice (0/4)</button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: LESSON - IF ... THEN ... ELSE ...                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-if-lesson" class="tab-section space-y-8">
+      <!-- Hero Banner -->
+      <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-rose-950 text-white border border-slate-700/80 shadow-xl relative overflow-hidden">
+        <div class="max-w-3xl relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-300 text-xs font-semibold mb-3">
+            <span>Term 2 &amp; 3 • CAPS Topic: Solution Development</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Conditional Selection: <span class="text-rose-400 font-mono">IF ... THEN ... ELSE</span></h2>
+          <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+            In Delphi, programs execute sequentially from top to bottom unless we use <strong>selection structures</strong>. An <code class="font-mono text-rose-300">IF</code> statement tests a <strong>Boolean expression</strong> (which evaluates to <code class="font-mono text-sky-300">True</code> or <code class="font-mono text-sky-300">False</code>) to decide which code block runs.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button onclick="loadSampleIntoSandbox('passFail')" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-rose-600/25 transition-all flex items-center gap-2">
+              <span>Try Pass/Fail Example in IDE</span>
+              <span>→</span>
+            </button>
+            <button onclick="loadSampleIntoSandbox('nscLevels')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition-all">
+              Try Matric Levels (Nested IF)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Forms of IF Statements -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Card 1: Single Selection -->
+        <div class="rounded-2xl p-5 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-500">Form 1 • Single Branch</span>
+            <h3 class="text-lg font-bold mt-1">Simple <code class="font-mono">IF ... THEN</code></h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2">
+              Executes an action <strong>only if</strong> the condition is <code class="font-mono">True</code>. If <code class="font-mono">False</code>, Delphi skips it completely.
+            </p>
+            <pre class="mt-4 p-3.5 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs overflow-x-auto border border-slate-800"><code><span class="tok-kw">if</span> iSpeed &gt; <span class="tok-num">120</span> <span class="tok-kw">then</span>
+  <span class="tok-func">ShowMessage</span>(<span class="tok-str">'Speeding fine!'</span>);</code></pre>
+          </div>
+          <p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400">Notice the semicolon <code class="font-mono">;</code> ends the single statement.</p>
+        </div>
+
+        <!-- Card 2: Two-way Selection -->
+        <div class="rounded-2xl p-5 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-500">Form 2 • Two-Way Branch</span>
+            <h3 class="text-lg font-bold mt-1"><code class="font-mono">IF ... THEN ... ELSE</code></h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2">
+              Chooses between two mutually exclusive paths. Either the <code class="font-mono">THEN</code> branch runs OR the <code class="font-mono">ELSE</code> branch runs—never both.
+            </p>
+            <pre class="mt-4 p-3.5 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs overflow-x-auto border border-slate-800"><code><span class="tok-kw">if</span> iMark &gt;= <span class="tok-num">50</span> <span class="tok-kw">then</span>
+  <span class="tok-func">ShowMessage</span>(<span class="tok-str">'Passed!'</span>)
+<span class="tok-kw">else</span>
+  <span class="tok-func">ShowMessage</span>(<span class="tok-str">'Write rewrite.'</span>);</code></pre>
+          </div>
+          <div class="mt-3 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-600 dark:text-amber-300 font-medium">
+            ⚠️ Golden Rule: <strong>NEVER</strong> put a <code class="font-mono">;</code> right before <code class="font-mono">else</code>!
+          </div>
+        </div>
+
+        <!-- Card 3: Compound Statements -->
+        <div class="rounded-2xl p-5 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-500">Form 3 • Multiple Statements</span>
+            <h3 class="text-lg font-bold mt-1"><code class="font-mono">BEGIN ... END</code> Blocks</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2">
+              If more than one line must execute inside a branch, wrap them in <code class="font-mono">begin ... end</code>.
+            </p>
+            <pre class="mt-4 p-3.5 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs overflow-x-auto border border-slate-800"><code><span class="tok-kw">if</span> rTotal &gt;= <span class="tok-num">500</span> <span class="tok-kw">then</span>
+<span class="tok-kw">begin</span>
+  rDiscount := rTotal * <span class="tok-num">0.10</span>;
+  rTotal := rTotal - rDiscount;
+<span class="tok-kw">end</span>
+<span class="tok-kw">else</span>
+  rDiscount := <span class="tok-num">0</span>;</code></pre>
+          </div>
+          <p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400">Notice <code class="font-mono">end</code> before <code class="font-mono">else</code> also has <strong>no semicolon</strong>!</p>
+        </div>
+      </div>
+
+      <!-- Relational & Logical Operators Reference + Classic Grade 10 Pitfalls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Operators Table -->
+        <div class="lg:col-span-7 rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="text-base sm:text-lg font-bold mb-1">Relational &amp; Logical Operators in Delphi</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Essential symbols examined in Grade 10 Paper 1 (Practical) and Paper 2 (Theory).</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                  <th class="py-2 pr-3">Operator</th>
+                  <th class="py-2 pr-3">Meaning</th>
+                  <th class="py-2">Delphi Example</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-xs">
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-rose-500">=  /  &lt;&gt;</td>
+                  <td class="py-2.5 pr-3 font-sans">Equal to / Not equal to</td>
+                  <td class="py-2.5 text-slate-600 dark:text-slate-300">cGrade &lt;&gt; 'F'</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-rose-500">&lt;, &gt;, &lt;=, &gt;=</td>
+                  <td class="py-2.5 pr-3 font-sans">Less, Greater, Less/Equal, Greater/Equal</td>
+                  <td class="py-2.5 text-slate-600 dark:text-slate-300">iMark &gt;= 80</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-sky-500">AND</td>
+                  <td class="py-2.5 pr-3 font-sans">Both conditions must be True</td>
+                  <td class="py-2.5 text-slate-600 dark:text-slate-300">(iAge &gt;= 16) <span class="tok-kw">and</span> (bHasID)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-sky-500">OR</td>
+                  <td class="py-2.5 pr-3 font-sans">At least one condition is True</td>
+                  <td class="py-2.5 text-slate-600 dark:text-slate-300">(iAge &lt; 12) <span class="tok-kw">or</span> (iAge &gt;= 65)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-sky-500">NOT</td>
+                  <td class="py-2.5 pr-3 font-sans">Reverses True to False (and vice versa)</td>
+                  <td class="py-2.5 text-slate-600 dark:text-slate-300"><span class="tok-kw">not</span> (iMark &lt; 50)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-bold text-emerald-500">IN</td>
+                  <td class="py-2.5 pr-3 font-sans">Checks if ordinal value is in a set/range</td>
+                  <td class="py-2.5 text-slate-600 dark:text-slate-300">iMark <span class="tok-kw">in</span> [50..79]</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-4 p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-700 dark:text-sky-300">
+            <strong>Exam Tip (Brackets!):</strong> Because <code class="font-mono">AND</code> / <code class="font-mono">OR</code> have higher operator precedence than <code class="font-mono">&lt;</code> or <code class="font-mono">=</code> in Delphi, always wrap comparisons in parentheses: <code class="font-mono">(iMark &gt;= 50) and (iMark &lt; 80)</code>.
+          </div>
+        </div>
+
+        <!-- Common Pitfalls -->
+        <div class="lg:col-span-5 rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="text-base sm:text-lg font-bold">Top 3 Grade 10 Exam Mistakes</h3>
+          <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 space-y-1">
+            <div class="text-xs font-bold text-rose-500">1. Semicolon Before ELSE</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Writing <code class="font-mono">ShowMessage('Pass'); else</code> prematurely terminates the <code class="font-mono">IF</code> statement, causing <code class="font-mono">[dcc32 Error] ';' not allowed before 'ELSE'</code>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1">
+            <div class="text-xs font-bold text-amber-500">2. Using := Instead of = in Conditions</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300"><code class="font-mono">:=</code> is for <strong>assignment</strong> (<code class="font-mono">iMark := 50;</code>). Inside an <code class="font-mono">IF</code> condition, use <code class="font-mono">=</code> for <strong>comparison</strong> (<code class="font-mono">if iMark = 50 then</code>).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/25 space-y-1">
+            <div class="text-xs font-bold text-purple-500">3. Forgetting BEGIN ... END</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Without <code class="font-mono">begin...end</code>, only the <strong>first</strong> line after <code class="font-mono">then</code> belongs to the <code class="font-mono">if</code>; the second line runs unconditionally!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: LESSON - CASE ... OF ...                                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-case-lesson" class="tab-section hidden space-y-8">
+      <!-- Hero Banner -->
+      <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 text-white border border-slate-700/80 shadow-xl">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-3">
+            <span>Multi-Way Selection • CAPS Grade 10 IT</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Multi-Way Selection: <span class="text-sky-400 font-mono">CASE ... OF</span></h2>
+          <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+            When you need to compare a <strong>single ordinal variable</strong> (like an <code class="font-mono text-sky-300">Integer</code> or <code class="font-mono text-sky-300">Char</code>) against many specific values or ranges, a <code class="font-mono text-sky-300">CASE</code> statement is cleaner, easier to read, and less error-prone than deeply nested <code class="font-mono text-rose-300">IF...ELSE</code> statements.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button onclick="loadSampleIntoSandbox('loadshedding')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-sky-600/25 transition-all flex items-center gap-2">
+              <span>Try Load-Shedding CASE Example</span>
+              <span>→</span>
+            </button>
+            <button onclick="loadSampleIntoSandbox('vowelChecker')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition-all">
+              Try Char Vowel Checker
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anatomy of CASE & Rules -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="text-base sm:text-lg font-bold mb-2">Anatomy of a Delphi <code class="font-mono text-sky-500">CASE</code> Statement</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-4">
+            Notice that <code class="font-mono">CASE</code> does <strong>not</strong> use <code class="font-mono">BEGIN</code> after <code class="font-mono">OF</code>, yet it <strong>must</strong> close with <code class="font-mono">END;</code>!
+          </p>
+          <pre class="p-4 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs sm:text-[13px] overflow-x-auto border border-slate-800 leading-relaxed"><code><span class="tok-kw">case</span> iMark <span class="tok-kw">of</span>                         <span class="tok-com">// Selector must be ordinal (Integer/Char)</span>
+  <span class="tok-num">80</span>..<span class="tok-num">100</span> : sSymbol := <span class="tok-str">'A (Distinction)'</span>; <span class="tok-com">// Subrange using ..</span>
+  <span class="tok-num">70</span>..<span class="tok-num">79</span>  : sSymbol := <span class="tok-str">'B (Meritorious)'</span>;
+  <span class="tok-num">60</span>..<span class="tok-num">69</span>  : sSymbol := <span class="tok-str">'C (Substantial)'</span>;
+  <span class="tok-num">50</span>..<span class="tok-num">59</span>  : sSymbol := <span class="tok-str">'D (Adequate)'</span>;
+  <span class="tok-num">0</span>..<span class="tok-num">49</span>   : <span class="tok-kw">begin</span>                       <span class="tok-com">// Compound branch uses begin..end</span>
+              sSymbol := <span class="tok-str">'Not Achieved'</span>;
+              bRewrite := <span class="tok-kw">True</span>;
+            <span class="tok-kw">end</span>;
+<span class="tok-kw">else</span>                                    <span class="tok-com">// Optional catch-all if no label matches</span>
+  <span class="tok-func">ShowMessage</span>(<span class="tok-str">'Invalid mark entered!'</span>);
+<span class="tok-kw">end</span>;                                    <span class="tok-com">// Closing END; is compulsory!</span></code></pre>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Ordinal Data Types Rule -->
+          <div class="rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Allowed vs Disallowed Selector Types
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">A <code class="font-mono">CASE</code> selector must be an <strong>ordinal type</strong> (values that can be counted in a sequence):</p>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between">
+                <span class="font-mono font-bold text-emerald-500">Integer, Byte, Word</span>
+                <span class="text-emerald-600 dark:text-emerald-300 font-semibold">✓ Allowed</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between">
+                <span class="font-mono font-bold text-emerald-500">Char (e.g., 'A', '1')</span>
+                <span class="text-emerald-600 dark:text-emerald-300 font-semibold">✓ Allowed</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between">
+                <span class="font-mono font-bold text-emerald-500">Boolean (True / False)</span>
+                <span class="text-emerald-600 dark:text-emerald-300 font-semibold">✓ Allowed</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 flex items-center justify-between">
+                <span class="font-mono font-bold text-rose-500">String &amp; Real (Double)</span>
+                <span class="text-rose-600 dark:text-rose-300 font-semibold">✗ NOT Allowed!</span>
+              </div>
+            </div>
+            <p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+              Need to check a <code class="font-mono">String</code> like <code class="font-mono">'Gauteng'</code> or a <code class="font-mono">Real</code> like <code class="font-mono">12.5</code>? Use <code class="font-mono">IF ... THEN ... ELSE</code>!
+            </p>
+          </div>
+
+          <!-- CASE Labels -->
+          <div class="rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-base font-bold mb-2">Ways to Write Case Labels</h3>
+            <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <li>• <strong>Single constant:</strong> <code class="font-mono text-sky-500">1 : ...</code> or <code class="font-mono text-sky-500">'A' : ...</code></li>
+              <li>• <strong>Comma-separated list:</strong> <code class="font-mono text-sky-500">'A', 'E', 'I', 'O', 'U' : ...</code></li>
+              <li>• <strong>Inclusive subrange:</strong> <code class="font-mono text-sky-500">1..4 : ...</code> or <code class="font-mono text-sky-500">'A'..'Z' : ...</code></li>
+              <li>• <strong>Combined list &amp; range:</strong> <code class="font-mono text-sky-500">1..3, 7, 9 : ...</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table: IF vs CASE -->
+      <div class="rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="text-base sm:text-lg font-bold mb-3">Exam Comparison: When to use <code class="font-mono text-rose-500">IF</code> vs <code class="font-mono text-sky-500">CASE</code>?</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 pr-4">Feature</th>
+                <th class="py-2.5 pr-4 text-rose-500 font-mono">IF ... THEN ... ELSE</th>
+                <th class="py-2.5 text-sky-500 font-mono">CASE ... OF</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              <tr>
+                <td class="py-2.5 pr-4 font-semibold">Data Types Supported</td>
+                <td class="py-2.5 pr-4">Any type (<code class="font-mono">Integer</code>, <code class="font-mono">Real</code>, <code class="font-mono">String</code>, <code class="font-mono">Char</code>, <code class="font-mono">Boolean</code>)</td>
+                <td class="py-2.5">Only <strong>ordinal</strong> types (<code class="font-mono">Integer</code>, <code class="font-mono">Char</code>, <code class="font-mono">Boolean</code>)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-semibold">Complex Conditions</td>
+                <td class="py-2.5 pr-4">Can test multiple variables with <code class="font-mono">AND</code> / <code class="font-mono">OR</code></td>
+                <td class="py-2.5">Tests only <strong>one</strong> selector expression against constant labels</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-semibold">Readability for Menus</td>
+                <td class="py-2.5 pr-4">Gets cluttered with many nested <code class="font-mono">else if</code> blocks</td>
+                <td class="py-2.5">Very clean and readable for menus, grades, and ranges</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: INTERACTIVE DELPHI SANDBOX & EXECUTION REPORTER            -->
+    <!-- ===================================================================== -->
+    <section id="tab-sandbox" class="tab-section hidden space-y-5">
+      <!-- Sandbox Toolbar -->
+      <div class="rounded-2xl p-4 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="sample-select" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Load Sample:</label>
+          <select id="sample-select" onchange="loadSelectedSample()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option value="passFail">1. Pass or Fail (IF ... THEN ... ELSE)</option>
+            <option value="nscLevels">2. SA Matric Achievement Levels 1–7 (Nested IF)</option>
+            <option value="loadshedding">3. Eskom Load-Shedding Stage Alert (CASE ... OF)</option>
+            <option value="vowelChecker">4. Vowel or Consonant Checker (CASE + Char + UpCase)</option>
+            <option value="cinemaFare">5. Gautrain / Cinema Discount (Logical AND / OR)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="resetCurrentSample()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Reset Code
+          </button>
+          <button onclick="runSandboxCode()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Run Program (F9)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main IDE Split Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left 7 Cols: Delphi Code Editor -->
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#0D1322] shadow-md flex flex-col">
+          <!-- Editor Tab Header -->
+          <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span class="ml-2 font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">frmMain_u.pas — btnExecuteClick</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400">Object Pascal (Delphi)</span>
+          </div>
+
+          <!-- Simulated VCL Form Input Strip -->
+          <div id="vcl-inputs-bar" class="px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
+              VCL Form Inputs:
+            </span>
+            <div class="flex items-center gap-1.5">
+              <label for="vcl-edtInput" class="font-mono text-xs text-slate-500 dark:text-slate-400">edtInput.Text =</label>
+              <input id="vcl-edtInput" type="text" value="76" class="w-24 px-2.5 py-1 rounded-lg font-mono text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="vcl-edtSecond" class="font-mono text-xs text-slate-500 dark:text-slate-400">edtSecond.Text =</label>
+              <input id="vcl-edtSecond" type="text" value="15" class="w-24 px-2.5 py-1 rounded-lg font-mono text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Change values &amp; click Run!</span>
+          </div>
+
+          <!-- Code Editor with Line Numbers & Live Highlighting -->
+          <div class="flex flex-1 min-h-[380px] max-h-[540px] overflow-auto relative">
+            <div id="sandbox-lines" class="select-none py-4 px-3 text-right font-mono text-xs leading-[1.6] text-slate-400 dark:text-slate-600 bg-slate-50 dark:bg-slate-950/60 border-r border-slate-200 dark:border-slate-800/80">
+              1
+            </div>
+            <div class="code-editor-wrap flex-1 min-w-0">
+              <pre id="sandbox-highlight" class="code-highlight" aria-hidden="true"></pre>
+              <textarea id="sandbox-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Program Output & Execution Diagnostic Report -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- Output Console & Simulated ShowMessage Card -->
+          <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-800 bg-white dark:bg-delphi-panel shadow-md flex-1 flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Program Output &amp; VCL Form</span>
+              <span id="compile-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-500/15 text-slate-500">
+                Ready to Run
+              </span>
+            </div>
+
+            <div class="p-4 space-y-4 flex-1 overflow-y-auto">
+              <!-- Simulated VCL Form Label Output -->
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Simulated TLabel (lblOutput.Caption)</div>
+                <div id="vcl-lblOutput" class="font-mono text-sm font-semibold text-sky-600 dark:text-sky-400 min-h-[22px]">
+                  (Waiting for execution...)
+                </div>
+              </div>
+
+              <!-- ShowMessage Dialog Popups Container -->
+              <div id="showmessage-container" class="space-y-2.5"></div>
+
+              <!-- Console / Writeln Output -->
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Execution Output Log</div>
+                <div id="console-output" class="p-3.5 rounded-xl bg-slate-950 text-emerald-400 font-mono text-xs min-h-[110px] max-h-[180px] overflow-y-auto space-y-1 border border-slate-800">
+                  <div class="text-slate-500">// Click "Run Program (F9)" to compile and execute...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Execution Trace & Variable Inspector Report -->
+          <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-800 bg-white dark:bg-delphi-panel shadow-md">
+            <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Execution Report &amp; Trace</span>
+              <span id="exec-time" class="font-mono text-[11px] text-slate-400">0 ms</span>
+            </div>
+            <div class="p-4 space-y-3 text-xs">
+              <!-- Decision Path Trace -->
+              <div>
+                <div class="font-semibold text-slate-500 dark:text-slate-400 mb-1">Decision Path Taken:</div>
+                <div id="trace-log" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-[11px] text-slate-700 dark:text-slate-300 space-y-1 max-h-28 overflow-y-auto">
+                  <span class="text-slate-400">No branches evaluated yet.</span>
+                </div>
+              </div>
+
+              <!-- Final Variable States -->
+              <div>
+                <div class="font-semibold text-slate-500 dark:text-slate-400 mb-1">Final Variable Values (Memory):</div>
+                <div id="var-inspector" class="flex flex-wrap gap-1.5">
+                  <span class="text-slate-400 italic">Run code to inspect variables</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: PRACTICE ACTIVITIES & AUTO-GRADED CODING CHALLENGES        -->
+    <!-- ===================================================================== -->
+    <section id="tab-practice" class="tab-section hidden space-y-6">
+      <div class="rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold">Grade 10 IT Practice Lab &amp; Auto-Grader</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Complete the 4 CAPS-aligned activities below. Coding tasks are executed against automated test cases!
+          </p>
+        </div>
+        <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Progress:</span>
+          <span id="practice-progress-text" class="font-mono text-base font-extrabold text-emerald-500">0 / 4 Completed</span>
+        </div>
+      </div>
+
+      <!-- Activity Selector Tabs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button onclick="selectChallenge(0)" id="chal-btn-0" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-amber-500">Activity 1 • Debug</span>
+            <span id="chal-status-0" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Fix the Semicolon &amp; Block Bug</div>
+        </button>
+
+        <button onclick="selectChallenge(1)" id="chal-btn-1" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-rose-500">Activity 2 • IF..ELSE</span>
+            <span id="chal-status-1" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Distinction, Pass or Fail</div>
+        </button>
+
+        <button onclick="selectChallenge(2)" id="chal-btn-2" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-sky-500">Activity 3 • CASE..OF</span>
+            <span id="chal-status-2" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Subject Code Lookup</div>
+        </button>
+
+        <button onclick="selectChallenge(3)" id="chal-btn-3" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-purple-500">Activity 4 • Trace</span>
+            <span id="chal-status-3" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Paper 2 Exam Trace Quiz</div>
+        </button>
+      </div>
+
+      <!-- Coding Challenge Workspace (Activities 0, 1, 2) -->
+      <div id="coding-challenge-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Instructions & Test Case Results -->
+        <div class="lg:col-span-5 rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-bold" id="chal-badge">
+              Activity 1
+            </div>
+            <h3 id="chal-title" class="text-lg font-extrabold">Title</h3>
+            <p id="chal-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div id="chal-specs" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300"></div>
+          </div>
+
+          <!-- Hint & Solution Controls -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleChallengeHint()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">
+                💡 Toggle Hint
+              </button>
+              <button onclick="loadChallengeSolution()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700">
+                Show Model Solution
+              </button>
+            </div>
+            <div id="chal-hint-box" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-200"></div>
+          </div>
+
+          <!-- Auto-Grader Results -->
+          <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Automated Test Cases</div>
+            <div id="chal-results" class="space-y-2 text-xs">
+              <div class="text-slate-400 italic">Click "Submit &amp; Verify Code" to test your solution.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Challenge Code Editor -->
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-800 bg-white dark:bg-[#0D1322] shadow-md flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">PracticeEditor.pas</span>
+            <div class="flex items-center gap-2">
+              <button onclick="resetChallengeCode()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800">
+                Reset
+              </button>
+              <button onclick="gradeCurrentChallenge()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+                ✓ Submit &amp; Verify Code
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-1 min-h-[360px] overflow-auto relative">
+            <div id="chal-lines" class="select-none py-4 px-3 text-right font-mono text-xs leading-[1.6] text-slate-400 dark:text-slate-600 bg-slate-50 dark:bg-slate-950/60 border-r border-slate-200 dark:border-slate-800/80">1</div>
+            <div class="code-editor-wrap flex-1 min-w-0">
+              <pre id="chal-highlight" class="code-highlight" aria-hidden="true"></pre>
+              <textarea id="chal-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity 3 (Index 3): Paper 2 Theory & Trace Quiz Panel -->
+      <div id="quiz-challenge-panel" class="hidden rounded-2xl p-6 bg-white dark:bg-delphi-panel border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-purple-500">Activity 4 • CAPS Paper 2 Theory Check</span>
+            <h3 class="text-lg font-extrabold mt-0.5">Code Tracing &amp; Syntax Mastery Quiz</h3>
+          </div>
+          <button onclick="gradeQuiz()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-bold shadow">
+            Check Quiz Answers
+          </button>
+        </div>
+        <div id="quiz-questions-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    Built for South African Grade 10 Information Technology (CAPS) Learners • Interactive Object Pascal / Delphi Sandbox
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. SAMPLE DELPHI PROGRAMS (SOUTH AFRICAN GRADE 10 CAPS CONTEXT)
+    // =========================================================================
+    const SAMPLE_PROGRAMS = {
+      passFail: {
+        input1: '68',
+        input2: '50',
+        code: `// Sample 1: Single & Two-Way Selection (IF ... THEN ... ELSE)
+// Read a learner's IT test mark from edtInput.Text
+var
+  iMark : Integer;
+  sResult : String;
+begin
+  iMark := StrToInt(edtInput.Text);
+
+  if iMark >= 50 then
+  begin
+    sResult := 'Passed Grade 10 IT!';
+    ShowMessage('Congratulations! You passed with ' + IntToStr(iMark) + '%');
+  end
+  else
+  begin
+    sResult := 'Rewrite Required';
+    ShowMessage('Keep practising! You scored ' + IntToStr(iMark) + '%');
+  end;
+
+  lblOutput.Caption := sResult;
+end;`
+      },
+      nscLevels: {
+        input1: '84',
+        input2: '10',
+        code: `// Sample 2: South African NSC Achievement Levels (1 to 7) using Nested IF
+var
+  iMark, iLevel : Integer;
+  sDescriptor : String;
+begin
+  iMark := StrToInt(edtInput.Text);
+
+  if (iMark < 0) or (iMark > 100) then
+  begin
+    ShowMessage('Error: Mark must be between 0 and 100.');
+    lblOutput.Caption := 'Invalid Input';
+  end
+  else if iMark >= 80 then
+  begin
+    iLevel := 7;
+    sDescriptor := 'Outstanding Achievement (Distinction)';
+  end
+  else if iMark >= 70 then
+  begin
+    iLevel := 6;
+    sDescriptor := 'Meritorious Achievement';
+  end
+  else if iMark >= 60 then
+  begin
+    iLevel := 5;
+    sDescriptor := 'Substantial Achievement';
+  end
+  else if iMark >= 50 then
+  begin
+    iLevel := 4;
+    sDescriptor := 'Adequate Achievement';
+  end
+  else if iMark >= 40 then
+  begin
+    iLevel := 3;
+    sDescriptor := 'Moderate Achievement';
+  end
+  else if iMark >= 30 then
+  begin
+    iLevel := 2;
+    sDescriptor := 'Elementary Achievement';
+  end
+  else
+  begin
+    iLevel := 1;
+    sDescriptor := 'Not Achieved';
+  end;
+
+  if (iMark >= 0) and (iMark <= 100) then
+  begin
+    lblOutput.Caption := 'Level ' + IntToStr(iLevel) + ': ' + sDescriptor;
+    ShowMessage('NSC Level ' + IntToStr(iLevel) + ' - ' + sDescriptor);
+  end;
+end;`
+      },
+      loadshedding: {
+        input1: '4',
+        input2: '0',
+        code: `// Sample 3: Eskom Load-Shedding Alert System using CASE ... OF
+var
+  iStage : Integer;
+  sAlert : String;
+begin
+  iStage := StrToInt(edtInput.Text);
+
+  case iStage of
+    0 : sAlert := 'Stage 0: Grid is stable. No load-shedding!';
+    1..2 : begin
+             sAlert := 'Low Stage (1-2): Charge your laptop & powerbank.';
+             ShowMessage('Reminder: Check your municipal block schedule.');
+           end;
+    3..4 : begin
+             sAlert := 'Moderate Stage (3-4): Save Delphi projects every 5 mins!';
+             ShowMessage('Warning: Multiple outages scheduled today.');
+           end;
+    5..8 : begin
+             sAlert := 'Severe Stage (5+): High outage frequency!';
+             ShowMessage('CRITICAL: Unplug sensitive electronics.');
+           end;
+  else
+    sAlert := 'Invalid Stage entered (Must be 0 to 8).';
+  end;
+
+  lblOutput.Caption := sAlert;
+  Writeln('Checked Stage: ' + IntToStr(iStage));
+end;`
+      },
+      vowelChecker: {
+        input1: 'e',
+        input2: '0',
+        code: `// Sample 4: Character Classification with CASE ... OF & UpCase
+var
+  cLetter : Char;
+  sCategory : String;
+begin
+  // Take first character and convert to uppercase
+  cLetter := UpCase(edtInput.Text[1]);
+
+  case cLetter of
+    'A', 'E', 'I', 'O', 'U' :
+      sCategory := cLetter + ' is a VOWEL';
+    'B'..'D', 'F'..'H', 'J'..'N', 'P'..'T', 'V'..'Z' :
+      sCategory := cLetter + ' is a CONSONANT';
+    '0'..'9' :
+      sCategory := cLetter + ' is a DIGIT';
+  else
+    sCategory := cLetter + ' is a SPECIAL SYMBOL';
+  end;
+
+  lblOutput.Caption := sCategory;
+  ShowMessage(sCategory);
+end;`
+      },
+      cinemaFare: {
+        input1: '16',
+        input2: '1',
+        code: `// Sample 5: Ster-Kinekor / Gautrain Discount using AND / OR
+// edtInput.Text = Age, edtSecond.Text = 1 if Student Card held (0 if not)
+var
+  iAge, iHasCard : Integer;
+  rPrice : Real;
+begin
+  iAge := StrToInt(edtInput.Text);
+  iHasCard := StrToInt(edtSecond.Text);
+
+  if (iAge < 12) or (iAge >= 65) then
+  begin
+    rPrice := 45.00;
+    ShowMessage('Child/Pensioner Rate Applied!');
+  end
+  else if (iAge <= 21) and (iHasCard = 1) then
+  begin
+    rPrice := 60.00;
+    ShowMessage('Student Discount Applied!');
+  end
+  else
+  begin
+    rPrice := 95.00;
+    ShowMessage('Standard Adult Ticket Rate.');
+  end;
+
+  lblOutput.Caption := 'Ticket Price: R' + FloatToStr(rPrice);
+end;`
+      }
+    };
+
+    // =========================================================================
+    // 2. PRACTICE CHALLENGES & AUTO-GRADER DEFINITIONS
+    // =========================================================================
+    const CHALLENGES = [
+      {
+        badge: 'Activity 1 • Debugging',
+        title: 'Fix the Semicolon-Before-ELSE & BEGIN...END Bug',
+        desc: 'A Grade 10 learner wrote the Delphi code below to award a R50 tuckshop voucher if a learner achieves 80% or more, otherwise displaying "Keep working hard!". However, there is a classic semicolon syntax error before ELSE, and a missing BEGIN...END block! Fix the code.',
+        specs: '• If iMark >= 80: set iVoucher := 50 AND lblOutput.Caption := \'Distinction Voucher!\'\n• Else: set iVoucher := 0 AND lblOutput.Caption := \'Keep working hard!\'',
+        hint: '1) Remove the semicolon (;) right after the "end" before "else".\n2) Wrap the two statements inside the "else" branch with begin ... end;',
+        starter: `var
+  iMark, iVoucher : Integer;
+begin
+  iMark := StrToInt(edtInput.Text);
+
+  if iMark >= 80 then
+  begin
+    iVoucher := 50;
+    lblOutput.Caption := 'Distinction Voucher!';
+  end;
+  else
+    iVoucher := 0;
+    lblOutput.Caption := 'Keep working hard!';
+end;`,
+        solution: `var
+  iMark, iVoucher : Integer;
+begin
+  iMark := StrToInt(edtInput.Text);
+
+  if iMark >= 80 then
+  begin
+    iVoucher := 50;
+    lblOutput.Caption := 'Distinction Voucher!';
+  end
+  else
+  begin
+    iVoucher := 0;
+    lblOutput.Caption := 'Keep working hard!';
+  end;
+end;`,
+        tests: [
+          { input1: '85', check: (res) => res.vars.iVoucher === 50 && res.lblOutput === 'Distinction Voucher!', desc: 'Mark = 85 -> iVoucher = 50 & Distinction message' },
+          { input1: '80', check: (res) => res.vars.iVoucher === 50 && res.lblOutput === 'Distinction Voucher!', desc: 'Boundary Mark = 80 -> iVoucher = 50' },
+          { input1: '65', check: (res) => res.vars.iVoucher === 0 && res.lblOutput === 'Keep working hard!', desc: 'Mark = 65 -> iVoucher = 0 & Keep working hard!' }
+        ]
+      },
+      {
+        badge: 'Activity 2 • IF ... THEN ... ELSE',
+        title: 'Grade 10 Term Result Classifier',
+        desc: 'Write a Delphi program that reads an integer mark from edtInput.Text into iMark and sets lblOutput.Caption to "Distinction" (80 or higher), "Pass" (50 to 79), or "Fail" (below 50).',
+        specs: '• Input: iMark := StrToInt(edtInput.Text);\n• >= 80  -> lblOutput.Caption := \'Distinction\'\n• 50..79 -> lblOutput.Caption := \'Pass\'\n• < 50   -> lblOutput.Caption := \'Fail\'',
+        hint: 'Use an if iMark >= 80 then ... else if iMark >= 50 then ... else ... structure.',
+        starter: `var
+  iMark : Integer;
+begin
+  iMark := StrToInt(edtInput.Text);
+
+  // Write your IF ... THEN ... ELSE logic below:
+
+
+end;`,
+        solution: `var
+  iMark : Integer;
+begin
+  iMark := StrToInt(edtInput.Text);
+
+  if iMark >= 80 then
+    lblOutput.Caption := 'Distinction'
+  else if iMark >= 50 then
+    lblOutput.Caption := 'Pass'
+  else
+    lblOutput.Caption := 'Fail';
+end;`,
+        tests: [
+          { input1: '92', check: (res) => res.lblOutput.trim().toLowerCase() === 'distinction', desc: 'Mark = 92 -> "Distinction"' },
+          { input1: '80', check: (res) => res.lblOutput.trim().toLowerCase() === 'distinction', desc: 'Boundary Mark = 80 -> "Distinction"' },
+          { input1: '50', check: (res) => res.lblOutput.trim().toLowerCase() === 'pass', desc: 'Boundary Mark = 50 -> "Pass"' },
+          { input1: '42', check: (res) => res.lblOutput.trim().toLowerCase() === 'fail', desc: 'Mark = 42 -> "Fail"' }
+        ]
+      },
+      {
+        badge: 'Activity 3 • CASE ... OF',
+        title: 'NSC Subject Code Decoder',
+        desc: 'Use a CASE statement on cCode (a Char read from edtInput.Text) to assign the full South African FET subject name to lblOutput.Caption.',
+        specs: "• 'I' -> 'Information Technology'\n• 'M' -> 'Mathematics'\n• 'P' -> 'Physical Sciences'\n• 'E' -> 'English Home Language'\n• Any other character -> 'Unknown Subject'",
+        hint: "Use case UpCase(cCode) of ... and don't forget the else clause and closing end;!",
+        starter: `var
+  cCode : Char;
+begin
+  cCode := UpCase(edtInput.Text[1]);
+
+  // Write your CASE cCode OF statement below:
+
+
+end;`,
+        solution: `var
+  cCode : Char;
+begin
+  cCode := UpCase(edtInput.Text[1]);
+
+  case cCode of
+    'I' : lblOutput.Caption := 'Information Technology';
+    'M' : lblOutput.Caption := 'Mathematics';
+    'P' : lblOutput.Caption := 'Physical Sciences';
+    'E' : lblOutput.Caption := 'English Home Language';
+  else
+    lblOutput.Caption := 'Unknown Subject';
+  end;
+end;`,
+        tests: [
+          { input1: 'I', check: (res) => res.lblOutput === 'Information Technology', desc: "Code 'I' -> 'Information Technology'" },
+          { input1: 'm', check: (res) => res.lblOutput === 'Mathematics', desc: "Code 'm' -> 'Mathematics'" },
+          { input1: 'P', check: (res) => res.lblOutput === 'Physical Sciences', desc: "Code 'P' -> 'Physical Sciences'" },
+          { input1: 'Z', check: (res) => res.lblOutput === 'Unknown Subject', desc: "Code 'Z' -> 'Unknown Subject'" }
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. What happens if you compile this Delphi code?\n\nif iAge >= 18 then\n  ShowMessage(\'Adult\');\nelse\n  ShowMessage(\'Minor\');',
+        options: [
+          'It displays "Adult" when iAge is 18.',
+          'Syntax Error: ";" not allowed before "ELSE".',
+          'It displays both "Adult" and "Minor".',
+          'It runs normally without errors.'
+        ],
+        correct: 1,
+        explanation: 'A semicolon before ELSE terminates the IF statement prematurely, causing a Delphi compiler syntax error.'
+      },
+      {
+        q: '2. Which data type CANNOT be used as the selector in a Delphi CASE ... OF statement?',
+        options: [
+          'Integer',
+          'Char',
+          'String',
+          'Boolean'
+        ],
+        correct: 2,
+        explanation: 'CASE selectors must be ordinal data types (Integer, Char, Boolean, Byte). Strings and Reals are not ordinal.'
+      },
+      {
+        q: '3. Trace the output when iNum := 15:\n\ncase iNum of\n  1..10 : sOut := \'Low\';\n  11..20 : sOut := \'Mid\';\nelse\n  sOut := \'High\';\nend;',
+        options: [
+          'Low',
+          'Mid',
+          'High',
+          'MidHigh'
+        ],
+        correct: 1,
+        explanation: '15 falls within the inclusive subrange 11..20, so sOut becomes \'Mid\' and control jumps past end;.'
+      },
+      {
+        q: '4. What is the value of iX after this snippet runs?\n\niX := 5;\nif iX > 10 then\n  iX := iX + 2;\n  iX := iX * 3;',
+        options: [
+          '5',
+          '15',
+          '21',
+          '7'
+        ],
+        correct: 1,
+        explanation: 'Because there is NO begin...end, only "iX := iX + 2;" belongs to the IF (and is skipped). "iX := iX * 3;" always executes, giving 5 * 3 = 15!'
+      }
+    ];
+
+    // =========================================================================
+    // 3. CLIENT-SIDE DELPHI / OBJECT PASCAL INTERPRETER & DIAGNOSTIC ENGINE
+    // =========================================================================
+    class DelphiError extends Error {
+      constructor(msg, line = null) {
+        super(msg);
+        this.line = line;
+      }
+    }
+
+    function executeDelphi(sourceCode, envInputs = { edtInput: '', edtSecond: '' }) {
+      const startTime = performance.now();
+      const outputLog = [];
+      const showMessages = [];
+      const traceLog = [];
+      let lblOutput = '';
+
+      try {
+        // 1. Strip comments while tracking line numbers
+        const cleaned = stripComments(sourceCode);
+
+        // 2. Check classic Grade 10 syntax errors early with helpful CAPS explanations
+        checkGrade10SyntaxPitfalls(cleaned);
+
+        // 3. Tokenize
+        const tokens = tokenizeDelphi(cleaned);
+
+        // 4. Parse & Execute
+        const parser = new DelphiInterpreter(tokens, {
+          edtInput: String(envInputs.edtInput ?? ''),
+          edtSecond: String(envInputs.edtSecond ?? ''),
+          onShowMessage: (msg) => {
+            showMessages.push(String(msg));
+            outputLog.push(`[ShowMessage] ${msg}`);
+          },
+          onWriteln: (msg) => {
+            outputLog.push(String(msg));
+          },
+          onSetCaption: (val) => {
+            lblOutput = String(val);
+          },
+          onTrace: (entry) => {
+            traceLog.push(entry);
+          }
+        });
+
+        parser.run();
+
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        return {
+          success: true,
+          error: null,
+          outputLog,
+          showMessages,
+          lblOutput,
+          traceLog,
+          vars: parser.getUserVars(),
+          elapsed
+        };
+      } catch (err) {
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        return {
+          success: false,
+          error: err.message || String(err),
+          outputLog,
+          showMessages,
+          lblOutput,
+          traceLog,
+          vars: {},
+          elapsed
+        };
+      }
+    }
+
+    function stripComments(code) {
+      let out = '';
+      let i = 0;
+      let inStr = false;
+      while (i < code.length) {
+        const ch = code[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "'" && code[i + 1] === "'") {
+            out += "'";
+            i += 2;
+            continue;
+          } else if (ch === "'") {
+            inStr = false;
+          }
+          i++;
+        } else {
+          if (ch === "'") {
+            inStr = true;
+            out += ch;
+            i++;
+          } else if (ch === '/' && code[i + 1] === '/') {
+            while (i < code.length && code[i] !== '\n') i++;
+          } else if (ch === '{') {
+            while (i < code.length && code[i] !== '}') {
+              if (code[i] === '\n') out += '\n';
+              i++;
+            }
+            i++;
+          } else {
+            out += ch;
+            i++;
+          }
+        }
+      }
+      return out;
+    }
+
+    function checkGrade10SyntaxPitfalls(code) {
+      // Detect semicolon directly before ELSE (outside strings)
+      const noStrings = code.replace(/'([^']|'')*'/g, "''");
+      if (/;\s*\belse\b/i.test(noStrings)) {
+        throw new DelphiError("[dcc32 Error] ';' not allowed before 'ELSE' — Remove the semicolon immediately preceding the ELSE keyword!");
+      }
+      // Detect '=' used for assignment instead of ':=' at statement start
+      const lines = noStrings.split('\n');
+      for (let idx = 0; idx < lines.length; idx++) {
+        const trimmed = lines[idx].trim();
+        if (/^[a-zA-Z_]\w*\s*=\s*[^=]/.test(trimmed) && !/^(if|while|until|case)\b/i.test(trimmed)) {
+          throw new DelphiError(`[dcc32 Error] Line ${idx + 1}: Use ':=' for assignment in Delphi, not '=' (${trimmed})`);
+        }
+      }
+    }
+
+    function tokenizeDelphi(code) {
+      const tokens = [];
+      let i = 0;
+      let line = 1;
+
+      const keywords = new Set([
+        'var', 'begin', 'end', 'if', 'then', 'else', 'case', 'of',
+        'and', 'or', 'not', 'div', 'mod', 'in', 'true', 'false',
+        'integer', 'real', 'double', 'string', 'char', 'boolean', 'byte'
+      ]);
+
+      while (i < code.length) {
+        const ch = code[i];
+        if (ch === '\n') { line++; i++; continue; }
+        if (/\s/.test(ch)) { i++; continue; }
+
+        // String / Char literal
+        if (ch === "'") {
+          let val = '';
+          i++;
+          while (i < code.length) {
+            if (code[i] === "'" && code[i + 1] === "'") {
+              val += "'";
+              i += 2;
+            } else if (code[i] === "'") {
+              i++;
+              break;
+            } else {
+              if (code[i] === '\n') line++;
+              val += code[i++];
+            }
+          }
+          tokens.push({ type: 'STRING', value: val, line });
+          continue;
+        }
+
+        // Numbers (including .. range check so 1..10 doesn't parse '1.' as float)
+        if (/[0-9]/.test(ch)) {
+          let numStr = '';
+          while (i < code.length && /[0-9]/.test(code[i])) numStr += code[i++];
+          if (code[i] === '.' && code[i + 1] !== '.' && /[0-9]/.test(code[i + 1])) {
+            numStr += '.';
+            i++;
+            while (i < code.length && /[0-9]/.test(code[i])) numStr += code[i++];
+            tokens.push({ type: 'NUMBER', value: parseFloat(numStr), isFloat: true, line });
+          } else {
+            tokens.push({ type: 'NUMBER', value: parseInt(numStr, 10), isFloat: false, line });
+          }
+          continue;
+        }
+
+        // Identifiers & Keywords
+        if (/[a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) id += code[i++];
+          const lower = id.toLowerCase();
+          if (keywords.has(lower)) {
+            tokens.push({ type: 'KW', value: lower, raw: id, line });
+          } else {
+            tokens.push({ type: 'IDENT', value: id, line });
+          }
+          continue;
+        }
+
+        // Two-char symbols
+        const two = code.slice(i, i + 2);
+        if ([':=', '<>', '<=', '>=', '..'].includes(two)) {
+          tokens.push({ type: 'SYM', value: two, line });
+          i += 2;
+          continue;
+        }
+
+        // Single-char symbols
+        if ('+-*/=<>:;,.()[]'.includes(ch)) {
+          tokens.push({ type: 'SYM', value: ch, line });
+          i++;
+          continue;
+        }
+
+        throw new DelphiError(`Unexpected character '${ch}' on line ${line}`);
+      }
+      tokens.push({ type: 'EOF', value: 'EOF', line });
+      return tokens;
+    }
+
+    class DelphiInterpreter {
+      constructor(tokens, hooks) {
+        this.tokens = tokens;
+        this.pos = 0;
+        this.hooks = hooks;
+        this.vars = {};      // lowerName -> { name, type, value }
+        this.varOrder = [];
+      }
+
+      peek(offset = 0) {
+        return this.tokens[this.pos + offset] || { type: 'EOF', value: 'EOF', line: 0 };
+      }
+
+      consume(expectedType = null, expectedVal = null) {
+        const tok = this.peek();
+        if (expectedType && tok.type !== expectedType) {
+          throw new DelphiError(`Line ${tok.line}: Expected ${expectedVal || expectedType}, but found '${tok.raw || tok.value}'`);
+        }
+        if (expectedVal !== null && tok.value !== expectedVal) {
+          throw new DelphiError(`Line ${tok.line}: Expected '${expectedVal}', but found '${tok.raw || tok.value}'`);
+        }
+        this.pos++;
+        return tok;
+      }
+
+      match(type, val = null) {
+        const tok = this.peek();
+        if (tok.type !== type) return false;
+        if (val !== null && tok.value !== val) return false;
+        this.pos++;
+        return true;
+      }
+
+      run() {
+        // Optional var section
+        if (this.match('KW', 'var')) {
+          this.parseVarSection();
+        }
+
+        // Main begin ... end.
+        if (this.match('KW', 'begin')) {
+          this.parseStatementList('end');
+          this.consume('KW', 'end');
+          if (!this.match('SYM', ';')) this.match('SYM', '.');
+        } else {
+          // Allow direct statements without outer begin..end for quick testing
+          while (this.peek().type !== 'EOF') {
+            this.parseStatement();
+            this.match('SYM', ';');
+          }
+        }
+      }
+
+      parseVarSection() {
+        while (this.peek().type === 'IDENT') {
+          const names = [];
+          names.push(this.consume('IDENT').value);
+          while (this.match('SYM', ',')) {
+            names.push(this.consume('IDENT').value);
+          }
+          this.consume('SYM', ':');
+          const typeTok = this.consume('KW');
+          const dtype = typeTok.value;
+          const validTypes = ['integer', 'real', 'double', 'string', 'char', 'boolean', 'byte'];
+          if (!validTypes.includes(dtype)) {
+            throw new DelphiError(`Line ${typeTok.line}: Unknown data type '${typeTok.raw}'`);
+          }
+          this.consume('SYM', ';');
+
+          for (const n of names) {
+            const key = n.toLowerCase();
+            let defVal = 0;
+            if (dtype === 'string') defVal = '';
+            else if (dtype === 'char') defVal = '\0';
+            else if (dtype === 'boolean') defVal = false;
+            this.vars[key] = { name: n, type: dtype, value: defVal };
+            if (!this.varOrder.includes(key)) this.varOrder.push(key);
+          }
+        }
+      }
+
+      parseStatementList(stopKeyword) {
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && this.peek().value === stopKeyword) {
+            break;
+          }
+          if (this.match('SYM', ';')) continue;
+          this.parseStatement();
+          this.match('SYM', ';');
+        }
+      }
+
+      parseStatement() {
+        const tok = this.peek();
+
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume('KW', 'begin');
+          this.parseStatementList('end');
+          this.consume('KW', 'end');
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'if') {
+          this.parseIfStatement();
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'case') {
+          this.parseCaseStatement();
+          return;
+        }
+
+        if (tok.type === 'IDENT') {
+          this.parseIdentStatement();
+          return;
+        }
+
+        throw new DelphiError(`Line ${tok.line}: Unexpected token '${tok.raw || tok.value}'`);
+      }
+
+      parseIfStatement() {
+        const ifTok = this.consume('KW', 'if');
+        const cond = this.evalExpression();
+        this.consume('KW', 'then');
+
+        const boolCond = Boolean(cond);
+        this.hooks.onTrace(`Line ${ifTok.line}: IF condition evaluated to ${boolCond ? 'TRUE' : 'FALSE'}`);
+
+        if (boolCond) {
+          this.parseStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.skipStatement();
+          }
+        } else {
+          this.skipStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.hooks.onTrace(`Line ${ifTok.line}: Entering ELSE branch`);
+            this.parseStatement();
+          }
+        }
+      }
+
+      skipStatement() {
+        const tok = this.peek();
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume('KW', 'begin');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'end')) {
+            if (this.match('SYM', ';')) continue;
+            this.skipStatement();
+            this.match('SYM', ';');
+          }
+          this.consume('KW', 'end');
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'if') {
+          this.consume('KW', 'if');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'then')) {
+            this.pos++;
+          }
+          this.consume('KW', 'then');
+          this.skipStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.skipStatement();
+          }
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'case') {
+          this.consume('KW', 'case');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'of')) {
+            this.pos++;
+          }
+          this.consume('KW', 'of');
+          let depth = 1;
+          while (this.peek().type !== 'EOF' && depth > 0) {
+            const t = this.consume();
+            if (t.type === 'KW' && (t.value === 'begin' || t.value === 'case')) depth++;
+            if (t.type === 'KW' && t.value === 'end') depth--;
+          }
+          return;
+        }
+
+        // Skip single statement up to ';' or 'else' or 'end'
+        let parenDepth = 0;
+        while (this.peek().type !== 'EOF') {
+          const t = this.peek();
+          if (t.type === 'SYM' && t.value === '(') parenDepth++;
+          if (t.type === 'SYM' && t.value === ')') parenDepth--;
+          if (parenDepth === 0) {
+            if (t.type === 'SYM' && t.value === ';') break;
+            if (t.type === 'KW' && (t.value === 'else' || t.value === 'end')) break;
+          }
+          this.pos++;
+        }
+      }
+
+      parseCaseStatement() {
+        const caseTok = this.consume('KW', 'case');
+        const selectorVal = this.evalExpression();
+        this.consume('KW', 'of');
+
+        if (typeof selectorVal === 'number' && !Number.isInteger(selectorVal)) {
+          throw new DelphiError(`Line ${caseTok.line}: CASE selector must be an ordinal type (Integer/Char), not Real.`);
+        }
+        if (typeof selectorVal === 'string' && selectorVal.length > 1) {
+          throw new DelphiError(`Line ${caseTok.line}: CASE selector cannot be a String ('${selectorVal}'). Only Integer, Char, or Boolean allowed!`);
+        }
+
+        let matched = false;
+
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && (this.peek().value === 'else' || this.peek().value === 'end')) {
+            break;
+          }
+          if (this.match('SYM', ';')) continue;
+
+          // Parse comma-separated labels for this branch
+          const labels = [];
+          do {
+            const startVal = this.evalExpression();
+            if (this.match('SYM', '..')) {
+              const endVal = this.evalExpression();
+              labels.push({ kind: 'range', start: startVal, end: endVal });
+            } else {
+              labels.push({ kind: 'single', val: startVal });
+            }
+          } while (this.match('SYM', ','));
+
+          this.consume('SYM', ':');
+
+          const isBranchMatch = !matched && labels.some(lbl => this.matchCaseLabel(selectorVal, lbl));
+          if (isBranchMatch) {
+            matched = true;
+            this.hooks.onTrace(`Line ${caseTok.line}: CASE selector (${JSON.stringify(selectorVal)}) matched branch`);
+            this.parseStatement();
+            this.match('SYM', ';');
+          } else {
+            this.skipStatement();
+            this.match('SYM', ';');
+          }
+        }
+
+        if (this.match('KW', 'else')) {
+          if (!matched) {
+            this.hooks.onTrace(`Line ${caseTok.line}: CASE selector (${JSON.stringify(selectorVal)}) entered ELSE branch`);
+            this.parseStatementList('end');
+          } else {
+            while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'end')) {
+              if (this.match('SYM', ';')) continue;
+              this.skipStatement();
+              this.match('SYM', ';');
+            }
+          }
+        }
+
+        if (!this.match('KW', 'end')) {
+          throw new DelphiError(`Line ${caseTok.line}: Missing closing 'end;' for CASE statement.`);
+        }
+      }
+
+      matchCaseLabel(sel, lbl) {
+        if (lbl.kind === 'single') {
+          return sel === lbl.val;
+        }
+        if (typeof sel === 'string' && typeof lbl.start === 'string' && typeof lbl.end === 'string') {
+          return sel.charCodeAt(0) >= lbl.start.charCodeAt(0) && sel.charCodeAt(0) <= lbl.end.charCodeAt(0);
+        }
+        return sel >= lbl.start && sel <= lbl.end;
+      }
+
+      parseIdentStatement() {
+        const identTok = this.consume('IDENT');
+        const nameLower = identTok.value.toLowerCase();
+
+        // Component property assignment: lblOutput.Caption := ...
+        if (this.match('SYM', '.')) {
+          const propTok = this.consume('IDENT');
+          this.consume('SYM', ':=');
+          const val = this.evalExpression();
+          if (nameLower === 'lbloutput' && propTok.value.toLowerCase() === 'caption') {
+            this.hooks.onSetCaption(val);
+          }
+          return;
+        }
+
+        // Built-in Procedure Calls
+        if (nameLower === 'showmessage') {
+          this.consume('SYM', '(');
+          const msg = this.evalExpression();
+          this.consume('SYM', ')');
+          this.hooks.onShowMessage(msg);
+          return;
+        }
+
+        if (nameLower === 'writeln' || nameLower === 'write') {
+          if (this.match('SYM', '(')) {
+            const parts = [];
+            if (this.peek().value !== ')') {
+              parts.push(this.evalExpression());
+              while (this.match('SYM', ',')) {
+                parts.push(this.evalExpression());
+              }
+            }
+            this.consume('SYM', ')');
+            this.hooks.onWriteln(parts.join(''));
+          } else {
+            this.hooks.onWriteln('');
+          }
+          return;
+        }
+
+        // Variable Assignment
+        if (this.match('SYM', ':=')) {
+          const val = this.evalExpression();
+          if (!this.vars[nameLower]) {
+            throw new DelphiError(`Line ${identTok.line}: Undeclared identifier '${identTok.value}'. Declare it in the 'var' section!`);
+          }
+          const target = this.vars[nameLower];
+          if (target.type === 'integer' || target.type === 'byte') {
+            target.value = Math.trunc(Number(val));
+          } else if (target.type === 'real' || target.type === 'double') {
+            target.value = Number(val);
+          } else if (target.type === 'char') {
+            target.value = String(val).charAt(0);
+          } else if (target.type === 'boolean') {
+            target.value = Boolean(val);
+          } else {
+            target.value = String(val);
+          }
+          return;
+        }
+
+        throw new DelphiError(`Line ${identTok.line}: Unknown procedure or invalid statement '${identTok.value}'`);
+      }
+
+      // Expression Parser with Pascal Operator Precedence
+      evalExpression() {
+        return this.evalOr();
+      }
+
+      evalOr() {
+        let left = this.evalAnd();
+        while (this.peek().type === 'KW' && this.peek().value === 'or') {
+          this.consume();
+          const right = this.evalAnd();
+          left = Boolean(left) || Boolean(right);
+        }
+        return left;
+      }
+
+      evalAnd() {
+        let left = this.evalRelational();
+        while (this.peek().type === 'KW' && this.peek().value === 'and') {
+          this.consume();
+          const right = this.evalRelational();
+          left = Boolean(left) && Boolean(right);
+        }
+        return left;
+      }
+
+      evalRelational() {
+        let left = this.evalAdditive();
+        const tok = this.peek();
+
+        // IN set membership: e.g., iMark in [50..79] or cChar in ['A', 'E']
+        if (tok.type === 'KW' && tok.value === 'in') {
+          this.consume('KW', 'in');
+          this.consume('SYM', '[');
+          let found = false;
+          if (this.peek().value !== ']') {
+            do {
+              const startVal = this.evalAdditive();
+              if (this.match('SYM', '..')) {
+                const endVal = this.evalAdditive();
+                if (this.matchCaseLabel(left, { kind: 'range', start: startVal, end: endVal })) found = true;
+              } else {
+                if (left === startVal) found = true;
+              }
+            } while (this.match('SYM', ','));
+          }
+          this.consume('SYM', ']');
+          return found;
+        }
+
+        const relOps = ['=', '<>', '<', '>', '<=', '>='];
+        if (tok.type === 'SYM' && relOps.includes(tok.value)) {
+          const op = this.consume().value;
+          const right = this.evalAdditive();
+          switch (op) {
+            case '=': return left === right;
+            case '<>': return left !== right;
+            case '<': return left < right;
+            case '>': return left > right;
+            case '<=': return left <= right;
+            case '>=': return left >= right;
+          }
+        }
+        return left;
+      }
+
+      evalAdditive() {
+        let left = this.evalMultiplicative();
+        while (this.peek().type === 'SYM' && (this.peek().value === '+' || this.peek().value === '-')) {
+          const op = this.consume().value;
+          const right = this.evalMultiplicative();
+          if (op === '+') {
+            if (typeof left === 'string' || typeof right === 'string') {
+              left = String(left) + String(right);
+            } else {
+              left = left + right;
+            }
+          } else {
+            left = left - right;
+          }
+        }
+        return left;
+      }
+
+      evalMultiplicative() {
+        let left = this.evalUnary();
+        while (true) {
+          const tok = this.peek();
+          if (tok.type === 'SYM' && (tok.value === '*' || tok.value === '/')) {
+            const op = this.consume().value;
+            const right = this.evalUnary();
+            left = op === '*' ? left * right : left / right;
+          } else if (tok.type === 'KW' && (tok.value === 'div' || tok.value === 'mod')) {
+            const op = this.consume().value;
+            const right = this.evalUnary();
+            left = op === 'div' ? Math.trunc(left / right) : (left % right);
+          } else {
+            break;
+          }
+        }
+        return left;
+      }
+
+      evalUnary() {
+        if (this.match('KW', 'not')) {
+          return !Boolean(this.evalUnary());
+        }
+        if (this.match('SYM', '-')) {
+          return -Number(this.evalUnary());
+        }
+        if (this.match('SYM', '+')) {
+          return +Number(this.evalUnary());
+        }
+        return this.evalPrimary();
+      }
+
+      evalPrimary() {
+        const tok = this.peek();
+
+        if (tok.type === 'NUMBER') {
+          this.consume();
+          return tok.value;
+        }
+
+        if (tok.type === 'STRING') {
+          this.consume();
+          return tok.value;
+        }
+
+        if (tok.type === 'KW' && (tok.value === 'true' || tok.value === 'false')) {
+          this.consume();
+          return tok.value === 'true';
+        }
+
+        if (this.match('SYM', '(')) {
+          const val = this.evalExpression();
+          this.consume('SYM', ')');
+          return val;
+        }
+
+        if (tok.type === 'IDENT') {
+          const ident = this.consume('IDENT');
+          const lower = ident.value.toLowerCase();
+
+          // Component properties: edtInput.Text or edtSecond.Text
+          if (this.match('SYM', '.')) {
+            const prop = this.consume('IDENT').value.toLowerCase();
+            let compVal = '';
+            if (lower === 'edtinput' && prop === 'text') compVal = this.hooks.edtInput;
+            else if (lower === 'edtsecond' && prop === 'text') compVal = this.hooks.edtSecond;
+            else throw new DelphiError(`Line ${ident.line}: Unknown component property '${ident.value}.${prop}'`);
+
+            // Support indexing like edtInput.Text[1] (1-based in Delphi!)
+            if (this.match('SYM', '[')) {
+              const idx = this.evalExpression();
+              this.consume('SYM', ']');
+              return compVal.charAt(idx - 1) || '';
+            }
+            return compVal;
+          }
+
+          // Built-in Functions
+          if (this.match('SYM', '(')) {
+            const args = [];
+            if (this.peek().value !== ')') {
+              args.push(this.evalExpression());
+              while (this.match('SYM', ',')) {
+                args.push(this.evalExpression());
+              }
+            }
+            this.consume('SYM', ')');
+            return this.callBuiltinFunc(lower, args, ident.line);
+          }
+
+          // Variable lookup (with optional 1-based string indexing sStr[1])
+          if (!this.vars[lower]) {
+            throw new DelphiError(`Line ${ident.line}: Undeclared identifier '${ident.value}'`);
+          }
+          let val = this.vars[lower].value;
+          if (this.match('SYM', '[')) {
+            const idx = this.evalExpression();
+            this.consume('SYM', ']');
+            val = String(val).charAt(idx - 1) || '';
+          }
+          return val;
+        }
+
+        throw new DelphiError(`Line ${tok.line}: Invalid expression near '${tok.raw || tok.value}'`);
+      }
+
+      callBuiltinFunc(fn, args, line) {
+        switch (fn) {
+          case 'strtoint': {
+            const s = String(args[0] ?? '').trim();
+            if (!/^-?\d+$/.test(s)) throw new DelphiError(`Line ${line}: EConvertError — '${s}' is not a valid integer value!`);
+            return parseInt(s, 10);
+          }
+          case 'strtofloat': {
+            const s = String(args[0] ?? '').trim();
+            const num = parseFloat(s);
+            if (isNaN(num)) throw new DelphiError(`Line ${line}: EConvertError — '${s}' is not a valid floating-point value!`);
+            return num;
+          }
+          case 'inttostr':
+            return String(Math.trunc(Number(args[0])));
+          case 'floattostr':
+            return Number(args[0]).toFixed(2).replace(/\.00$/, '');
+          case 'upcase':
+            return String(args[0] ?? '').charAt(0).toUpperCase();
+          case 'uppercase':
+            return String(args[0] ?? '').toUpperCase();
+          case 'lowercase':
+            return String(args[0] ?? '').toLowerCase();
+          case 'length':
+            return String(args[0] ?? '').length;
+          case 'round':
+            return Math.round(Number(args[0]));
+          case 'trunc':
+            return Math.trunc(Number(args[0]));
+          case 'odd':
+            return Math.abs(Math.trunc(Number(args[0]))) % 2 === 1;
+          default:
+            throw new DelphiError(`Line ${line}: Unknown function '${fn}'`);
+        }
+      }
+
+      getUserVars() {
+        const res = {};
+        for (const key of this.varOrder) {
+          res[this.vars[key].name] = this.vars[key].value;
+        }
+        return res;
+      }
+    }
+
+    // =========================================================================
+    // 4. UI STATE, SYNTAX HIGHLIGHTER & INTERACTION CONTROLLERS
+    // =========================================================================
+    let activeTab = 'if-lesson';
+    let currentChallengeIdx = 0;
+    const completedChallenges = [false, false, false, false];
+    const challengeUserCodes = CHALLENGES.map(c => c.starter);
+    const quizSelections = new Array(QUIZ_QUESTIONS.length).fill(null);
+
+    function highlightDelphiHTML(code) {
+      const escaped = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Tokenize cleanly so strings & comments are never mangled by keyword regexes
+      const pattern = /(\/\/[^\n]*|\{[\s\S]*?\}|'(?:''|[^'])*'|\b(?:var|begin|end|if|then|else|case|of|and|or|not|div|mod|in|True|False)\b|\b(?:Integer|Real|Double|String|Char|Boolean|Byte)\b|\b(?:ShowMessage|Writeln|Write|StrToInt|IntToStr|StrToFloat|FloatToStr|UpCase|UpperCase|LowerCase|Length|Round|Trunc|Odd)\b|\b\d+(?:\.\d+)?\b|:=|<>|<=|>=|\.\.)/gi;
+
+      return escaped.replace(pattern, (match) => {
+        if (match.startsWith('//') || match.startsWith('{')) {
+          return `<span class="tok-com">${match}</span>`;
+        }
+        if (match.startsWith("'")) {
+          return `<span class="tok-str">${match}</span>`;
+        }
+        if (/^(var|begin|end|if|then|else|case|of|and|or|not|div|mod|in|true|false)$/i.test(match)) {
+          return `<span class="tok-kw">${match}</span>`;
+        }
+        if (/^(integer|real|double|string|char|boolean|byte)$/i.test(match)) {
+          return `<span class="tok-type">${match}</span>`;
+        }
+        if (/^(showmessage|writeln|write|strtoint|inttostr|strtofloat|floattostr|upcase|uppercase|lowercase|length|round|trunc|odd)$/i.test(match)) {
+          return `<span class="tok-func">${match}</span>`;
+        }
+        if (/^\d/.test(match)) {
+          return `<span class="tok-num">${match}</span>`;
+        }
+        return `<span class="tok-op">${match}</span>`;
+      }) + (code.endsWith('\n') ? ' ' : '');
+    }
+
+    function syncEditor(textareaEl, highlightEl, linesEl) {
+      const val = textareaEl.value;
+      highlightEl.innerHTML = highlightDelphiHTML(val);
+      const lineCount = val.split('\n').length;
+      linesEl.innerHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+    }
+
+    function setupEditorBindings(textareaId, highlightId, linesId, onRunShortcut = null) {
+      const ta = document.getElementById(textareaId);
+      const hl = document.getElementById(highlightId);
+      const ln = document.getElementById(linesId);
+
+      ta.addEventListener('input', () => syncEditor(ta, hl, ln));
+      ta.addEventListener('scroll', () => {
+        hl.scrollTop = ta.scrollTop;
+        hl.scrollLeft = ta.scrollLeft;
+        ln.scrollTop = ta.scrollTop;
+      });
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          ta.value = ta.value.substring(0, start) + '  ' + ta.value.substring(end);
+          ta.selectionStart = ta.selectionEnd = start + 2;
+          syncEditor(ta, hl, ln);
+        } else if (e.key === 'F9' && onRunShortcut) {
+          e.preventDefault();
+          onRunShortcut();
+        }
+      });
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-rose-600', 'dark:text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'dark:text-slate-400');
+      });
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-white', 'dark:bg-slate-800', 'text-rose-600', 'dark:text-white', 'shadow-sm');
+        activeNav.classList.remove('text-slate-600', 'dark:text-slate-400');
+      }
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.classList.remove('bg-rose-600', 'text-white');
+        btn.classList.add('bg-slate-200/70', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+      });
+      const activeMNav = document.getElementById(`mnav-${tabId}`);
+      if (activeMNav) {
+        activeMNav.classList.add('bg-rose-600', 'text-white');
+        activeMNav.classList.remove('bg-slate-200/70', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // Sandbox Controls
+    function loadSampleIntoSandbox(key) {
+      switchTab('sandbox');
+      document.getElementById('sample-select').value = key;
+      loadSelectedSample();
+    }
+
+    function loadSelectedSample() {
+      const key = document.getElementById('sample-select').value;
+      const sample = SAMPLE_PROGRAMS[key];
+      if (!sample) return;
+
+      document.getElementById('vcl-edtInput').value = sample.input1;
+      document.getElementById('vcl-edtSecond').value = sample.input2;
+      const ta = document.getElementById('sandbox-code');
+      ta.value = sample.code;
+      syncEditor(ta, document.getElementById('sandbox-highlight'), document.getElementById('sandbox-lines'));
+      runSandboxCode();
+    }
+
+    function resetCurrentSample() {
+      loadSelectedSample();
+    }
+
+    function runSandboxCode() {
+      const code = document.getElementById('sandbox-code').value;
+      const edtInput = document.getElementById('vcl-edtInput').value;
+      const edtSecond = document.getElementById('vcl-edtSecond').value;
+
+      const result = executeDelphi(code, { edtInput, edtSecond });
+
+      const statusPill = document.getElementById('compile-status-pill');
+      const lblOutEl = document.getElementById('vcl-lblOutput');
+      const showMsgBox = document.getElementById('showmessage-container');
+      const consoleEl = document.getElementById('console-output');
+      const traceEl = document.getElementById('trace-log');
+      const varEl = document.getElementById('var-inspector');
+      const timeEl = document.getElementById('exec-time');
+
+      timeEl.textContent = `${result.elapsed} ms`;
+      showMsgBox.innerHTML = '';
+
+      if (!result.success) {
+        statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-500';
+        statusPill.textContent = 'Compile / Runtime Error';
+        lblOutEl.textContent = '(Execution halted)';
+        consoleEl.innerHTML = `<div class="text-rose-400 font-semibold">✗ ${escapeHtml(result.error)}</div>`;
+        traceEl.innerHTML = `<span class="text-rose-400">Fix the error above and click Run (F9).</span>`;
+        varEl.innerHTML = `<span class="text-slate-400 italic">Unavailable due to error</span>`;
+        return;
+      }
+
+      statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-500';
+      statusPill.textContent = 'Compiled & Executed ✓';
+
+      lblOutEl.textContent = result.lblOutput || '(lblOutput.Caption not set)';
+
+      // Render simulated Windows/Delphi ShowMessage dialogs
+      result.showMessages.forEach((msg, i) => {
+        const dialog = document.createElement('div');
+        dialog.className = 'animate-pop rounded-xl border border-sky-500/40 bg-sky-500/10 p-3 flex items-start justify-between gap-3';
+        dialog.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-6 h-6 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">i</div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Delphi ShowMessage Dialog #${i + 1}</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 mt-0.5">${escapeHtml(msg)}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-300">OK</span>
+        `;
+        showMsgBox.appendChild(dialog);
+      });
+
+      // Console log
+      if (result.outputLog.length > 0) {
+        consoleEl.innerHTML = result.outputLog.map(line => `<div>&gt; ${escapeHtml(line)}</div>`).join('');
+      } else {
+        consoleEl.innerHTML = `<div class="text-slate-400">&gt; Program finished with 0 errors. (No ShowMessage/Writeln calls)</div>`;
+      }
+
+      // Decision trace
+      if (result.traceLog.length > 0) {
+        traceEl.innerHTML = result.traceLog.map(t => `<div>• ${escapeHtml(t)}</div>`).join('');
+      } else {
+        traceEl.innerHTML = `<span class="text-slate-400">Sequential execution (no IF/CASE branches reached).</span>`;
+      }
+
+      // Variable inspector
+      const varEntries = Object.entries(result.vars);
+      if (varEntries.length > 0) {
+        varEl.innerHTML = varEntries.map(([k, v]) => `
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[11px]">
+            <span class="text-rose-500 font-semibold">${escapeHtml(k)}</span> = <span class="text-emerald-600 dark:text-emerald-400">${escapeHtml(JSON.stringify(v))}</span>
+          </span>
+        `).join('');
+      } else {
+        varEl.innerHTML = `<span class="text-slate-400 italic">No local variables declared</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 5. PRACTICE ACTIVITIES & AUTO-GRADER LOGIC
+    // =========================================================================
+    function selectChallenge(idx) {
+      // Save current editor code before switching
+      if (currentChallengeIdx < 3) {
+        challengeUserCodes[currentChallengeIdx] = document.getElementById('chal-code').value;
+      }
+      currentChallengeIdx = idx;
+
+      document.querySelectorAll('.chal-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('border-rose-500', 'bg-rose-500/10', 'ring-1', 'ring-rose-500');
+          btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-white', 'dark:bg-delphi-panel');
+        } else {
+          btn.classList.remove('border-rose-500', 'bg-rose-500/10', 'ring-1', 'ring-rose-500');
+          btn.classList.add('border-slate-200', 'dark:border-slate-800', 'bg-white', 'dark:bg-delphi-panel');
+        }
+      });
+
+      const codingPanel = document.getElementById('coding-challenge-panel');
+      const quizPanel = document.getElementById('quiz-challenge-panel');
+
+      if (idx === 3) {
+        codingPanel.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        renderQuizQuestions();
+        return;
+      }
+
+      quizPanel.classList.add('hidden');
+      codingPanel.classList.remove('hidden');
+
+      const ch = CHALLENGES[idx];
+      document.getElementById('chal-badge').textContent = ch.badge;
+      document.getElementById('chal-title').textContent = ch.title;
+      document.getElementById('chal-desc').textContent = ch.desc;
+      document.getElementById('chal-specs').innerText = ch.specs;
+      document.getElementById('chal-hint-box').innerText = ch.hint;
+      document.getElementById('chal-hint-box').classList.add('hidden');
+      document.getElementById('chal-results').innerHTML = `<div class="text-slate-400 italic">Click "Submit &amp; Verify Code" to run automated test cases.</div>`;
+
+      const ta = document.getElementById('chal-code');
+      ta.value = challengeUserCodes[idx];
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function toggleChallengeHint() {
+      document.getElementById('chal-hint-box').classList.toggle('hidden');
+    }
+
+    function loadChallengeSolution() {
+      const ch = CHALLENGES[currentChallengeIdx];
+      const ta = document.getElementById('chal-code');
+      ta.value = ch.solution;
+      challengeUserCodes[currentChallengeIdx] = ch.solution;
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function resetChallengeCode() {
+      const ch = CHALLENGES[currentChallengeIdx];
+      const ta = document.getElementById('chal-code');
+      ta.value = ch.starter;
+      challengeUserCodes[currentChallengeIdx] = ch.starter;
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function gradeCurrentChallenge() {
+      const idx = currentChallengeIdx;
+      const ch = CHALLENGES[idx];
+      const code = document.getElementById('chal-code').value;
+      challengeUserCodes[idx] = code;
+
+      const resultsEl = document.getElementById('chal-results');
+      let allPassed = true;
+      const rows = [];
+
+      for (const tc of ch.tests) {
+        const execRes = executeDelphi(code, { edtInput: tc.input1, edtSecond: tc.input2 || '' });
+        if (!execRes.success) {
+          allPassed = false;
+          rows.push(`<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-500 font-semibold">✗ Compile Error: ${escapeHtml(execRes.error)}</div>`);
+          break;
+        }
+        const passed = Boolean(tc.check(execRes));
+        if (!passed) allPassed = false;
+        rows.push(`
+          <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2 ${passed ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300'}">
+            <span>${passed ? '✓' : '✗'} ${escapeHtml(tc.desc)}</span>
+            <span class="font-mono text-[11px]">Got: "${escapeHtml(execRes.lblOutput)}"</span>
+          </div>
+        `);
+      }
+
+      if (allPassed) {
+        completedChallenges[idx] = true;
+        updateProgressBadges();
+        rows.unshift(`<div class="p-3 rounded-xl bg-emerald-600 text-white font-bold text-center">🎉 All Test Cases Passed! Activity Complete!</div>`);
+      }
+
+      resultsEl.innerHTML = rows.join('');
+    }
+
+    function renderQuizQuestions() {
+      const container = document.getElementById('quiz-questions-container');
+      container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+          <pre class="font-mono text-xs whitespace-pre-wrap text-slate-800 dark:text-slate-200 leading-relaxed">${escapeHtml(item.q)}</pre>
+          <div class="space-y-1.5">
+            ${item.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 cursor-pointer text-xs">
+                <input type="radio" name="quiz-q-${qIdx}" value="${oIdx}" ${quizSelections[qIdx] === oIdx ? 'checked' : ''} onchange="quizSelections[${qIdx}] = ${oIdx}" class="accent-purple-600" />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="quiz-exp-${qIdx}" class="hidden text-xs p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, qIdx) => {
+        const expEl = document.getElementById(`quiz-exp-${qIdx}`);
+        expEl.classList.remove('hidden');
+        if (quizSelections[qIdx] === item.correct) {
+          score++;
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+          expEl.textContent = `✓ Correct! ${item.explanation}`;
+        } else {
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30';
+          expEl.textContent = `✗ Incorrect. ${item.explanation}`;
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      if (score === QUIZ_QUESTIONS.length) {
+        completedChallenges[3] = true;
+        updateProgressBadges();
+        fb.className = 'p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-sm font-bold';
+        fb.textContent = `🎉 4 / 4! Perfect score on the CAPS Paper 2 Selection Quiz!`;
+      } else {
+        fb.className = 'p-4 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-sm font-bold';
+        fb.textContent = `You scored ${score} / ${QUIZ_QUESTIONS.length}. Review the explanations above and try for 4/4!`;
+      }
+    }
+
+    function updateProgressBadges() {
+      const count = completedChallenges.filter(Boolean).length;
+      document.getElementById('badge-score').textContent = `${count}/4`;
+      document.getElementById('practice-progress-text').textContent = `${count} / 4 Completed`;
+      document.getElementById('mnav-practice').textContent = `4. Practice (${count}/4)`;
+      completedChallenges.forEach((done, i) => {
+        const st = document.getElementById(`chal-status-${i}`);
+        if (done) {
+          st.textContent = '✓';
+          st.className = 'text-xs font-extrabold text-emerald-500';
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      setupEditorBindings('sandbox-code', 'sandbox-highlight', 'sandbox-lines', runSandboxCode);
+      setupEditorBindings('chal-code', 'chal-highlight', 'chal-lines', gradeCurrentChallenge);
+
+      // Preload first sample into sandbox silently so it's ready immediately
+      const firstSample = SAMPLE_PROGRAMS.passFail;
+      const sandboxTa = document.getElementById('sandbox-code');
+      sandboxTa.value = firstSample.code;
+      syncEditor(sandboxTa, document.getElementById('sandbox-highlight'), document.getElementById('sandbox-lines'));
+
+      selectChallenge(0);
+      switchTab('if-lesson');
+    });
+  </script>
+</body>
+</html>

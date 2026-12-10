@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delphi Loop Lab | Grade 10 IT (South Africa CAPS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbars & crisp academic IDE styling */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    .code-editor-wrap {
+      position: relative;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .code-textarea, .code-highlight {
+      margin: 0;
+      padding: 14px 16px;
+      border: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+    }
+
+    .code-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: #2563EB;
+      resize: none;
+      z-index: 2;
+      outline: none;
+    }
+
+    .code-highlight {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      min-height: 100%;
+      color: #0F172A;
+    }
+
+    /* Light-mode Academic Object Pascal Syntax Highlighting */
+    .tok-kw { color: #2563EB; font-weight: 700; }
+    .tok-type { color: #0284C7; font-weight: 600; }
+    .tok-func { color: #B45309; font-weight: 600; }
+    .tok-str { color: #059669; }
+    .tok-num { color: #7C3AED; font-weight: 500; }
+    .tok-com { color: #64748B; font-style: italic; }
+    .tok-op { color: #DC2626; font-weight: 600; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen flex flex-col selection:bg-blue-600/15">
+
+  <!-- Deep Navy / Slate Header (#0F172A / #1E293B) -->
+  <header class="sticky top-0 z-40 bg-[#0F172A] text-white border-b border-[#1E293B] shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] flex items-center justify-center shadow-lg shadow-blue-600/30 text-white font-mono font-extrabold text-base shrink-0 border border-blue-400/30">
+          FOR
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none text-white">Delphi Loop Lab</h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/30">
+              CAPS Grade 10 IT
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Repetition Structures: <code class="font-mono text-blue-400">FOR..DO</code> • <code class="font-mono text-amber-400">WHILE..DO</code> • <code class="font-mono text-emerald-400">REPEAT..UNTIL</code>
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Main Navigation Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center bg-[#1E293B] p-1 rounded-xl border border-slate-700/80" aria-label="Main navigation">
+        <button onclick="switchTab('theory')" id="nav-theory" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          1. CAPS Theory &amp; Loop Guides
+        </button>
+        <button onclick="switchTab('sandbox')" id="nav-sandbox" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+          2. Delphi Loop Sandbox
+        </button>
+        <button onclick="switchTab('practice')" id="nav-practice" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          3. Practice Lab &amp; Quiz
+          <span id="badge-score" class="px-1.5 py-0.5 rounded-md bg-[#2563EB]/30 text-blue-300 text-[10px] font-bold">0/5</span>
+        </button>
+      </nav>
+
+      <!-- Quick Jump Button -->
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('sandbox')" class="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>Open IDE</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden flex overflow-x-auto gap-1.5 px-4 py-2 bg-[#1E293B] border-t border-slate-700/70">
+      <button onclick="switchTab('theory')" id="mnav-theory" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">1. Theory &amp; Guides</button>
+      <button onclick="switchTab('sandbox')" id="mnav-sandbox" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">2. Loop Sandbox</button>
+      <button onclick="switchTab('practice')" id="mnav-practice" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">3. Practice (0/5)</button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: CAPS THEORY & LOOP GUIDES                                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-theory" class="tab-section space-y-8">
+      <!-- Hero Overview Card -->
+      <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#1E3A8A] text-white border border-slate-800 shadow-lg">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold mb-3">
+            <span>Term 3 &amp; 4 • CAPS Solution Development: Iteration / Looping</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Repetition Structures in Delphi
+          </h2>
+          <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+            Instead of copying and pasting the same lines of code 50 times, Delphi uses <strong>loops (repetition structures)</strong> to repeat instructions automatically. In Grade 10 IT, we master two main categories: <strong>Fixed (Unconditional) Loops</strong> and <strong>Conditional Loops (Pre-test &amp; Post-test)</strong>.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button onclick="loadSampleIntoSandbox('timesTable')" class="px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow transition-all">
+              Try FOR Loop in IDE →
+            </button>
+            <button onclick="loadSampleIntoSandbox('sentinelAvg')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition-all">
+              Try WHILE Loop →
+            </button>
+            <button onclick="loadSampleIntoSandbox('diceSix')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition-all">
+              Try REPEAT..UNTIL →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loop Comparison Matrix Table -->
+      <div class="rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-[#0F172A]">CAPS Exam Comparison: The 3 Delphi Loop Structures</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Memorize this comparison table for Grade 10 Paper 2 (Theory) and algorithm design questions.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[#B45309] text-xs font-bold">
+            Paper 2 Exam Essential
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-y border-[#E2E8F0] text-slate-600">
+                <th class="py-3 px-3 font-bold">Feature</th>
+                <th class="py-3 px-3 font-mono font-bold text-[#2563EB]">FOR ... TO / DOWNTO ... DO</th>
+                <th class="py-3 px-3 font-mono font-bold text-[#D97706]">WHILE ... DO</th>
+                <th class="py-3 px-3 font-mono font-bold text-[#059669]">REPEAT ... UNTIL</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E2E8F0]">
+              <tr>
+                <td class="py-3 px-3 font-semibold text-slate-700">Loop Type</td>
+                <td class="py-3 px-3">Fixed / Unconditional (Counter-controlled)</td>
+                <td class="py-3 px-3">Conditional — <strong>Pre-test</strong> (Entry-controlled)</td>
+                <td class="py-3 px-3">Conditional — <strong>Post-test</strong> (Exit-controlled)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3 font-semibold text-slate-700">When is Condition Tested?</td>
+                <td class="py-3 px-3">Before each iteration (checks if counter is within bounds)</td>
+                <td class="py-3 px-3"><strong>Before</strong> entering the loop body</td>
+                <td class="py-3 px-3"><strong>After</strong> executing the loop body</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3 font-semibold text-slate-700">Minimum Executions</td>
+                <td class="py-3 px-3 font-mono">0 times (e.g. <code class="text-blue-600">for i := 5 to 2 do</code>)</td>
+                <td class="py-3 px-3 font-mono">0 times (if condition starts False)</td>
+                <td class="py-3 px-3 font-mono font-bold text-[#059669]">At least 1 time (always runs once)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3 font-semibold text-slate-700">Loop Variable Update</td>
+                <td class="py-3 px-3">Automatic (<code class="font-mono">+1</code> for <code class="font-mono">TO</code>, <code class="font-mono">-1</code> for <code class="font-mono">DOWNTO</code>)</td>
+                <td class="py-3 px-3">Manual update required inside loop</td>
+                <td class="py-3 px-3">Manual update required inside loop</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3 font-semibold text-slate-700"><code class="font-mono">BEGIN ... END</code> Needed?</td>
+                <td class="py-3 px-3"><strong>Yes</strong>, if more than 1 statement</td>
+                <td class="py-3 px-3"><strong>Yes</strong>, if more than 1 statement</td>
+                <td class="py-3 px-3"><strong>No</strong> — <code class="font-mono">REPEAT</code> &amp; <code class="font-mono">UNTIL</code> act as natural brackets!</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-3 font-semibold text-slate-700">Continues While...</td>
+                <td class="py-3 px-3">Counter has not passed final value</td>
+                <td class="py-3 px-3">Condition is <code class="font-mono text-blue-600">True</code> (stops when <code class="font-mono">False</code>)</td>
+                <td class="py-3 px-3">Condition is <code class="font-mono text-rose-600">False</code> (stops when <code class="font-mono">True</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed 3 Loop Structure Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 1. FOR ... DO -->
+        <div class="rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#2563EB] text-xs font-bold">1. Fixed Repetition</span>
+              <span class="text-xs font-mono text-slate-400">TO / DOWNTO</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#0F172A] font-mono">FOR ... TO / DOWNTO ... DO</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Use when you know <strong>in advance</strong> exactly how many times to repeat. The loop counter must be an <strong>ordinal</strong> type (<code class="font-mono">Integer</code> or <code class="font-mono">Char</code>).
+            </p>
+            <pre class="p-3.5 rounded-xl bg-slate-50 border border-[#E2E8F0] font-mono text-xs overflow-x-auto leading-relaxed"><code><span class="tok-com">// Counting UP (+1 each step)</span>
+<span class="tok-kw">for</span> iCount := <span class="tok-num">1</span> <span class="tok-kw">to</span> <span class="tok-num">5</span> <span class="tok-kw">do</span>
+<span class="tok-kw">begin</span>
+  iSum := iSum + iCount;
+  redOutput.Lines.Add(<span class="tok-func">IntToStr</span>(iCount));
+<span class="tok-kw">end</span>;
+
+<span class="tok-com">// Counting DOWN (-1 each step)</span>
+<span class="tok-kw">for</span> iCount := <span class="tok-num">10</span> <span class="tok-kw">downto</span> <span class="tok-num">1</span> <span class="tok-kw">do</span>
+  redOutput.Lines.Add(<span class="tok-func">IntToStr</span>(iCount));</code></pre>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+            <strong>Rule:</strong> Never change <code class="font-mono">iCount</code> manually inside a <code class="font-mono">FOR</code> loop—Delphi manages it automatically!
+          </div>
+        </div>
+
+        <!-- 2. WHILE ... DO -->
+        <div class="rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-[#D97706] text-xs font-bold">2. Pre-Test Loop</span>
+              <span class="text-xs font-mono text-slate-400">0 or more times</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#0F172A] font-mono">WHILE (Condition) DO</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Tests the condition <strong>before</strong> every iteration. Ideal for <strong>sentinel-controlled loops</strong> (e.g. reading marks until <code class="font-mono">-1</code> is entered).
+            </p>
+            <pre class="p-3.5 rounded-xl bg-slate-50 border border-[#E2E8F0] font-mono text-xs overflow-x-auto leading-relaxed"><code>iNum := <span class="tok-func">StrToInt</span>(<span class="tok-func">InputBox</span>(...)); <span class="tok-com">// 1. Init</span>
+<span class="tok-kw">while</span> iNum &lt;&gt; -<span class="tok-num">1</span> <span class="tok-kw">do</span>             <span class="tok-com">// 2. Test</span>
+<span class="tok-kw">begin</span>
+  iSum := iSum + iNum;
+  <span class="tok-func">Inc</span>(iCount);
+  iNum := <span class="tok-func">StrToInt</span>(<span class="tok-func">InputBox</span>(...)); <span class="tok-com">// 3. Update</span>
+<span class="tok-kw">end</span>;</code></pre>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <strong>3-Step Pattern:</strong> 1) Initialize before loop, 2) Test in <code class="font-mono">WHILE</code>, 3) Update at the bottom of the loop!
+          </div>
+        </div>
+
+        <!-- 3. REPEAT ... UNTIL -->
+        <div class="rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-[#059669] text-xs font-bold">3. Post-Test Loop</span>
+              <span class="text-xs font-mono text-slate-400">At least 1 time</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#0F172A] font-mono">REPEAT ... UNTIL</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Executes the body first, then checks the condition at the bottom. Repeats <strong>while False</strong> and stops the moment the condition becomes <strong>True</strong>.
+            </p>
+            <pre class="p-3.5 rounded-xl bg-slate-50 border border-[#E2E8F0] font-mono text-xs overflow-x-auto leading-relaxed"><code><span class="tok-kw">repeat</span>
+  iRoll := <span class="tok-func">Random</span>(<span class="tok-num">6</span>) + <span class="tok-num">1</span>;
+  <span class="tok-func">Inc</span>(iTries);
+  redOutput.Lines.Add(<span class="tok-func">IntToStr</span>(iRoll));
+<span class="tok-kw">until</span> iRoll = <span class="tok-num">6</span>; <span class="tok-com">// Stops when True!</span></code></pre>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <strong>Bonus:</strong> No <code class="font-mono">begin...end</code> is required between <code class="font-mono">repeat</code> and <code class="font-mono">until</code>, even with multiple statements!
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Trace Table Explorer + Top Grade 10 Loop Pitfalls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Trace Table Step-Through -->
+        <div class="lg:col-span-7 rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A]">Interactive Paper 2 Trace Table Walkthrough</h3>
+              <p class="text-xs text-slate-500">Click <strong>Next Step</strong> to trace how variables change on every pass of a loop.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="resetTraceDemo()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#E2E8F0] hover:bg-slate-100">Reset</button>
+              <button onclick="stepTraceDemo()" class="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-500 text-white text-xs font-bold shadow-sm">Next Step →</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <pre class="md:col-span-5 p-3 rounded-xl bg-slate-50 border border-[#E2E8F0] font-mono text-[11.5px] leading-relaxed"><code><span class="tok-num">1</span>: iSum := <span class="tok-num">0</span>;
+<span class="tok-num">2</span>: <span class="tok-kw">for</span> iCount := <span class="tok-num">1</span> <span class="tok-kw">to</span> <span class="tok-num">4</span> <span class="tok-kw">do</span>
+<span class="tok-num">3</span>: <span class="tok-kw">begin</span>
+<span class="tok-num">4</span>:   iSum := iSum + (iCount * <span class="tok-num">2</span>);
+<span class="tok-num">5</span>: <span class="tok-kw">end</span>;
+<span class="tok-num">6</span>: lblOutput.Caption := <span class="tok-func">IntToStr</span>(iSum);</code></pre>
+
+            <div class="md:col-span-7 overflow-x-auto border border-[#E2E8F0] rounded-xl">
+              <table class="w-full text-left font-mono text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-[#E2E8F0] text-slate-700">
+                    <th class="py-2 px-2.5">Step</th>
+                    <th class="py-2 px-2.5 text-[#2563EB]">iCount</th>
+                    <th class="py-2 px-2.5 text-[#059669]">iSum</th>
+                    <th class="py-2 px-2.5 font-sans">Condition / Output</th>
+                  </tr>
+                </thead>
+                <tbody id="trace-demo-body" class="divide-y divide-[#E2E8F0]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Common Loop Exam Pitfalls -->
+        <div class="lg:col-span-5 rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm space-y-3.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A]">Top 3 Grade 10 Loop Mistakes</h3>
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+            <div class="text-xs font-bold text-rose-700">1. Semicolon Right After DO (<code class="font-mono">for i := 1 to 5 do;</code>)</div>
+            <p class="text-xs text-slate-700">Putting a <code class="font-mono">;</code> immediately after <code class="font-mono">do</code> creates an empty loop body! The next block only executes once after the loop finishes.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+            <div class="text-xs font-bold text-amber-800">2. Forgetting to Initialize Accumulators (<code class="font-mono">iSum := 0;</code>)</div>
+            <p class="text-xs text-slate-700">Local variables in Delphi hold random memory garbage until initialized. Always set <code class="font-mono">iSum := 0;</code> and <code class="font-mono">iCount := 0;</code> before a loop!</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
+            <div class="text-xs font-bold text-blue-800">3. Infinite <code class="font-mono">WHILE</code> Loops</div>
+            <p class="text-xs text-slate-700">If the variable tested in <code class="font-mono">while iNum &lt; 10 do</code> is never updated inside the loop body, the program freezes forever.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: INTERACTIVE DELPHI LOOP SANDBOX & EXECUTION REPORTER           -->
+    <!-- ===================================================================== -->
+    <section id="tab-sandbox" class="tab-section hidden space-y-5">
+      <!-- Sample Picker & Run Bar -->
+      <div class="rounded-2xl p-4 bg-white border border-[#E2E8F0] shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="sample-select" class="text-xs font-bold uppercase tracking-wider text-slate-500">Load CAPS Sample:</label>
+          <select id="sample-select" onchange="loadSelectedSample()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+            <option value="timesTable">1. Times Table Generator (FOR ... TO ... DO)</option>
+            <option value="countdown">2. Load-Shedding / Rocket Countdown (FOR ... DOWNTO ... DO)</option>
+            <option value="sentinelAvg">3. Sentinel Mark Averager (WHILE ... DO + InputBox)</option>
+            <option value="doublingSavings">4. Doubling Pocket Money Target (WHILE ... DO)</option>
+            <option value="diceSix">5. Roll Die Until Six (REPEAT ... UNTIL + Random)</option>
+            <option value="starTriangle">6. Star Pattern Triangle (Nested FOR Loops)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="loadSelectedSample()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#E2E8F0] bg-white hover:bg-slate-50 text-slate-700 transition-colors">
+            Reset Code
+          </button>
+          <button onclick="runSandboxCode()" class="px-5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Run Loop Program (F9)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- IDE Split Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left 7 Cols: Delphi Code Editor + VCL Inputs -->
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-[#E2E8F0] bg-white shadow-sm flex flex-col">
+          <!-- Window Title Bar -->
+          <div class="px-4 py-2.5 bg-[#0F172A] text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-[#F59E0B]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#10B981]"></span>
+              <span class="ml-2 font-mono text-xs font-semibold text-slate-200">frmLoops_u.pas — btnExecuteClick</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400">Delphi / Object Pascal</span>
+          </div>
+
+          <!-- Simulated VCL Form Inputs & Sentinel InputBox Queue -->
+          <div class="px-4 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] space-y-2.5">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#2563EB] flex items-center gap-1">
+                VCL Form Inputs:
+              </span>
+              <div class="flex items-center gap-1.5">
+                <label for="vcl-edtInput" class="font-mono text-xs text-slate-600">edtInput.Text =</label>
+                <input id="vcl-edtInput" type="text" value="7" class="w-20 px-2.5 py-1 rounded-lg font-mono text-xs bg-white border border-[#E2E8F0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label for="vcl-edtSecond" class="font-mono text-xs text-slate-600">edtSecond.Text =</label>
+                <input id="vcl-edtSecond" type="text" value="5" class="w-20 px-2.5 py-1 rounded-lg font-mono text-xs bg-white border border-[#E2E8F0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="vcl-inputQueue" class="font-mono text-xs text-slate-600 flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-[#B45309] font-sans font-bold text-[10px]">InputBox Queue</span>
+                <span>Comma-separated values:</span>
+              </label>
+              <input id="vcl-inputQueue" type="text" value="78, 45, 82, 61, -1" class="flex-1 min-w-[180px] px-2.5 py-1 rounded-lg font-mono text-xs bg-white border border-[#E2E8F0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
+            </div>
+          </div>
+
+          <!-- Code Editor Surface -->
+          <div class="flex flex-1 min-h-[390px] max-h-[540px] overflow-auto relative bg-white">
+            <div id="sandbox-lines" class="select-none py-3.5 px-3 text-right font-mono text-xs leading-[1.6] text-slate-400 bg-slate-50 border-r border-[#E2E8F0]">1</div>
+            <div class="code-editor-wrap flex-1 min-w-0">
+              <pre id="sandbox-highlight" class="code-highlight" aria-hidden="true"></pre>
+              <textarea id="sandbox-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Simulated TRichEdit Output & Execution Report -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- VCL Output Card -->
+          <div class="rounded-2xl overflow-hidden border border-[#E2E8F0] bg-white shadow-sm flex flex-col">
+            <div class="px-4 py-2.5 bg-[#1E293B] text-white flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider">VCL Output &amp; TRichEdit</span>
+              <span id="compile-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-300">
+                Ready
+              </span>
+            </div>
+
+            <div class="p-4 space-y-3.5">
+              <!-- lblOutput.Caption -->
+              <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">TLabel (lblOutput.Caption)</div>
+                <div id="vcl-lblOutput" class="font-mono text-sm font-bold text-[#2563EB] min-h-[20px]">
+                  (Waiting for execution...)
+                </div>
+              </div>
+
+              <!-- ShowMessage Popups -->
+              <div id="showmessage-container" class="space-y-2"></div>
+
+              <!-- Simulated TRichEdit (redOutput.Lines) -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">TRichEdit (redOutput.Lines)</span>
+                  <span id="lines-count-badge" class="font-mono text-[10px] text-slate-400">0 lines</span>
+                </div>
+                <div id="richedit-output" class="p-3.5 rounded-xl bg-[#0F172A] text-emerald-300 font-mono text-xs min-h-[145px] max-h-[210px] overflow-y-auto space-y-1 border border-slate-800 whitespace-pre">
+                  <span class="text-slate-500">// Output from redOutput.Lines.Add(...) appears here</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Loop Execution & Trace Report -->
+          <div class="rounded-2xl overflow-hidden border border-[#E2E8F0] bg-white shadow-sm flex-1 flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-100 border-b border-[#E2E8F0] flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#0F172A]">Loop Execution Report</span>
+              <div class="flex items-center gap-2 font-mono text-[11px]">
+                <span id="iter-count-pill" class="px-2 py-0.5 rounded bg-blue-100 text-[#2563EB] font-bold">0 iterations</span>
+                <span id="exec-time" class="text-slate-500">0 ms</span>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3 text-xs flex-1 overflow-y-auto">
+              <!-- Final Variable Inspector -->
+              <div>
+                <div class="font-bold text-slate-600 mb-1.5">Final Variable Memory State:</div>
+                <div id="var-inspector" class="flex flex-wrap gap-1.5">
+                  <span class="text-slate-400 italic">Run code to inspect variables</span>
+                </div>
+              </div>
+
+              <!-- Iteration-by-Iteration Trace Log -->
+              <div>
+                <div class="font-bold text-slate-600 mb-1.5">Iteration-by-Iteration Trace Log:</div>
+                <div id="trace-log" class="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-[11px] text-slate-700 space-y-1 max-h-40 overflow-y-auto">
+                  <span class="text-slate-400">No loop iterations executed yet.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: PRACTICE LAB & PAPER 2 TRACE QUIZ                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-practice" class="tab-section hidden space-y-6">
+      <div class="rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0F172A]">Grade 10 IT Loop Practice Lab &amp; Auto-Grader</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Solve the 4 coding tasks (verified automatically in our Delphi engine) and complete the Paper 2 trace quiz.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+          <span class="text-xs font-semibold text-slate-500">Progress:</span>
+          <span id="practice-progress-text" class="font-mono text-base font-extrabold text-[#10B981]">0 / 5 Completed</span>
+        </div>
+      </div>
+
+      <!-- 5 Activity Selector Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <button onclick="selectChallenge(0)" id="chal-btn-0" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-rose-600">Task 1 • Bug Hunt</span>
+            <span id="chal-status-0" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1 text-[#0F172A]">Fix Infinite WHILE &amp; Init</div>
+        </button>
+
+        <button onclick="selectChallenge(1)" id="chal-btn-1" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-[#2563EB]">Task 2 • FOR..DO</span>
+            <span id="chal-status-1" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1 text-[#0F172A]">Sum of Even Numbers</div>
+        </button>
+
+        <button onclick="selectChallenge(2)" id="chal-btn-2" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-[#D97706]">Task 3 • WHILE..DO</span>
+            <span id="chal-status-2" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1 text-[#0F172A]">Halving Counter (DIV 2)</div>
+        </button>
+
+        <button onclick="selectChallenge(3)" id="chal-btn-3" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-[#059669]">Task 4 • REPEAT</span>
+            <span id="chal-status-3" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1 text-[#0F172A]">Sum Until Over 100</div>
+        </button>
+
+        <button onclick="selectChallenge(4)" id="chal-btn-4" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-purple-600">Task 5 • Paper 2</span>
+            <span id="chal-status-4" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1 text-[#0F172A]">Loop Trace Quiz</div>
+        </button>
+      </div>
+
+      <!-- Coding Challenge Workspace (Tasks 0..3) -->
+      <div id="coding-challenge-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Instructions & Auto-Grader Output -->
+        <div class="lg:col-span-5 rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-blue-50 text-[#2563EB] text-xs font-bold" id="chal-badge">
+              Task 1
+            </div>
+            <h3 id="chal-title" class="text-lg font-extrabold text-[#0F172A]">Title</h3>
+            <p id="chal-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+            <div id="chal-specs" class="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono space-y-1 text-slate-800 whitespace-pre-wrap"></div>
+          </div>
+
+          <!-- Hint & Model Solution Buttons -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleChallengeHint()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-[#B45309] border border-amber-200 hover:bg-amber-100">
+                💡 Show Hint
+              </button>
+              <button onclick="loadChallengeSolution()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-[#E2E8F0]">
+                Load Model Solution
+              </button>
+            </div>
+            <div id="chal-hint-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 whitespace-pre-wrap"></div>
+          </div>
+
+          <!-- Automated Test Results -->
+          <div class="border-t border-[#E2E8F0] pt-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Automated Test Case Report</div>
+            <div id="chal-results" class="space-y-2 text-xs">
+              <div class="text-slate-400 italic">Click "Submit &amp; Verify Code" to test your loop.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Challenge Code Editor -->
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-[#E2E8F0] bg-white shadow-sm flex flex-col">
+          <div class="px-4 py-2.5 bg-[#0F172A] text-white flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold text-slate-200">LoopPractice_u.pas</span>
+            <div class="flex items-center gap-2">
+              <button onclick="resetChallengeCode()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1E293B] hover:bg-slate-700 text-slate-200 border border-slate-700">
+                Reset
+              </button>
+              <button onclick="gradeCurrentChallenge()" class="px-4 py-1.5 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold shadow">
+                ✓ Submit &amp; Verify Code
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-1 min-h-[370px] overflow-auto relative bg-white">
+            <div id="chal-lines" class="select-none py-3.5 px-3 text-right font-mono text-xs leading-[1.6] text-slate-400 bg-slate-50 border-r border-[#E2E8F0]">1</div>
+            <div class="code-editor-wrap flex-1 min-w-0">
+              <pre id="chal-highlight" class="code-highlight" aria-hidden="true"></pre>
+              <textarea id="chal-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task 5 (Index 4): Paper 2 Loop Trace Quiz -->
+      <div id="quiz-challenge-panel" class="hidden rounded-2xl p-6 bg-white border border-[#E2E8F0] shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-purple-600">Task 5 • CAPS Paper 2 Theory &amp; Tracing</span>
+            <h3 class="text-lg font-extrabold text-[#0F172A] mt-0.5">Delphi Loop Tracing &amp; Iteration Mastery Quiz</h3>
+          </div>
+          <button onclick="gradeQuiz()" class="px-5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow">
+            Check Quiz Answers
+          </button>
+        </div>
+        <div id="quiz-questions-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#E2E8F0] bg-white py-5 px-4 text-center text-xs text-slate-500">
+    Built for South African Grade 10 Information Technology (CAPS) Learners • Interactive Object Pascal / Delphi Loop Environment
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. SAMPLE DELPHI LOOP PROGRAMS (SOUTH AFRICAN GRADE 10 CAPS CONTEXT)
+    // =========================================================================
+    const SAMPLE_PROGRAMS = {
+      timesTable: {
+        input1: '7',
+        input2: '10',
+        queue: '78, 45, 82, 61, -1',
+        code: `// Sample 1: Times Table Generator using FOR ... TO ... DO
+// Reads a base number from edtInput.Text and prints 1x to 10x in redOutput
+var
+  iTable, iCount, iProduct, iSum : Integer;
+  sLine : String;
+begin
+  redOutput.Lines.Clear;
+  iTable := StrToInt(edtInput.Text);
+  iSum := 0;
+
+  redOutput.Lines.Add('=== ' + IntToStr(iTable) + ' TIMES TABLE ===');
+
+  for iCount := 1 to 10 do
+  begin
+    iProduct := iTable * iCount;
+    iSum := iSum + iProduct;
+    sLine := IntToStr(iTable) + ' x ' + IntToStr(iCount) + ' = ' + IntToStr(iProduct);
+    redOutput.Lines.Add(sLine);
+  end;
+
+  lblOutput.Caption := 'Sum of products = ' + IntToStr(iSum);
+end;`
+      },
+      countdown: {
+        input1: '5',
+        input2: '1',
+        queue: '78, 45, 82, 61, -1',
+        code: `// Sample 2: Countdown Timer using FOR ... DOWNTO ... DO
+var
+  iStart, iCount : Integer;
+begin
+  redOutput.Lines.Clear;
+  iStart := StrToInt(edtInput.Text);
+
+  for iCount := iStart downto 1 do
+  begin
+    redOutput.Lines.Add('T-minus ' + IntToStr(iCount) + ' seconds...');
+  end;
+
+  redOutput.Lines.Add('LIFTOFF! Satellite launched.');
+  lblOutput.Caption := 'Countdown from ' + IntToStr(iStart) + ' complete!';
+end;`
+      },
+      sentinelAvg: {
+        input1: '50',
+        input2: '100',
+        queue: '78, 45, 82, 61, -1',
+        code: `// Sample 3: Sentinel-Controlled WHILE ... DO Loop
+// Reads Grade 10 IT test marks from InputBox Queue until -1 is read
+var
+  iMark, iSum, iCount, iPassed : Integer;
+  rAvg : Real;
+begin
+  redOutput.Lines.Clear;
+  iSum := 0;
+  iCount := 0;
+  iPassed := 0;
+
+  // Step 1: Prime (Initialize) the loop variable BEFORE while
+  iMark := StrToInt(InputBox('Marks', 'Enter mark (-1 to stop):', '-1'));
+
+  // Step 2: Pre-test condition
+  while iMark <> -1 do
+  begin
+    Inc(iCount);
+    iSum := iSum + iMark;
+    if iMark >= 50 then
+      Inc(iPassed);
+
+    redOutput.Lines.Add('Learner #' + IntToStr(iCount) + ': ' + IntToStr(iMark) + '%');
+
+    // Step 3: Update the loop variable at the bottom of the loop
+    iMark := StrToInt(InputBox('Marks', 'Enter next mark (-1 to stop):', '-1'));
+  end;
+
+  if iCount > 0 then
+  begin
+    rAvg := iSum / iCount;
+    lblOutput.Caption := 'Average: ' + FloatToStr(rAvg) + '% (' + IntToStr(iPassed) + ' passed)';
+  end
+  else
+    lblOutput.Caption := 'No marks were entered.';
+end;`
+      },
+      doublingSavings: {
+        input1: '10',
+        input2: '500',
+        queue: '78, 45, 82, 61, -1',
+        code: `// Sample 4: Doubling Pocket Money Challenge (WHILE ... DO)
+// Start with R10 (edtInput) and double each week until reaching R500 (edtSecond)
+var
+  rAmount, rTarget : Real;
+  iWeeks : Integer;
+begin
+  redOutput.Lines.Clear;
+  rAmount := StrToFloat(edtInput.Text);
+  rTarget := StrToFloat(edtSecond.Text);
+  iWeeks := 0;
+
+  redOutput.Lines.Add('Week 0: R' + FloatToStr(rAmount));
+
+  while rAmount < rTarget do
+  begin
+    Inc(iWeeks);
+    rAmount := rAmount * 2;
+    redOutput.Lines.Add('Week ' + IntToStr(iWeeks) + ': R' + FloatToStr(rAmount));
+  end;
+
+  lblOutput.Caption := 'Reached R' + FloatToStr(rAmount) + ' in ' + IntToStr(iWeeks) + ' weeks!';
+end;`
+      },
+      diceSix: {
+        input1: '6',
+        input2: '1',
+        queue: '78, 45, 82, 61, -1',
+        code: `// Sample 5: Post-Test Loop (REPEAT ... UNTIL) with Random(6) + 1
+// Guarantees at least ONE roll before checking if a 6 was rolled!
+var
+  iRoll, iTries : Integer;
+begin
+  redOutput.Lines.Clear;
+  iTries := 0;
+
+  repeat
+    Inc(iTries);
+    iRoll := Random(6) + 1;
+    redOutput.Lines.Add('Roll #' + IntToStr(iTries) + ' -> Rolled a ' + IntToStr(iRoll));
+  until iRoll = 6;
+
+  lblOutput.Caption := 'Rolled a 6 in ' + IntToStr(iTries) + ' attempt(s)!';
+  ShowMessage('Success! It took ' + IntToStr(iTries) + ' roll(s) to get a 6.');
+end;`
+      },
+      starTriangle: {
+        input1: '5',
+        input2: '1',
+        queue: '78, 45, 82, 61, -1',
+        code: `// Sample 6: Right-Angled Star Triangle using Nested FOR Loops
+var
+  iRows, iRow, iCol : Integer;
+  sRow : String;
+begin
+  redOutput.Lines.Clear;
+  iRows := StrToInt(edtInput.Text);
+
+  for iRow := 1 to iRows do
+  begin
+    sRow := '';
+    for iCol := 1 to iRow do
+    begin
+      sRow := sRow + '* ';
+    end;
+    redOutput.Lines.Add(sRow);
+  end;
+
+  lblOutput.Caption := 'Drew ' + IntToStr(iRows) + '-row triangle!';
+end;`
+      }
+    };
+
+    // =========================================================================
+    // 2. PRACTICE CHALLENGES & PAPER 2 TRACE QUIZ DEFINITIONS
+    // =========================================================================
+    const CHALLENGES = [
+      {
+        badge: 'Task 1 • Bug Hunt (WHILE Loop)',
+        title: 'Fix the Uninitialized Accumulator & Infinite WHILE Loop',
+        desc: 'This Delphi program is supposed to sum all integers from 1 up to 5 (1 + 2 + 3 + 4 + 5 = 15) using a WHILE loop and display the answer in lblOutput.Caption. Currently, iSum is never initialized to 0, and iCount is never incremented inside the loop (causing an infinite loop!). Fix both bugs.',
+        specs: '• Initialize iSum := 0 before the WHILE loop\n• Increment iCount inside the WHILE loop body (Inc(iCount); or iCount := iCount + 1;)\n• Expected result in lblOutput.Caption: 15',
+        hint: 'Add "iSum := 0;" before "while iCount <= 5 do" and add "Inc(iCount);" after "iSum := iSum + iCount;" inside begin...end;',
+        starter: `var
+  iCount, iSum : Integer;
+begin
+  iCount := 1;
+  // Bug 1: iSum is not initialized!
+
+  while iCount <= 5 do
+  begin
+    iSum := iSum + iCount;
+    // Bug 2: iCount never changes -> infinite loop!
+  end;
+
+  lblOutput.Caption := IntToStr(iSum);
+end;`,
+        solution: `var
+  iCount, iSum : Integer;
+begin
+  iCount := 1;
+  iSum := 0;
+
+  while iCount <= 5 do
+  begin
+    iSum := iSum + iCount;
+    Inc(iCount);
+  end;
+
+  lblOutput.Caption := IntToStr(iSum);
+end;`,
+        tests: [
+          { input1: '5', check: (res) => res.vars.iSum === 15 && res.lblOutput.trim() === '15', desc: 'iSum equals 15 and lblOutput.Caption is "15"' },
+          { input1: '5', check: (res) => res.iterations === 5, desc: 'Loop runs cleanly for exactly 5 iterations (no infinite loop)' }
+        ]
+      },
+      {
+        badge: 'Task 2 • FOR ... TO ... DO',
+        title: 'Sum of All Even Numbers from 1 to N',
+        desc: 'Read an upper limit integer iN from edtInput.Text. Use a FOR ... TO ... DO loop to add up all EVEN numbers between 1 and iN (inclusive), storing the total in iSum and displaying IntToStr(iSum) in lblOutput.Caption.',
+        specs: '• Read iN := StrToInt(edtInput.Text);\n• Use a FOR loop from 1 to iN\n• Hint: Check if (iCount mod 2 = 0) then iSum := iSum + iCount;\n• Display IntToStr(iSum) in lblOutput.Caption',
+        hint: 'Initialize iSum := 0; then loop "for i := 1 to iN do if (i mod 2 = 0) then iSum := iSum + i;".',
+        starter: `var
+  iN, i, iSum : Integer;
+begin
+  iN := StrToInt(edtInput.Text);
+  iSum := 0;
+
+  // Write your FOR ... TO ... DO loop below:
+
+
+  lblOutput.Caption := IntToStr(iSum);
+end;`,
+        solution: `var
+  iN, i, iSum : Integer;
+begin
+  iN := StrToInt(edtInput.Text);
+  iSum := 0;
+
+  for i := 1 to iN do
+  begin
+    if (i mod 2 = 0) then
+      iSum := iSum + i;
+  end;
+
+  lblOutput.Caption := IntToStr(iSum);
+end;`,
+        tests: [
+          { input1: '10', check: (res) => res.vars.iSum === 30 && res.lblOutput.trim() === '30', desc: 'iN = 10 -> 2+4+6+8+10 = 30' },
+          { input1: '6', check: (res) => res.vars.iSum === 12 && res.lblOutput.trim() === '12', desc: 'iN = 6 -> 2+4+6 = 12' },
+          { input1: '1', check: (res) => res.vars.iSum === 0 && res.lblOutput.trim() === '0', desc: 'iN = 1 -> 0 even numbers = 0' }
+        ]
+      },
+      {
+        badge: 'Task 3 • WHILE ... DO',
+        title: 'Halving Counter (Integer Division DIV 2)',
+        desc: 'Read a positive integer iNum from edtInput.Text. Using a WHILE ... DO loop, repeatedly integer-divide iNum by 2 (iNum := iNum div 2;) while iNum > 0, counting how many divisions occur in iSteps. Output IntToStr(iSteps) to lblOutput.Caption.',
+        specs: '• Read iNum := StrToInt(edtInput.Text);\n• Initialize iSteps := 0;\n• While iNum > 0 do: iNum := iNum div 2; and Inc(iSteps);\n• Set lblOutput.Caption := IntToStr(iSteps);',
+        hint: 'Use:\nwhile iNum > 0 do\nbegin\n  iNum := iNum div 2;\n  Inc(iSteps);\nend;',
+        starter: `var
+  iNum, iSteps : Integer;
+begin
+  iNum := StrToInt(edtInput.Text);
+  iSteps := 0;
+
+  // Write your WHILE ... DO loop below:
+
+
+  lblOutput.Caption := IntToStr(iSteps);
+end;`,
+        solution: `var
+  iNum, iSteps : Integer;
+begin
+  iNum := StrToInt(edtInput.Text);
+  iSteps := 0;
+
+  while iNum > 0 do
+  begin
+    iNum := iNum div 2;
+    Inc(iSteps);
+  end;
+
+  lblOutput.Caption := IntToStr(iSteps);
+end;`,
+        tests: [
+          { input1: '16', check: (res) => res.vars.iSteps === 5 && res.lblOutput.trim() === '5', desc: 'iNum = 16 -> 8, 4, 2, 1, 0 (5 steps)' },
+          { input1: '7', check: (res) => res.vars.iSteps === 3 && res.lblOutput.trim() === '3', desc: 'iNum = 7 -> 3, 1, 0 (3 steps)' },
+          { input1: '0', check: (res) => res.vars.iSteps === 0 && res.lblOutput.trim() === '0', desc: 'iNum = 0 -> Pre-test skips loop (0 steps)' }
+        ]
+      },
+      {
+        badge: 'Task 4 • REPEAT ... UNTIL',
+        title: 'Add Consecutive Integers Until Sum Exceeds 100',
+        desc: 'Use a REPEAT ... UNTIL loop to add consecutive integers starting from 1 (1 + 2 + 3 + ...) into iSum until iSum > 100. Store the last integer added in iNum, and set lblOutput.Caption to IntToStr(iSum).',
+        specs: '• Initialize iSum := 0; and iNum := 0;\n• Inside repeat..until: Inc(iNum); and iSum := iSum + iNum;\n• Stop condition: until iSum > 100;\n• Set lblOutput.Caption := IntToStr(iSum);',
+        hint: '1 + 2 + ... + 13 = 91 (not > 100 yet), so the loop adds 14 to get iSum = 105, where iSum > 100 becomes True!',
+        starter: `var
+  iNum, iSum : Integer;
+begin
+  iNum := 0;
+  iSum := 0;
+
+  // Write your REPEAT ... UNTIL loop below:
+
+
+  lblOutput.Caption := IntToStr(iSum);
+end;`,
+        solution: `var
+  iNum, iSum : Integer;
+begin
+  iNum := 0;
+  iSum := 0;
+
+  repeat
+    Inc(iNum);
+    iSum := iSum + iNum;
+  until iSum > 100;
+
+  lblOutput.Caption := IntToStr(iSum);
+end;`,
+        tests: [
+          { input1: '100', check: (res) => res.vars.iSum === 105 && res.lblOutput.trim() === '105', desc: 'Final iSum is 105 (first triangular number > 100)' },
+          { input1: '100', check: (res) => res.vars.iNum === 14, desc: 'Last integer added (iNum) is 14' }
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. How many times will the body of this loop execute?\n\nfor i := 10 to 5 do\n  redOutput.Lines.Add(IntToStr(i));',
+        options: [
+          '6 times (10 down to 5)',
+          '0 times (start value 10 is already greater than end value 5)',
+          '5 times',
+          'Infinite loop'
+        ],
+        correct: 1,
+        explanation: 'With "TO", Delphi increments by +1. Because 10 > 5 initially, the loop executes 0 times. Use "10 downto 5" to count backwards.'
+      },
+      {
+        q: '2. Which Delphi loop is guaranteed to execute its body AT LEAST ONCE, even if its condition is immediately met?',
+        options: [
+          'FOR ... TO ... DO',
+          'FOR ... DOWNTO ... DO',
+          'WHILE ... DO',
+          'REPEAT ... UNTIL'
+        ],
+        correct: 3,
+        explanation: 'REPEAT ... UNTIL is a post-test (exit-controlled) loop: the body runs first, and the exit condition is checked at the bottom.'
+      },
+      {
+        q: '3. Trace the final value of iTotal after this code executes:\n\niTotal := 1;\niK := 2;\nwhile iK <= 6 do\nbegin\n  iTotal := iTotal * iK;\n  iK := iK + 2;\nend;',
+        options: [
+          '8',
+          '12',
+          '48',
+          '24'
+        ],
+        correct: 2,
+        explanation: 'Pass 1 (iK=2): iTotal = 1*2 = 2, iK becomes 4. Pass 2 (iK=4): iTotal = 2*4 = 8, iK becomes 6. Pass 3 (iK=6): iTotal = 8*6 = 48, iK becomes 8 (loop ends).'
+      },
+      {
+        q: '4. What is the bug in this Delphi loop?\n\niSum := 0;\nfor i := 1 to 5 do;\n  iSum := iSum + i;',
+        options: [
+          'iSum should start at 1',
+          'Semicolon right after "do;" creates an empty loop body',
+          'FOR loops require UNTIL at the end',
+          'i cannot be added to iSum'
+        ],
+        correct: 1,
+        explanation: 'The semicolon right after "do;" terminates the FOR statement immediately, so "iSum := iSum + i;" is not repeated inside the loop.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE TRACE TABLE WALKTHROUGH DATA (THEORY TAB)
+    // =========================================================================
+    const TRACE_STEPS = [
+      { step: 'Line 1', iCount: '-', iSum: '0', note: 'Initialize iSum := 0' },
+      { step: 'Pass 1', iCount: '1', iSum: '2', note: '1 <= 4 True → 0 + (1*2) = 2' },
+      { step: 'Pass 2', iCount: '2', iSum: '6', note: '2 <= 4 True → 2 + (2*2) = 6' },
+      { step: 'Pass 3', iCount: '3', iSum: '12', note: '3 <= 4 True → 6 + (3*2) = 12' },
+      { step: 'Pass 4', iCount: '4', iSum: '20', note: '4 <= 4 True → 12 + (4*2) = 20' },
+      { step: 'Line 6', iCount: '4', iSum: '20', note: 'Loop ends → Output "20"' }
+    ];
+    let traceDemoIndex = 1;
+
+    function renderTraceDemo() {
+      const tbody = document.getElementById('trace-demo-body');
+      tbody.innerHTML = TRACE_STEPS.slice(0, traceDemoIndex).map((row, idx) => `
+        <tr class="${idx === traceDemoIndex - 1 ? 'bg-blue-50 font-bold' : ''}">
+          <td class="py-2 px-2.5 text-slate-600">${row.step}</td>
+          <td class="py-2 px-2.5 text-[#2563EB]">${row.iCount}</td>
+          <td class="py-2 px-2.5 text-[#059669]">${row.iSum}</td>
+          <td class="py-2 px-2.5 font-sans text-[11px] text-slate-700">${row.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    function stepTraceDemo() {
+      if (traceDemoIndex < TRACE_STEPS.length) {
+        traceDemoIndex++;
+        renderTraceDemo();
+      }
+    }
+
+    function resetTraceDemo() {
+      traceDemoIndex = 1;
+      renderTraceDemo();
+    }
+
+    // =========================================================================
+    // 4. CLIENT-SIDE DELPHI / OBJECT PASCAL INTERPRETER WITH LOOP SUPPORT
+    // =========================================================================
+    class DelphiError extends Error {
+      constructor(msg, line = null) {
+        super(msg);
+        this.line = line;
+      }
+    }
+
+    class LoopControlSignal {
+      constructor(type) {
+        this.type = type; // 'break' or 'continue'
+      }
+    }
+
+    function executeDelphi(sourceCode, envInputs = { edtInput: '', edtSecond: '', inputQueue: '' }) {
+      const startTime = performance.now();
+      const richEditLines = [];
+      const showMessages = [];
+      const traceLog = [];
+      let lblOutput = '';
+      let iterations = 0;
+
+      // Parse comma-separated InputBox queue
+      const queueItems = String(envInputs.inputQueue ?? '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+      let queuePtr = 0;
+
+      try {
+        const cleaned = stripComments(sourceCode);
+        checkGrade10LoopPitfalls(cleaned);
+        const tokens = tokenizeDelphi(cleaned);
+
+        const interpreter = new DelphiInterpreter(tokens, {
+          edtInput: String(envInputs.edtInput ?? ''),
+          edtSecond: String(envInputs.edtSecond ?? ''),
+          nextInputBox: (defaultVal) => {
+            if (queuePtr < queueItems.length) {
+              return queueItems[queuePtr++];
+            }
+            return defaultVal !== undefined ? String(defaultVal) : '-1';
+          },
+          onShowMessage: (msg) => {
+            showMessages.push(String(msg));
+          },
+          onAddLine: (lineText) => {
+            richEditLines.push(String(lineText));
+          },
+          onClearLines: () => {
+            richEditLines.length = 0;
+          },
+          onSetCaption: (val) => {
+            lblOutput = String(val);
+          },
+          onTrace: (entry) => {
+            if (traceLog.length < 60) {
+              traceLog.push(entry);
+            }
+          },
+          countIteration: (line) => {
+            iterations++;
+            if (iterations > 2000) {
+              throw new DelphiError(
+                `Infinite Loop Detected (exceeded 2,000 iterations near line ${line})! Check that your WHILE or REPEAT loop updates the variable tested in its condition.`
+              );
+            }
+          }
+        });
+
+        interpreter.run();
+
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        return {
+          success: true,
+          error: null,
+          richEditLines,
+          showMessages,
+          lblOutput,
+          traceLog,
+          iterations,
+          vars: interpreter.getUserVars(),
+          elapsed
+        };
+      } catch (err) {
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        return {
+          success: false,
+          error: err.message || String(err),
+          richEditLines,
+          showMessages,
+          lblOutput,
+          traceLog,
+          iterations,
+          vars: {},
+          elapsed
+        };
+      }
+    }
+
+    function stripComments(code) {
+      let out = '';
+      let i = 0;
+      let inStr = false;
+      while (i < code.length) {
+        const ch = code[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "'" && code[i + 1] === "'") {
+            out += "'";
+            i += 2;
+            continue;
+          } else if (ch === "'") {
+            inStr = false;
+          }
+          i++;
+        } else {
+          if (ch === "'") {
+            inStr = true;
+            out += ch;
+            i++;
+          } else if (ch === '/' && code[i + 1] === '/') {
+            while (i < code.length && code[i] !== '\n') i++;
+          } else if (ch === '{') {
+            while (i < code.length && code[i] !== '}') {
+              if (code[i] === '\n') out += '\n';
+              i++;
+            }
+            i++;
+          } else {
+            out += ch;
+            i++;
+          }
+        }
+      }
+      return out;
+    }
+
+    function checkGrade10LoopPitfalls(code) {
+      const noStrings = code.replace(/'([^']|'')*'/g, "''");
+      if (/;\s*\belse\b/i.test(noStrings)) {
+        throw new DelphiError("[dcc32 Error] ';' not allowed before 'ELSE' — Remove the semicolon before ELSE.");
+      }
+      if (/\b(for|while)\b[^\n;]*\bdo\s*;/i.test(noStrings)) {
+        throw new DelphiError("[Grade 10 Hint] Semicolon immediately after 'DO;' creates an empty loop body! Remove the ';' right after 'DO'.");
+      }
+    }
+
+    function tokenizeDelphi(code) {
+      const tokens = [];
+      let i = 0;
+      let line = 1;
+
+      const keywords = new Set([
+        'var', 'begin', 'end', 'if', 'then', 'else', 'case', 'of',
+        'for', 'to', 'downto', 'do', 'while', 'repeat', 'until',
+        'and', 'or', 'not', 'div', 'mod', 'in', 'true', 'false',
+        'integer', 'real', 'double', 'string', 'char', 'boolean', 'byte'
+      ]);
+
+      while (i < code.length) {
+        const ch = code[i];
+        if (ch === '\n') { line++; i++; continue; }
+        if (/\s/.test(ch)) { i++; continue; }
+
+        if (ch === "'") {
+          let val = '';
+          i++;
+          while (i < code.length) {
+            if (code[i] === "'" && code[i + 1] === "'") {
+              val += "'";
+              i += 2;
+            } else if (code[i] === "'") {
+              i++;
+              break;
+            } else {
+              if (code[i] === '\n') line++;
+              val += code[i++];
+            }
+          }
+          tokens.push({ type: 'STRING', value: val, line });
+          continue;
+        }
+
+        if (/[0-9]/.test(ch)) {
+          let numStr = '';
+          while (i < code.length && /[0-9]/.test(code[i])) numStr += code[i++];
+          if (code[i] === '.' && code[i + 1] !== '.' && /[0-9]/.test(code[i + 1])) {
+            numStr += '.';
+            i++;
+            while (i < code.length && /[0-9]/.test(code[i])) numStr += code[i++];
+            tokens.push({ type: 'NUMBER', value: parseFloat(numStr), isFloat: true, line });
+          } else {
+            tokens.push({ type: 'NUMBER', value: parseInt(numStr, 10), isFloat: false, line });
+          }
+          continue;
+        }
+
+        if (/[a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) id += code[i++];
+          const lower = id.toLowerCase();
+          if (keywords.has(lower)) {
+            tokens.push({ type: 'KW', value: lower, raw: id, line });
+          } else {
+            tokens.push({ type: 'IDENT', value: id, line });
+          }
+          continue;
+        }
+
+        const two = code.slice(i, i + 2);
+        if ([':=', '<>', '<=', '>=', '..'].includes(two)) {
+          tokens.push({ type: 'SYM', value: two, line });
+          i += 2;
+          continue;
+        }
+
+        if ('+-*/=<>:;,.()[]'.includes(ch)) {
+          tokens.push({ type: 'SYM', value: ch, line });
+          i++;
+          continue;
+        }
+
+        throw new DelphiError(`Unexpected character '${ch}' on line ${line}`);
+      }
+      tokens.push({ type: 'EOF', value: 'EOF', line });
+      return tokens;
+    }
+
+    class DelphiInterpreter {
+      constructor(tokens, hooks) {
+        this.tokens = tokens;
+        this.pos = 0;
+        this.hooks = hooks;
+        this.vars = {};
+        this.varOrder = [];
+      }
+
+      peek(offset = 0) {
+        return this.tokens[this.pos + offset] || { type: 'EOF', value: 'EOF', line: 0 };
+      }
+
+      consume(expectedType = null, expectedVal = null) {
+        const tok = this.peek();
+        if (expectedType && tok.type !== expectedType) {
+          throw new DelphiError(`Line ${tok.line}: Expected ${expectedVal || expectedType}, but found '${tok.raw || tok.value}'`);
+        }
+        if (expectedVal !== null && tok.value !== expectedVal) {
+          throw new DelphiError(`Line ${tok.line}: Expected '${expectedVal}', but found '${tok.raw || tok.value}'`);
+        }
+        this.pos++;
+        return tok;
+      }
+
+      match(type, val = null) {
+        const tok = this.peek();
+        if (tok.type !== type) return false;
+        if (val !== null && tok.value !== val) return false;
+        this.pos++;
+        return true;
+      }
+
+      run() {
+        if (this.match('KW', 'var')) {
+          this.parseVarSection();
+        }
+
+        if (this.match('KW', 'begin')) {
+          this.parseStatementList('end');
+          this.consume('KW', 'end');
+          if (!this.match('SYM', ';')) this.match('SYM', '.');
+        } else {
+          while (this.peek().type !== 'EOF') {
+            this.parseStatement();
+            this.match('SYM', ';');
+          }
+        }
+      }
+
+      parseVarSection() {
+        while (this.peek().type === 'IDENT') {
+          const names = [this.consume('IDENT').value];
+          while (this.match('SYM', ',')) {
+            names.push(this.consume('IDENT').value);
+          }
+          this.consume('SYM', ':');
+          const typeTok = this.consume('KW');
+          const dtype = typeTok.value;
+          const validTypes = ['integer', 'real', 'double', 'string', 'char', 'boolean', 'byte'];
+          if (!validTypes.includes(dtype)) {
+            throw new DelphiError(`Line ${typeTok.line}: Unknown data type '${typeTok.raw}'`);
+          }
+          this.consume('SYM', ';');
+
+          for (const n of names) {
+            const key = n.toLowerCase();
+            let defVal = 0;
+            if (dtype === 'string') defVal = '';
+            else if (dtype === 'char') defVal = '\0';
+            else if (dtype === 'boolean') defVal = false;
+            this.vars[key] = { name: n, type: dtype, value: defVal };
+            if (!this.varOrder.includes(key)) this.varOrder.push(key);
+          }
+        }
+      }
+
+      parseStatementList(stopKeyword) {
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && this.peek().value === stopKeyword) {
+            break;
+          }
+          if (this.match('SYM', ';')) continue;
+          this.parseStatement();
+          this.match('SYM', ';');
+        }
+      }
+
+      parseStatement() {
+        const tok = this.peek();
+
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume('KW', 'begin');
+          this.parseStatementList('end');
+          this.consume('KW', 'end');
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'if') {
+          this.parseIfStatement();
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'for') {
+          this.parseForStatement();
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'while') {
+          this.parseWhileStatement();
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'repeat') {
+          this.parseRepeatStatement();
+          return;
+        }
+
+        if (tok.type === 'IDENT') {
+          this.parseIdentStatement();
+          return;
+        }
+
+        throw new DelphiError(`Line ${tok.line}: Unexpected token '${tok.raw || tok.value}'`);
+      }
+
+      // -----------------------------------------------------------------------
+      // FOR ... TO / DOWNTO ... DO
+      // -----------------------------------------------------------------------
+      parseForStatement() {
+        const forTok = this.consume('KW', 'for');
+        const varTok = this.consume('IDENT');
+        const varKey = varTok.value.toLowerCase();
+        if (!this.vars[varKey]) {
+          throw new DelphiError(`Line ${varTok.line}: Loop variable '${varTok.value}' must be declared in 'var'.`);
+        }
+
+        this.consume('SYM', ':=');
+        const startVal = this.evalExpression();
+
+        let direction = 'to';
+        if (this.match('KW', 'to')) {
+          direction = 'to';
+        } else if (this.match('KW', 'downto')) {
+          direction = 'downto';
+        } else {
+          throw new DelphiError(`Line ${this.peek().line}: Expected 'to' or 'downto' in FOR loop.`);
+        }
+
+        const endVal = this.evalExpression();
+        this.consume('KW', 'do');
+
+        const bodyStartPos = this.pos;
+        const isChar = typeof startVal === 'string';
+        let current = isChar ? startVal.charCodeAt(0) : Math.trunc(Number(startVal));
+        const limit = isChar ? String(endVal).charCodeAt(0) : Math.trunc(Number(endVal));
+        const step = direction === 'to' ? 1 : -1;
+
+        const shouldContinue = (c) => (direction === 'to' ? c <= limit : c >= limit);
+
+        if (!shouldContinue(current)) {
+          this.hooks.onTrace(`Line ${forTok.line}: FOR loop skipped (0 iterations: ${startVal} ${direction} ${endVal})`);
+          this.skipStatement();
+          return;
+        }
+
+        let pass = 0;
+        while (shouldContinue(current)) {
+          pass++;
+          this.hooks.countIteration(forTok.line);
+          this.vars[varKey].value = isChar ? String.fromCharCode(current) : current;
+          this.hooks.onTrace(`Line ${forTok.line} [FOR Pass ${pass}]: ${varTok.value} = ${JSON.stringify(this.vars[varKey].value)}`);
+
+          this.pos = bodyStartPos;
+          try {
+            this.parseStatement();
+          } catch (sig) {
+            if (sig instanceof LoopControlSignal) {
+              if (sig.type === 'break') {
+                this.pos = bodyStartPos;
+                this.skipStatement();
+                break;
+              }
+              if (sig.type === 'continue') {
+                current += step;
+                continue;
+              }
+            }
+            throw sig;
+          }
+          current += step;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // WHILE ... DO
+      // -----------------------------------------------------------------------
+      parseWhileStatement() {
+        const whileTok = this.consume('KW', 'while');
+        const condStartPos = this.pos;
+
+        let cond = Boolean(this.evalExpression());
+        this.consume('KW', 'do');
+        const bodyStartPos = this.pos;
+
+        if (!cond) {
+          this.hooks.onTrace(`Line ${whileTok.line}: WHILE condition initially FALSE (0 iterations)`);
+          this.skipStatement();
+          return;
+        }
+
+        let pass = 0;
+        while (cond) {
+          pass++;
+          this.hooks.countIteration(whileTok.line);
+          this.hooks.onTrace(`Line ${whileTok.line} [WHILE Pass ${pass}]: Condition TRUE → ${this.snapshotVars()}`);
+
+          this.pos = bodyStartPos;
+          try {
+            this.parseStatement();
+          } catch (sig) {
+            if (sig instanceof LoopControlSignal) {
+              if (sig.type === 'break') {
+                this.pos = bodyStartPos;
+                this.skipStatement();
+                break;
+              }
+              if (sig.type === 'continue') {
+                this.pos = condStartPos;
+                cond = Boolean(this.evalExpression());
+                this.consume('KW', 'do');
+                continue;
+              }
+            }
+            throw sig;
+          }
+
+          const afterBodyPos = this.pos;
+          this.pos = condStartPos;
+          cond = Boolean(this.evalExpression());
+          this.consume('KW', 'do');
+          if (!cond) {
+            this.hooks.onTrace(`Line ${whileTok.line} [WHILE Exit]: Condition became FALSE after ${pass} pass(es)`);
+            this.pos = afterBodyPos;
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // REPEAT ... UNTIL
+      // -----------------------------------------------------------------------
+      parseRepeatStatement() {
+        const repTok = this.consume('KW', 'repeat');
+        const bodyStartPos = this.pos;
+        let pass = 0;
+
+        while (true) {
+          pass++;
+          this.hooks.countIteration(repTok.line);
+          this.pos = bodyStartPos;
+
+          let broke = false;
+          try {
+            this.parseStatementList('until');
+          } catch (sig) {
+            if (sig instanceof LoopControlSignal) {
+              if (sig.type === 'break') {
+                broke = true;
+                this.pos = bodyStartPos;
+                this.skipUntilKeyword('until');
+              } else if (sig.type === 'continue') {
+                this.pos = bodyStartPos;
+                this.skipUntilKeyword('until');
+              } else {
+                throw sig;
+              }
+            } else {
+              throw sig;
+            }
+          }
+
+          this.consume('KW', 'until');
+          const exitCond = Boolean(this.evalExpression());
+          this.hooks.onTrace(`Line ${repTok.line} [REPEAT Pass ${pass}]: UNTIL condition = ${exitCond ? 'TRUE (Exit)' : 'FALSE (Repeat)'} | ${this.snapshotVars()}`);
+
+          if (broke || exitCond) {
+            break;
+          }
+        }
+      }
+
+      skipUntilKeyword(kw) {
+        let depth = 0;
+        while (this.peek().type !== 'EOF') {
+          const t = this.peek();
+          if (t.type === 'KW' && (t.value === 'begin' || t.value === 'repeat' || t.value === 'case')) depth++;
+          if (t.type === 'KW' && (t.value === 'end' || t.value === 'until')) {
+            if (depth === 0 && t.value === kw) return;
+            depth--;
+          }
+          this.pos++;
+        }
+      }
+
+      parseIfStatement() {
+        const ifTok = this.consume('KW', 'if');
+        const cond = Boolean(this.evalExpression());
+        this.consume('KW', 'then');
+
+        if (cond) {
+          this.parseStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.skipStatement();
+          }
+        } else {
+          this.skipStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.parseStatement();
+          }
+        }
+      }
+
+      skipStatement() {
+        const tok = this.peek();
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume('KW', 'begin');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'end')) {
+            if (this.match('SYM', ';')) continue;
+            this.skipStatement();
+            this.match('SYM', ';');
+          }
+          this.consume('KW', 'end');
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'repeat') {
+          this.consume('KW', 'repeat');
+          this.skipUntilKeyword('until');
+          this.consume('KW', 'until');
+          while (this.peek().type !== 'EOF' && this.peek().value !== ';' && this.peek().value !== 'end' && this.peek().value !== 'else') {
+            this.pos++;
+          }
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'if') {
+          this.consume('KW', 'if');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'then')) this.pos++;
+          this.consume('KW', 'then');
+          this.skipStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.skipStatement();
+          }
+          return;
+        }
+
+        if (tok.type === 'KW' && (tok.value === 'for' || tok.value === 'while')) {
+          this.consume('KW');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'do')) this.pos++;
+          this.consume('KW', 'do');
+          this.skipStatement();
+          return;
+        }
+
+        let parenDepth = 0;
+        while (this.peek().type !== 'EOF') {
+          const t = this.peek();
+          if (t.type === 'SYM' && t.value === '(') parenDepth++;
+          if (t.type === 'SYM' && t.value === ')') parenDepth--;
+          if (parenDepth === 0) {
+            if (t.type === 'SYM' && t.value === ';') break;
+            if (t.type === 'KW' && (t.value === 'else' || t.value === 'end' || t.value === 'until')) break;
+          }
+          this.pos++;
+        }
+      }
+
+      parseIdentStatement() {
+        const identTok = this.consume('IDENT');
+        const nameLower = identTok.value.toLowerCase();
+
+        // Loop flow control: Break / Continue
+        if (nameLower === 'break') {
+          throw new LoopControlSignal('break');
+        }
+        if (nameLower === 'continue') {
+          throw new LoopControlSignal('continue');
+        }
+
+        // Built-in Inc(x) / Dec(x)
+        if (nameLower === 'inc' || nameLower === 'dec') {
+          this.consume('SYM', '(');
+          const targetTok = this.consume('IDENT');
+          const key = targetTok.value.toLowerCase();
+          if (!this.vars[key]) throw new DelphiError(`Line ${targetTok.line}: Undeclared identifier '${targetTok.value}'`);
+          let delta = 1;
+          if (this.match('SYM', ',')) {
+            delta = Number(this.evalExpression());
+          }
+          this.consume('SYM', ')');
+          this.vars[key].value += (nameLower === 'inc' ? delta : -delta);
+          return;
+        }
+
+        // VCL Component methods & properties: redOutput.Lines.Add(...), redOutput.Lines.Clear, lblOutput.Caption := ...
+        if (this.match('SYM', '.')) {
+          const prop1 = this.consume('IDENT').value.toLowerCase();
+          if (this.match('SYM', '.')) {
+            const method = this.consume('IDENT').value.toLowerCase();
+            if (nameLower === 'redoutput' && prop1 === 'lines') {
+              if (method === 'add') {
+                this.consume('SYM', '(');
+                const text = this.evalExpression();
+                this.consume('SYM', ')');
+                this.hooks.onAddLine(text);
+                return;
+              }
+              if (method === 'clear') {
+                if (this.match('SYM', '(')) this.consume('SYM', ')');
+                this.hooks.onClearLines();
+                return;
+              }
+            }
+            throw new DelphiError(`Line ${identTok.line}: Unsupported component method '${identTok.value}.${prop1}.${method}'`);
+          }
+
+          this.consume('SYM', ':=');
+          const val = this.evalExpression();
+          if (nameLower === 'lbloutput' && prop1 === 'caption') {
+            this.hooks.onSetCaption(val);
+          }
+          return;
+        }
+
+        if (nameLower === 'showmessage') {
+          this.consume('SYM', '(');
+          const msg = this.evalExpression();
+          this.consume('SYM', ')');
+          this.hooks.onShowMessage(msg);
+          return;
+        }
+
+        if (nameLower === 'writeln' || nameLower === 'write') {
+          if (this.match('SYM', '(')) {
+            const parts = [];
+            if (this.peek().value !== ')') {
+              parts.push(this.evalExpression());
+              while (this.match('SYM', ',')) parts.push(this.evalExpression());
+            }
+            this.consume('SYM', ')');
+            this.hooks.onAddLine(parts.join(''));
+          } else {
+            this.hooks.onAddLine('');
+          }
+          return;
+        }
+
+        // Variable Assignment
+        if (this.match('SYM', ':=')) {
+          const val = this.evalExpression();
+          if (!this.vars[nameLower]) {
+            throw new DelphiError(`Line ${identTok.line}: Undeclared variable '${identTok.value}'. Declare it in 'var'!`);
+          }
+          const target = this.vars[nameLower];
+          if (target.type === 'integer' || target.type === 'byte') {
+            target.value = Math.trunc(Number(val));
+          } else if (target.type === 'real' || target.type === 'double') {
+            target.value = Number(val);
+          } else if (target.type === 'char') {
+            target.value = String(val).charAt(0);
+          } else if (target.type === 'boolean') {
+            target.value = Boolean(val);
+          } else {
+            target.value = String(val);
+          }
+          return;
+        }
+
+        throw new DelphiError(`Line ${identTok.line}: Unknown statement '${identTok.value}'`);
+      }
+
+      // Expression Evaluation
+      evalExpression() { return this.evalOr(); }
+
+      evalOr() {
+        let left = this.evalAnd();
+        while (this.peek().type === 'KW' && this.peek().value === 'or') {
+          this.consume();
+          const right = this.evalAnd();
+          left = Boolean(left) || Boolean(right);
+        }
+        return left;
+      }
+
+      evalAnd() {
+        let left = this.evalRelational();
+        while (this.peek().type === 'KW' && this.peek().value === 'and') {
+          this.consume();
+          const right = this.evalRelational();
+          left = Boolean(left) && Boolean(right);
+        }
+        return left;
+      }
+
+      evalRelational() {
+        let left = this.evalAdditive();
+        const tok = this.peek();
+        const relOps = ['=', '<>', '<', '>', '<=', '>='];
+        if (tok.type === 'SYM' && relOps.includes(tok.value)) {
+          const op = this.consume().value;
+          const right = this.evalAdditive();
+          switch (op) {
+            case '=': return left === right;
+            case '<>': return left !== right;
+            case '<': return left < right;
+            case '>': return left > right;
+            case '<=': return left <= right;
+            case '>=': return left >= right;
+          }
+        }
+        return left;
+      }
+
+      evalAdditive() {
+        let left = this.evalMultiplicative();
+        while (this.peek().type === 'SYM' && (this.peek().value === '+' || this.peek().value === '-')) {
+          const op = this.consume().value;
+          const right = this.evalMultiplicative();
+          if (op === '+') {
+            if (typeof left === 'string' || typeof right === 'string') {
+              left = String(left) + String(right);
+            } else {
+              left = left + right;
+            }
+          } else {
+            left = left - right;
+          }
+        }
+        return left;
+      }
+
+      evalMultiplicative() {
+        let left = this.evalUnary();
+        while (true) {
+          const tok = this.peek();
+          if (tok.type === 'SYM' && (tok.value === '*' || tok.value === '/')) {
+            const op = this.consume().value;
+            const right = this.evalUnary();
+            left = op === '*' ? left * right : left / right;
+          } else if (tok.type === 'KW' && (tok.value === 'div' || tok.value === 'mod')) {
+            const op = this.consume().value;
+            const right = this.evalUnary();
+            left = op === 'div' ? Math.trunc(left / right) : (left % right);
+          } else {
+            break;
+          }
+        }
+        return left;
+      }
+
+      evalUnary() {
+        if (this.match('KW', 'not')) return !Boolean(this.evalUnary());
+        if (this.match('SYM', '-')) return -Number(this.evalUnary());
+        if (this.match('SYM', '+')) return +Number(this.evalUnary());
+        return this.evalPrimary();
+      }
+
+      evalPrimary() {
+        const tok = this.peek();
+
+        if (tok.type === 'NUMBER') { this.consume(); return tok.value; }
+        if (tok.type === 'STRING') { this.consume(); return tok.value; }
+        if (tok.type === 'KW' && (tok.value === 'true' || tok.value === 'false')) {
+          this.consume();
+          return tok.value === 'true';
+        }
+
+        if (this.match('SYM', '(')) {
+          const val = this.evalExpression();
+          this.consume('SYM', ')');
+          return val;
+        }
+
+        if (tok.type === 'IDENT') {
+          const ident = this.consume('IDENT');
+          const lower = ident.value.toLowerCase();
+
+          if (this.match('SYM', '.')) {
+            const prop = this.consume('IDENT').value.toLowerCase();
+            let compVal = '';
+            if (lower === 'edtinput' && prop === 'text') compVal = this.hooks.edtInput;
+            else if (lower === 'edtsecond' && prop === 'text') compVal = this.hooks.edtSecond;
+            else throw new DelphiError(`Line ${ident.line}: Unknown property '${ident.value}.${prop}'`);
+
+            if (this.match('SYM', '[')) {
+              const idx = this.evalExpression();
+              this.consume('SYM', ']');
+              return compVal.charAt(idx - 1) || '';
+            }
+            return compVal;
+          }
+
+          if (this.match('SYM', '(')) {
+            const args = [];
+            if (this.peek().value !== ')') {
+              args.push(this.evalExpression());
+              while (this.match('SYM', ',')) args.push(this.evalExpression());
+            }
+            this.consume('SYM', ')');
+            return this.callBuiltinFunc(lower, args, ident.line);
+          }
+
+          if (!this.vars[lower]) {
+            throw new DelphiError(`Line ${ident.line}: Undeclared identifier '${ident.value}'`);
+          }
+          let val = this.vars[lower].value;
+          if (this.match('SYM', '[')) {
+            const idx = this.evalExpression();
+            this.consume('SYM', ']');
+            val = String(val).charAt(idx - 1) || '';
+          }
+          return val;
+        }
+
+        throw new DelphiError(`Line ${tok.line}: Invalid expression near '${tok.raw || tok.value}'`);
+      }
+
+      callBuiltinFunc(fn, args, line) {
+        switch (fn) {
+          case 'strtoint': {
+            const s = String(args[0] ?? '').trim();
+            if (!/^-?\d+$/.test(s)) throw new DelphiError(`Line ${line}: EConvertError — '${s}' is not a valid integer!`);
+            return parseInt(s, 10);
+          }
+          case 'strtofloat': {
+            const s = String(args[0] ?? '').trim();
+            const n = parseFloat(s);
+            if (isNaN(n)) throw new DelphiError(`Line ${line}: EConvertError — '${s}' is not a valid Real number!`);
+            return n;
+          }
+          case 'inttostr':
+            return String(Math.trunc(Number(args[0])));
+          case 'floattostr':
+            return Number(args[0]).toFixed(2).replace(/\.00$/, '');
+          case 'inputbox':
+            return this.hooks.nextInputBox(args[2]);
+          case 'random': {
+            const max = Math.trunc(Number(args[0] ?? 1));
+            return Math.floor(Math.random() * max);
+          }
+          case 'randomrange': {
+            const min = Math.trunc(Number(args[0] ?? 0));
+            const max = Math.trunc(Number(args[1] ?? 1));
+            return Math.floor(Math.random() * (max - min)) + min;
+          }
+          case 'chr':
+            return String.fromCharCode(Math.trunc(Number(args[0])));
+          case 'ord':
+            return String(args[0] ?? '').charCodeAt(0);
+          case 'upcase':
+            return String(args[0] ?? '').charAt(0).toUpperCase();
+          case 'uppercase':
+            return String(args[0] ?? '').toUpperCase();
+          case 'lowercase':
+            return String(args[0] ?? '').toLowerCase();
+          case 'length':
+            return String(args[0] ?? '').length;
+          case 'round':
+            return Math.round(Number(args[0]));
+          case 'trunc':
+            return Math.trunc(Number(args[0]));
+          default:
+            throw new DelphiError(`Line ${line}: Unknown function '${fn}'`);
+        }
+      }
+
+      snapshotVars() {
+        return this.varOrder
+          .slice(0, 5)
+          .map(k => `${this.vars[k].name}=${JSON.stringify(this.vars[k].value)}`)
+          .join(', ');
+      }
+
+      getUserVars() {
+        const res = {};
+        for (const key of this.varOrder) {
+          res[this.vars[key].name] = this.vars[key].value;
+        }
+        return res;
+      }
+    }
+
+    // =========================================================================
+    // 5. SYNTAX HIGHLIGHTING & UI CONTROLLERS
+    // =========================================================================
+    let activeTab = 'theory';
+    let currentChallengeIdx = 0;
+    const completedChallenges = [false, false, false, false, false];
+    const challengeUserCodes = CHALLENGES.map(c => c.starter);
+    const quizSelections = new Array(QUIZ_QUESTIONS.length).fill(null);
+
+    function highlightDelphiHTML(code) {
+      const escaped = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const pattern = /(\/\/[^\n]*|\{[\s\S]*?\}|'(?:''|[^'])*'|\b(?:var|begin|end|if|then|else|case|of|for|to|downto|do|while|repeat|until|and|or|not|div|mod|in|True|False)\b|\b(?:Integer|Real|Double|String|Char|Boolean|Byte)\b|\b(?:ShowMessage|Writeln|Write|StrToInt|IntToStr|StrToFloat|FloatToStr|InputBox|Random|RandomRange|Inc|Dec|Chr|Ord|UpCase|UpperCase|LowerCase|Length|Round|Trunc|Break|Continue|Clear|Add)\b|\b\d+(?:\.\d+)?\b|:=|<>|<=|>=|\.\.)/gi;
+
+      return escaped.replace(pattern, (match) => {
+        if (match.startsWith('//') || match.startsWith('{')) return `<span class="tok-com">${match}</span>`;
+        if (match.startsWith("'")) return `<span class="tok-str">${match}</span>`;
+        if (/^(var|begin|end|if|then|else|case|of|for|to|downto|do|while|repeat|until|and|or|not|div|mod|in|true|false)$/i.test(match)) {
+          return `<span class="tok-kw">${match}</span>`;
+        }
+        if (/^(integer|real|double|string|char|boolean|byte)$/i.test(match)) {
+          return `<span class="tok-type">${match}</span>`;
+        }
+        if (/^(showmessage|writeln|write|strtoint|inttostr|strtofloat|floattostr|inputbox|random|randomrange|inc|dec|chr|ord|upcase|uppercase|lowercase|length|round|trunc|break|continue|clear|add)$/i.test(match)) {
+          return `<span class="tok-func">${match}</span>`;
+        }
+        if (/^\d/.test(match)) return `<span class="tok-num">${match}</span>`;
+        return `<span class="tok-op">${match}</span>`;
+      }) + (code.endsWith('\n') ? ' ' : '');
+    }
+
+    function syncEditor(textareaEl, highlightEl, linesEl) {
+      const val = textareaEl.value;
+      highlightEl.innerHTML = highlightDelphiHTML(val);
+      const lineCount = val.split('\n').length;
+      linesEl.innerHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+    }
+
+    function setupEditorBindings(textareaId, highlightId, linesId, onRunShortcut = null) {
+      const ta = document.getElementById(textareaId);
+      const hl = document.getElementById(highlightId);
+      const ln = document.getElementById(linesId);
+
+      ta.addEventListener('input', () => syncEditor(ta, hl, ln));
+      ta.addEventListener('scroll', () => {
+        hl.scrollTop = ta.scrollTop;
+        hl.scrollLeft = ta.scrollLeft;
+        ln.scrollTop = ta.scrollTop;
+      });
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          ta.value = ta.value.substring(0, start) + '  ' + ta.value.substring(end);
+          ta.selectionStart = ta.selectionEnd = start + 2;
+          syncEditor(ta, hl, ln);
+        } else if (e.key === 'F9' && onRunShortcut) {
+          e.preventDefault();
+          onRunShortcut();
+        }
+      });
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#2563EB]', 'text-white', 'shadow');
+        btn.classList.add('text-slate-300', 'hover:text-white');
+      });
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-[#2563EB]', 'text-white', 'shadow');
+        activeNav.classList.remove('text-slate-300', 'hover:text-white');
+      }
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#2563EB]', 'text-white');
+        btn.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      const activeMNav = document.getElementById(`mnav-${tabId}`);
+      if (activeMNav) {
+        activeMNav.classList.add('bg-[#2563EB]', 'text-white');
+        activeMNav.classList.remove('bg-slate-800', 'text-slate-300');
+      }
+    }
+
+    function loadSampleIntoSandbox(key) {
+      switchTab('sandbox');
+      document.getElementById('sample-select').value = key;
+      loadSelectedSample();
+    }
+
+    function loadSelectedSample() {
+      const key = document.getElementById('sample-select').value;
+      const sample = SAMPLE_PROGRAMS[key];
+      if (!sample) return;
+
+      document.getElementById('vcl-edtInput').value = sample.input1;
+      document.getElementById('vcl-edtSecond').value = sample.input2;
+      document.getElementById('vcl-inputQueue').value = sample.queue;
+
+      const ta = document.getElementById('sandbox-code');
+      ta.value = sample.code;
+      syncEditor(ta, document.getElementById('sandbox-highlight'), document.getElementById('sandbox-lines'));
+      runSandboxCode();
+    }
+
+    function runSandboxCode() {
+      const code = document.getElementById('sandbox-code').value;
+      const edtInput = document.getElementById('vcl-edtInput').value;
+      const edtSecond = document.getElementById('vcl-edtSecond').value;
+      const inputQueue = document.getElementById('vcl-inputQueue').value;
+
+      const result = executeDelphi(code, { edtInput, edtSecond, inputQueue });
+
+      const statusPill = document.getElementById('compile-status-pill');
+      const lblOutEl = document.getElementById('vcl-lblOutput');
+      const showMsgBox = document.getElementById('showmessage-container');
+      const richEditEl = document.getElementById('richedit-output');
+      const linesBadge = document.getElementById('lines-count-badge');
+      const iterPill = document.getElementById('iter-count-pill');
+      const traceEl = document.getElementById('trace-log');
+      const varEl = document.getElementById('var-inspector');
+      const timeEl = document.getElementById('exec-time');
+
+      timeEl.textContent = `${result.elapsed} ms`;
+      iterPill.textContent = `${result.iterations} iteration${result.iterations === 1 ? '' : 's'}`;
+      showMsgBox.innerHTML = '';
+
+      if (!result.success) {
+        statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        statusPill.textContent = 'Error Detected';
+        lblOutEl.textContent = '(Execution halted)';
+        richEditEl.innerHTML = `<div class="text-rose-400 font-semibold whitespace-pre-wrap">✗ ${escapeHtml(result.error)}</div>`;
+        linesBadge.textContent = '0 lines';
+        traceEl.innerHTML = `<span class="text-rose-600">Fix the error above and click Run Loop Program (F9).</span>`;
+        varEl.innerHTML = `<span class="text-slate-400 italic">Unavailable due to error</span>`;
+        return;
+      }
+
+      statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/30';
+      statusPill.textContent = 'Compiled & Executed ✓';
+
+      lblOutEl.textContent = result.lblOutput || '(lblOutput.Caption not set)';
+
+      result.showMessages.forEach((msg, i) => {
+        const dialog = document.createElement('div');
+        dialog.className = 'animate-pop rounded-xl border border-blue-200 bg-blue-50 p-2.5 flex items-start justify-between gap-2';
+        dialog.innerHTML = `
+          <div class="flex items-start gap-2">
+            <div class="w-5 h-5 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">i</div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">ShowMessage Dialog #${i + 1}</div>
+              <div class="text-xs font-semibold text-[#0F172A]">${escapeHtml(msg)}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-white border border-blue-200 text-[10px] font-mono text-slate-600">OK</span>
+        `;
+        showMsgBox.appendChild(dialog);
+      });
+
+      linesBadge.textContent = `${result.richEditLines.length} line${result.richEditLines.length === 1 ? '' : 's'}`;
+      if (result.richEditLines.length > 0) {
+        richEditEl.innerHTML = result.richEditLines.map(line => `<div>${escapeHtml(line)}</div>`).join('');
+      } else {
+        richEditEl.innerHTML = `<div class="text-slate-400">// Finished with 0 errors. (No lines added to redOutput)</div>`;
+      }
+
+      if (result.traceLog.length > 0) {
+        traceEl.innerHTML = result.traceLog.map(t => `<div>• ${escapeHtml(t)}</div>`).join('');
+      } else {
+        traceEl.innerHTML = `<span class="text-slate-400">No loop iterations executed.</span>`;
+      }
+
+      const varEntries = Object.entries(result.vars);
+      if (varEntries.length > 0) {
+        varEl.innerHTML = varEntries.map(([k, v]) => `
+          <span class="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-[11px]">
+            <span class="text-[#2563EB] font-bold">${escapeHtml(k)}</span> = <span class="text-[#059669] font-semibold">${escapeHtml(JSON.stringify(v))}</span>
+          </span>
+        `).join('');
+      } else {
+        varEl.innerHTML = `<span class="text-slate-400 italic">No local variables declared</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 6. PRACTICE LAB & QUIZ CONTROLLERS
+    // =========================================================================
+    function selectChallenge(idx) {
+      if (currentChallengeIdx < 4) {
+        challengeUserCodes[currentChallengeIdx] = document.getElementById('chal-code').value;
+      }
+      currentChallengeIdx = idx;
+
+      document.querySelectorAll('.chal-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('border-[#2563EB]', 'bg-blue-50/70', 'ring-1', 'ring-[#2563EB]');
+          btn.classList.remove('border-[#E2E8F0]', 'bg-white');
+        } else {
+          btn.classList.remove('border-[#2563EB]', 'bg-blue-50/70', 'ring-1', 'ring-[#2563EB]');
+          btn.classList.add('border-[#E2E8F0]', 'bg-white');
+        }
+      });
+
+      const codingPanel = document.getElementById('coding-challenge-panel');
+      const quizPanel = document.getElementById('quiz-challenge-panel');
+
+      if (idx === 4) {
+        codingPanel.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        renderQuizQuestions();
+        return;
+      }
+
+      quizPanel.classList.add('hidden');
+      codingPanel.classList.remove('hidden');
+
+      const ch = CHALLENGES[idx];
+      document.getElementById('chal-badge').textContent = ch.badge;
+      document.getElementById('chal-title').textContent = ch.title;
+      document.getElementById('chal-desc').textContent = ch.desc;
+      document.getElementById('chal-specs').innerText = ch.specs;
+      document.getElementById('chal-hint-box').innerText = ch.hint;
+      document.getElementById('chal-hint-box').classList.add('hidden');
+      document.getElementById('chal-results').innerHTML = `<div class="text-slate-400 italic">Click "Submit &amp; Verify Code" to run automated test cases.</div>`;
+
+      const ta = document.getElementById('chal-code');
+      ta.value = challengeUserCodes[idx];
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function toggleChallengeHint() {
+      document.getElementById('chal-hint-box').classList.toggle('hidden');
+    }
+
+    function loadChallengeSolution() {
+      const ch = CHALLENGES[currentChallengeIdx];
+      const ta = document.getElementById('chal-code');
+      ta.value = ch.solution;
+      challengeUserCodes[currentChallengeIdx] = ch.solution;
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function resetChallengeCode() {
+      const ch = CHALLENGES[currentChallengeIdx];
+      const ta = document.getElementById('chal-code');
+      ta.value = ch.starter;
+      challengeUserCodes[currentChallengeIdx] = ch.starter;
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function gradeCurrentChallenge() {
+      const idx = currentChallengeIdx;
+      const ch = CHALLENGES[idx];
+      const code = document.getElementById('chal-code').value;
+      challengeUserCodes[idx] = code;
+
+      const resultsEl = document.getElementById('chal-results');
+      let allPassed = true;
+      const rows = [];
+
+      for (const tc of ch.tests) {
+        const execRes = executeDelphi(code, { edtInput: tc.input1, edtSecond: tc.input2 || '' });
+        if (!execRes.success) {
+          allPassed = false;
+          rows.push(`<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold">✗ Error: ${escapeHtml(execRes.error)}</div>`);
+          break;
+        }
+        const passed = Boolean(tc.check(execRes));
+        if (!passed) allPassed = false;
+        rows.push(`
+          <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2 ${passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}">
+            <span>${passed ? '✓' : '✗'} ${escapeHtml(tc.desc)}</span>
+            <span class="font-mono text-[11px]">Got: "${escapeHtml(execRes.lblOutput)}"</span>
+          </div>
+        `);
+      }
+
+      if (allPassed) {
+        completedChallenges[idx] = true;
+        updateProgressBadges();
+        rows.unshift(`<div class="p-3 rounded-xl bg-[#10B981] text-white font-bold text-center">🎉 All Test Cases Passed! Task Complete!</div>`);
+      }
+
+      resultsEl.innerHTML = rows.join('');
+    }
+
+    function renderQuizQuestions() {
+      const container = document.getElementById('quiz-questions-container');
+      container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+          <pre class="font-mono text-xs whitespace-pre-wrap text-[#0F172A] leading-relaxed">${escapeHtml(item.q)}</pre>
+          <div class="space-y-1.5">
+            ${item.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-blue-50/50 cursor-pointer text-xs">
+                <input type="radio" name="quiz-q-${qIdx}" value="${oIdx}" ${quizSelections[qIdx] === oIdx ? 'checked' : ''} onchange="quizSelections[${qIdx}] = ${oIdx}" class="accent-[#2563EB]" />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="quiz-exp-${qIdx}" class="hidden text-xs p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, qIdx) => {
+        const expEl = document.getElementById(`quiz-exp-${qIdx}`);
+        expEl.classList.remove('hidden');
+        if (quizSelections[qIdx] === item.correct) {
+          score++;
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
+          expEl.textContent = `✓ Correct! ${item.explanation}`;
+        } else {
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-rose-50 text-rose-800 border border-rose-200';
+          expEl.textContent = `✗ Incorrect. ${item.explanation}`;
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      if (score === QUIZ_QUESTIONS.length) {
+        completedChallenges[4] = true;
+        updateProgressBadges();
+        fb.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold';
+        fb.textContent = `🎉 4 / 4! Perfect score on the CAPS Paper 2 Loop Trace Quiz!`;
+      } else {
+        fb.className = 'p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold';
+        fb.textContent = `You scored ${score} / ${QUIZ_QUESTIONS.length}. Review the explanations above and try for 4/4!`;
+      }
+    }
+
+    function updateProgressBadges() {
+      const count = completedChallenges.filter(Boolean).length;
+      document.getElementById('badge-score').textContent = `${count}/5`;
+      document.getElementById('practice-progress-text').textContent = `${count} / 5 Completed`;
+      document.getElementById('mnav-practice').textContent = `3. Practice (${count}/5)`;
+      completedChallenges.forEach((done, i) => {
+        const st = document.getElementById(`chal-status-${i}`);
+        if (done) {
+          st.textContent = '✓';
+          st.className = 'text-xs font-extrabold text-[#10B981]';
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTraceDemo();
+      setupEditorBindings('sandbox-code', 'sandbox-highlight', 'sandbox-lines', runSandboxCode);
+      setupEditorBindings('chal-code', 'chal-highlight', 'chal-lines', gradeCurrentChallenge);
+
+      const firstSample = SAMPLE_PROGRAMS.timesTable;
+      const sandboxTa = document.getElementById('sandbox-code');
+      sandboxTa.value = firstSample.code;
+      syncEditor(sandboxTa, document.getElementById('sandbox-highlight'), document.getElementById('sandbox-lines'));
+
+      selectChallenge(0);
+      switchTab('theory');
+    });
+  </script>
+</body>
+</html>
