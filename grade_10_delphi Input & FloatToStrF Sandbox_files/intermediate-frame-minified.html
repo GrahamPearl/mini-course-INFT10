@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!-- saved from url=(0255)https://www.gstatic.com/atari/embeds/6b9fb607fbf83b07a41b6ce6ec116f1a/intermediate-frame-minified.html?jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.en.smUXTMp7CeY.O%2Fd%3D1%2Frs%3DAHpOoo_-UMASGI-dbLvJPxfO6N46l3l46A%2Fm%3D__features__&r=546551785 -->
+<html data-scribe-recorder-ready="true"><head><meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+  <style>body,html,iframe{margin:0;padding:0;height:100%;width:100%;overflow:hidden}.forceIosScrolling{overflow:scroll;-webkit-overflow-scrolling:touch}</style>
+<script src="./cb=gapi(1).loaded_0" async=""></script><script src="./api.js.download" gapi_processed="true"></script></head>
+
+<body>
+<iframe id="innerFrame" name="innerFrame" sandbox="allow-scripts allow-popups allow-forms allow-same-origin allow-popups-to-escape-sandbox allow-downloads allow-storage-access-by-user-activation" frameborder="0" allowfullscreen="" src="./inner-frame-minified.html" scrolling="auto" style="overflow: auto; pointer-events: auto;">
+</iframe>
+
+<script>
+  let policy;
+  if (window.trustedTypes && window.trustedTypes.createPolicy) {
+    policy = window.trustedTypes.createPolicy('atari-gapi-loader', {
+      createScriptURL: (url) => {
+        if (url === 'https://apis.google.com/js/api.js?checkCookie=1') {
+          return url;
+        }
+        throw new Error('Attempted to load unexpected script URL');
+      }
+    });
+  }
+
+  function loadGapi() {
+    var loaderScript = document.createElement('script');
+    var url = 'https://apis.google.com/js/api.js?checkCookie=1';
+    if (policy) {
+      loaderScript.src = policy.createScriptURL(url);
+    } else {
+      loaderScript.setAttribute('src', url);
+    }
+    loaderScript.onload = function() {
+      this.onload = function() {};
+      loadGapiClient();
+    };
+    loaderScript.onreadystatechange = function() {
+      if (this.readyState === 'complete') {
+        this.onload();
+      }
+    };
+    (document.head || document.body || document.documentElement).appendChild(loaderScript);
+  }
+
+  var expectedInnerOrigin = null;
+
+  function updateInnerFrame(url, enableInteraction, forceIosScrolling) {
+    var urlEl = document.createElement('a');
+    urlEl.setAttribute('href', url);
+    if (urlEl.protocol != "https:" && urlEl.protocol != "http:") {
+      // Do not allow updating the iframe's src to anything other than https or http (used for local
+      // servers), specifically javascript:
+      return;
+    }
+    expectedInnerOrigin = (urlEl.origin && urlEl.origin !== 'null')
+        ? urlEl.origin
+        : (urlEl.protocol + '//' + urlEl.host);
+    var iframe = document.getElementById('innerFrame');
+    iframe.src = url;
+    iframe.onload = function() {
+      gapi.rpc.call('..', 'innerFrameLoaded');
+    };
+
+    if (enableInteraction) {
+      if (forceIosScrolling) {
+        var iframeParent = iframe.parentElement;
+        iframeParent.classList.add('forceIosScrolling');
+      } else {
+        iframe.style.overflow = 'auto';
+      }
+    } else {
+      iframe.style.pointerEvents = 'none';
+    }
+  }
+
+  function updateInnerIframeCode(userCode, enableInteraction, forceIosScrolling, enableHtmlSitesGenAi, isLiquidArtifact = false, inEditor = false, enableLiquidAppsVerticalScrolling = false, isFullPageEmbed = false, isInteractiveFullPageEmbed = false, textEditLabels = null, enableLiquidAppsObjectSegmentation = false, enableLiquidAppsEmbeddedPix = false, resolvedMediaUrls = null, resolvedMediaMimeTypes = null) {
+    if (((enableHtmlSitesGenAi && isLiquidArtifact) || isInteractiveFullPageEmbed) && enableInteraction) {
+      var innerFrame = document.getElementById('innerFrame');
+      if (innerFrame) {
+        innerFrame.style.pointerEvents = 'auto';
+        if (enableLiquidAppsVerticalScrolling) {
+          // The frame grows to fit its content, so only horizontal overflow
+          // can scroll.
+          innerFrame.style.overflowX = 'auto';
+          innerFrame.style.overflowY = 'hidden';
+          innerFrame.setAttribute('scrolling', 'no');
+        } else {
+          innerFrame.setAttribute('scrolling', 'auto');
+        }
+      }
+    }
+    gapi.rpc.setup('innerFrame');
+    const rpcArgs = [
+      'innerFrame',
+      'updateUserHtmlFrame',
+      undefined /* opt_callback */,
+      userCode,
+      enableInteraction,
+      forceIosScrolling,
+      enableHtmlSitesGenAi,
+      isLiquidArtifact,
+      inEditor,
+      enableLiquidAppsVerticalScrolling,
+      isFullPageEmbed,
+      isInteractiveFullPageEmbed,
+      textEditLabels,
+      enableLiquidAppsObjectSegmentation,
+      enableLiquidAppsEmbeddedPix,
+    ];
+    if (resolvedMediaUrls != null || resolvedMediaMimeTypes != null) {
+      rpcArgs.push(resolvedMediaUrls);
+    }
+    if (resolvedMediaMimeTypes != null) {
+      rpcArgs.push(resolvedMediaMimeTypes);
+    }
+    gapi.rpc.call(...rpcArgs);
+  }
+
+  /** Removes the edits the user typed for elements in their page. */
+  function clearObjectSegmentationEdits() {
+    gapi.rpc.setup('innerFrame');
+    gapi.rpc.call('innerFrame', 'clearObjectSegmentationEdits');
+  }
+
+  /** Enables or disables element selection in the inner frame. */
+  function setObjectSegmentationEnabled(enabled) {
+    gapi.rpc.setup('innerFrame');
+    gapi.rpc.call(
+        'innerFrame', 'setObjectSegmentationEnabled',
+        undefined /* opt_callback */, !!enabled);
+  }
+
+  const MessageAction = {
+    BACKGROUND_COLOR: 'ATARI_CODE_EMBED_BACKGROUND_COLOR',
+    GENAI_TEXT_EDIT: 'ATARI_GENAI_TEXT_EDIT',
+    GENAI_TEXT_FORMAT: 'ATARI_GENAI_TEXT_FORMAT',
+    IMAGE_CLICK: 'ATARI_CODE_EMBED_IMAGE_CLICK',
+    IMAGE_COMMIT: 'ATARI_CODE_EMBED_IMAGE_COMMIT',
+    IMAGE_TOOLBAR_READY: 'ATARI_CODE_EMBED_IMAGE_TOOLBAR_READY',
+    OPTIMISTIC_IMAGE_PREVIEW: 'ATARI_CODE_EMBED_OPTIMISTIC_IMAGE_PREVIEW',
+    IMAGE_ROLLBACK: 'ATARI_CODE_EMBED_IMAGE_ROLLBACK',
+    PIX_SESSION_STATE: 'ATARI_CODE_EMBED_PIX_SESSION_STATE',
+    PIX_STOP_GENERATION: 'ATARI_CODE_EMBED_PIX_STOP_GENERATION',
+    JS_CRASH: 'onJsCrash',
+    OBJECT_SEGMENTATION_EDITS: 'ATARI_OBJECT_SEGMENTATION_EDITS',
+    REDO: 'ATARI_CODE_EMBED_REDO',
+    RESIZE: 'ATARI_CODE_EMBED_RESIZE',
+    UNDO: 'ATARI_CODE_EMBED_UNDO',
+    VISIBLE_AREA: 'ATARI_VISIBLE_AREA',
+    VISIBLE_AREA_REQUEST: 'ATARI_VISIBLE_AREA_REQUEST'
+  };
+
+  function onPostMessage(ev) {
+    if (!ev.data) {
+      return;
+    }
+    var type = ev.data['type'];
+    if (ev.data['magic'] == 'SHIC' && type == 'resize') {
+      gapi.rpc.call('..', 'resize', undefined /* opt_callback */, ev.data['height']);
+      return;
+    }
+    var innerFrame = document.getElementById('innerFrame');
+    // Forward parent-initiated Pix preview/commit/rollback, session state,
+    // and visibility updates straight to `innerFrame` with explicit origin
+    // targeting so edits apply without tearing down the iframe hierarchy or
+    // exposing payloads to unexpected navigations.
+    if (ev.source === window.parent &&
+        (type === MessageAction.OPTIMISTIC_IMAGE_PREVIEW ||
+         type === MessageAction.IMAGE_COMMIT ||
+         type === MessageAction.IMAGE_ROLLBACK ||
+         type === MessageAction.VISIBLE_AREA ||
+         type === MessageAction.PIX_SESSION_STATE)) {
+      if (innerFrame && innerFrame.contentWindow && expectedInnerOrigin) {
+        if (ev.data['buffer'] instanceof ArrayBuffer ||
+            Object.prototype.toString.call(ev.data['buffer']) === '[object ArrayBuffer]') {
+          innerFrame.contentWindow.postMessage(
+              ev.data, expectedInnerOrigin, [ev.data['buffer']]);
+        } else {
+          innerFrame.contentWindow.postMessage(ev.data, expectedInnerOrigin);
+        }
+      }
+      return;
+    }
+    if (!innerFrame || ev.source !== innerFrame.contentWindow) {
+      return;
+    }
+    switch (type) {
+      case MessageAction.GENAI_TEXT_EDIT:
+      case MessageAction.GENAI_TEXT_FORMAT:
+      case MessageAction.IMAGE_CLICK:
+      case MessageAction.IMAGE_TOOLBAR_READY:
+      case MessageAction.PIX_STOP_GENERATION:
+      case MessageAction.RESIZE:
+      case MessageAction.BACKGROUND_COLOR:
+      case MessageAction.UNDO:
+      case MessageAction.REDO:
+      case MessageAction.OBJECT_SEGMENTATION_EDITS:
+      case MessageAction.VISIBLE_AREA_REQUEST:
+        window.parent.postMessage(ev.data, '*');
+        break;
+      case MessageAction.JS_CRASH:
+        gapi.rpc.call('..', 'onJsCrash', undefined /* opt_callback */, {
+          message: ev.data['message'],
+          stack: ev.data['stack']
+        });
+        break;
+    }
+  }
+
+  function onGapiInitialized() {
+    // Inform the parent frame that GAPI has been initialized.
+    gapi.rpc.call('..', 'gapiInitialized');
+    gapi.rpc.register('updateInnerFrame', updateInnerFrame);
+    gapi.rpc.register('updateInnerIframeCode', updateInnerIframeCode);
+    gapi.rpc.register('clearObjectSegmentationEdits', clearObjectSegmentationEdits);
+    gapi.rpc.register('setObjectSegmentationEnabled', setObjectSegmentationEnabled);
+    window.addEventListener('message', onPostMessage);
+  }
+
+  function loadGapiClient() {
+    gapi.load('gapi.rpc', onGapiInitialized);
+  }
+
+  if (document.readyState == 'complete') {
+    loadGapi();
+  } else {
+    self.addEventListener('load', loadGapi);
+  }
+</script>
+
+
+</body></html>

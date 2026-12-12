@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delphi String &amp; Math Lab — Grade 10 IT (CAPS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#0B1120',
+              card: '#111827',
+              panel: '#1E293B',
+              border: '#334155',
+              emerald: '#10B981',
+              sky: '#38BDF8',
+              amber: '#F59E0B',
+              violet: '#A78BFA',
+              rose: '#F43F5E'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
+
+    .code-editor-wrap {
+      position: relative;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .code-textarea, .code-highlight {
+      margin: 0;
+      padding: 16px;
+      border: 0;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+    }
+
+    .code-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: #38BDF8;
+      resize: none;
+      z-index: 2;
+      outline: none;
+    }
+
+    .code-highlight {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      min-height: 100%;
+    }
+
+    /* Object Pascal IDE Syntax Tokens */
+    .tok-kw { color: #38BDF8; font-weight: 700; }
+    .tok-type { color: #A78BFA; font-weight: 600; }
+    .tok-func { color: #F59E0B; font-weight: 600; }
+    .tok-str { color: #10B981; }
+    .tok-num { color: #F43F5E; }
+    .tok-com { color: #64748B; font-style: italic; }
+    .tok-op { color: #94A3B8; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.97) translateY(5px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-lab-bg text-slate-100 min-h-screen flex flex-col selection:bg-sky-500/30">
+
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-40 border-b border-lab-border bg-lab-card/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-sky-500 to-violet-500 flex items-center justify-center shadow-lg shadow-sky-500/20 text-slate-950 font-mono font-extrabold text-xs shrink-0">
+          S&amp;M()
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight leading-none text-white truncate">
+              Delphi String &amp; Math Lab — Grade 10 IT (CAPS)
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              CAPS Grade 10
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">
+            Parameters vs. Arguments • Functions vs. Procedures • String &amp; Math Routines • Sandbox &amp; Assessment
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop 4-Tab Navigation -->
+      <nav class="hidden lg:flex items-center bg-lab-bg p-1 rounded-xl border border-lab-border" aria-label="Main sections">
+        <button onclick="switchMainTab('reference')" id="nav-reference" class="main-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          1. Parameters, Arguments &amp; Reference
+        </button>
+        <button onclick="switchMainTab('sandbox')" id="nav-sandbox" class="main-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          2. Live Delphi Sandbox
+        </button>
+        <button onclick="switchMainTab('trace')" id="nav-trace" class="main-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          3. Interactive Parameter &amp; Trace Lab
+        </button>
+        <button onclick="switchMainTab('assessment')" id="nav-assessment" class="main-nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          4. CAPS Assessment &amp; Auto-Grader
+        </button>
+      </nav>
+
+      <!-- Mastery Score Badge -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="px-3 py-1.5 rounded-xl bg-lab-panel border border-lab-border flex items-center gap-2">
+          <span class="text-amber-400 text-xs font-bold">★</span>
+          <span id="mastery-score-badge" class="font-mono text-xs font-extrabold text-emerald-400">0/8 Mastery</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Navigation -->
+    <div class="lg:hidden flex overflow-x-auto gap-1.5 px-4 py-2 border-t border-lab-border bg-lab-card">
+      <button onclick="switchMainTab('reference')" id="mnav-reference" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">1. Params &amp; Reference</button>
+      <button onclick="switchMainTab('sandbox')" id="mnav-sandbox" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">2. Delphi Sandbox</button>
+      <button onclick="switchMainTab('trace')" id="mnav-trace" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">3. Arg &amp; Trace Lab</button>
+      <button onclick="switchMainTab('assessment')" id="mnav-assessment" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">4. CAPS Assessment</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: PARAMETERS, ARGUMENTS & REFERENCE (THEORY & SIGNATURES)        -->
+    <!-- ===================================================================== -->
+    <section id="tab-reference" class="main-tab-section space-y-6">
+      <!-- Hero Banner -->
+      <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-lab-card via-lab-panel to-sky-950 border border-lab-border shadow-xl">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-3">
+            <span>South African Grade 10 Information Technology (CAPS) • String &amp; Math Routines</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <span class="text-sky-400 font-mono">Parameters</span> vs. <span class="text-emerald-400 font-mono">Arguments</span> &amp; CAPS String/Math Reference
+          </h2>
+          <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+            In Grade 10 IT examinations, learners frequently lose marks by confusing <strong>parameters</strong> with <strong>arguments</strong>, treating a <strong>procedure</strong> like a <strong>function</strong> (or vice versa), or passing <code class="font-mono text-rose-400">Copy</code>/<code class="font-mono text-rose-400">Delete</code> an <em>end index</em> instead of a character <em>count</em>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Core Concepts: Parameters vs Arguments & Functions vs Procedures -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Parameters vs Arguments Card -->
+        <div class="rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-sky-400">Parameters vs. Arguments</h3>
+            <span class="px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 font-mono text-xs font-bold">Order &amp; Type Matter</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-lab-bg border border-sky-500/35 space-y-1.5">
+              <div class="font-mono font-extrabold text-sky-400 text-sm">PARAMETER (Formal)</div>
+              <p class="text-slate-300 leading-relaxed">
+                A <strong>placeholder variable</strong> named in a routine's signature/definition. It specifies the <strong>position</strong>, <strong>role</strong>, and expected <strong>data type</strong> (e.g., <code class="font-mono text-violet-300">SubStr: string; S: string</code> in <code class="font-mono text-amber-300">Pos</code>).
+              </p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-lab-bg border border-emerald-500/35 space-y-1.5">
+              <div class="font-mono font-extrabold text-emerald-400 text-sm">ARGUMENT (Actual)</div>
+              <p class="text-slate-300 leading-relaxed">
+                The <strong>actual value, variable, or expression</strong> supplied inside parentheses when you <em>call</em> the routine (e.g., <code class="font-mono text-emerald-300">Pos('#', sLine)</code> passes <code class="font-mono">'#'</code> as 1st argument and <code class="font-mono">sLine</code> as 2nd argument).
+              </p>
+            </div>
+          </div>
+          <pre class="p-3.5 rounded-xl bg-lab-bg border border-lab-border font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed"><code><span class="tok-com">// Signature parameters: Copy(S: string; Index, Count: Integer): string</span>
+<span class="tok-com">// Actual arguments:     sLine (1st), iHash - 1 (2nd), 1 (3rd)</span>
+sName := <span class="tok-func">Copy</span>(sLine, <span class="tok-num">1</span>, iHash - <span class="tok-num">1</span>);</code></pre>
+        </div>
+
+        <!-- Functions vs Procedures Card -->
+        <div class="rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-amber-400">Functions vs. Procedures</h3>
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 font-mono text-xs font-bold">Return vs. Action</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-lab-bg border border-amber-500/35 space-y-1.5">
+              <div class="font-mono font-extrabold text-amber-400 text-sm">FUNCTION → Returns Value</div>
+              <p class="text-slate-300 leading-relaxed">
+                Computes and <strong>returns a result</strong> of a specific type. You must assign its return value or embed it in an expression/output (<code class="font-mono text-amber-300">iPos := Pos('#', sLine);</code> or <code class="font-mono text-amber-300">rRoot := Sqrt(25);</code>). Calling <code class="font-mono">Pos('#', sLine);</code> alone discards the result!
+              </p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-lab-bg border border-violet-500/35 space-y-1.5">
+              <div class="font-mono font-extrabold text-violet-400 text-sm">PROCEDURE → Performs Action</div>
+              <p class="text-slate-300 leading-relaxed">
+                Executes a standalone statement and <strong>does NOT return a value</strong>. Some procedures modify a <code class="font-mono text-violet-300">var</code> parameter <strong>in place</strong>, such as <code class="font-mono text-violet-300">Delete(sLine, 1, iHash);</code> and <code class="font-mono text-violet-300">Insert('Mr ', sName, 1);</code>.
+              </p>
+            </div>
+          </div>
+          <pre class="p-3.5 rounded-xl bg-lab-bg border border-lab-border font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed"><code><span class="tok-func">Delete</span>(sLine, <span class="tok-num">1</span>, iHash); <span class="tok-com">// Procedure: mutates sLine directly!</span>
+iLen := <span class="tok-func">Length</span>(sLine);     <span class="tok-com">// Function: returns Integer length!</span></code></pre>
+        </div>
+      </div>
+
+      <!-- Interactive Parameter vs Argument Signature Inspector -->
+      <div class="rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-lab-border pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-violet-400">Interactive Signature &amp; Parameter Breakdown</span>
+            <h3 class="text-lg font-extrabold text-white mt-0.5">Parameter vs. Argument Routine Inspector</h3>
+          </div>
+          <select id="sig-routine-select" onchange="renderRoutineSignature()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold bg-lab-bg border border-lab-border text-sky-400 focus:ring-2 focus:ring-sky-500 outline-none">
+            <option value="Copy">Copy(S, Index, Count) — Function</option>
+            <option value="Pos">Pos(SubStr, S) — Function</option>
+            <option value="Delete">Delete(S, Index, Count) — Procedure</option>
+            <option value="Insert">Insert(Source, S, Index) — Procedure</option>
+            <option value="Length">Length(S) — Function</option>
+            <option value="UpCase">UpCase(Ch) — Function (Char)</option>
+            <option value="UpperCase">UpperCase(S) — Function (String)</option>
+            <option value="LowerCase">LowerCase(S) — Function (String)</option>
+            <option value="Trim">Trim(S) — Function</option>
+            <option value="Round">Round(X) — Function</option>
+            <option value="Trunc">Trunc(X) — Function</option>
+            <option value="Int">Int(X) — Function</option>
+            <option value="Frac">Frac(X) — Function</option>
+            <option value="Sqr">Sqr(X) — Function</option>
+            <option value="Sqrt">Sqrt(X) — Function</option>
+            <option value="RandomRange">RandomRange(AFrom, ATo) — Function</option>
+            <option value="Abs">Abs(X) — Function</option>
+            <option value="DivMod">DIV &amp; MOD — Integer Operators</option>
+          </select>
+        </div>
+
+        <div id="sig-inspector-content" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"></div>
+      </div>
+
+      <!-- Complete CAPS Grade 10 String Routines Table -->
+      <div class="rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-emerald-400">CAPS Grade 10 String Routines &amp; Concatenation</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Delphi strings are <strong>1-indexed</strong>: the first character of <code class="font-mono text-sky-400">s</code> is at index <code class="font-mono text-sky-400">1</code>, not <code class="font-mono text-rose-400">0</code>.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">1-Based Indexing</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-lab-border text-slate-400 font-mono">
+                <th class="py-2.5 pr-3">Routine &amp; Kind</th>
+                <th class="py-2.5 pr-3">Parameters (Formal)</th>
+                <th class="py-2.5 pr-3">Return / Side Effect</th>
+                <th class="py-2.5">Example Call &amp; Result</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Length(s) <span class="text-[10px] text-emerald-400">[Func]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">s : String</td>
+                <td class="py-2.5 pr-3 text-slate-300">Returns <code class="font-mono text-violet-300">Integer</code> character count</td>
+                <td class="py-2.5 font-mono text-emerald-400">Length('Durban') → 6</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Pos(sub, s) <span class="text-[10px] text-emerald-400">[Func]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">sub : String, s : String</td>
+                <td class="py-2.5 pr-3 text-slate-300">1-based start index of <code class="font-mono">sub</code> in <code class="font-mono">s</code>, or <code class="font-mono text-rose-400">0</code> if not found</td>
+                <td class="py-2.5 font-mono text-emerald-400">Pos('#', 'Sipho#84') → 6</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Copy(s, start, count) <span class="text-[10px] text-emerald-400">[Func]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">s : String; start, count : Integer</td>
+                <td class="py-2.5 pr-3 text-slate-300">Returns <code class="font-mono text-violet-300">String</code> of <strong>count</strong> characters starting at <code class="font-mono">start</code></td>
+                <td class="py-2.5 font-mono text-emerald-400">Copy('Sipho#84', 1, 5) → 'Sipho'</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-violet-400">Delete(s, start, count) <span class="text-[10px] text-sky-400">[Proc]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">var s : String; start, count : Integer</td>
+                <td class="py-2.5 pr-3 text-slate-300">Removes <strong>count</strong> characters from <code class="font-mono">s</code> <strong>in place</strong></td>
+                <td class="py-2.5 font-mono text-emerald-400">s := 'Sipho#84'; Delete(s, 1, 6); → '84'</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-violet-400">Insert(sub, s, start) <span class="text-[10px] text-sky-400">[Proc]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">sub : String; var s : String; start : Integer</td>
+                <td class="py-2.5 pr-3 text-slate-300">Inserts <code class="font-mono">sub</code> into <code class="font-mono">s</code> at index <code class="font-mono">start</code> <strong>in place</strong></td>
+                <td class="py-2.5 font-mono text-emerald-400">s := 'Grade 10'; Insert(' IT', s, 9); → 'Grade 10 IT'</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">UpperCase(s) / LowerCase(s) <span class="text-[10px] text-emerald-400">[Func]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">s : String</td>
+                <td class="py-2.5 pr-3 text-slate-300">Returns a new <code class="font-mono text-violet-300">String</code> in ALL CAPS or all lowercase</td>
+                <td class="py-2.5 font-mono text-emerald-400">UpperCase('it') → 'IT'</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">UpCase(ch) <span class="text-[10px] text-emerald-400">[Func]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">ch : Char</td>
+                <td class="py-2.5 pr-3 text-slate-300">Converts a single <code class="font-mono text-violet-300">Char</code> to uppercase <code class="font-mono text-violet-300">Char</code></td>
+                <td class="py-2.5 font-mono text-emerald-400">UpCase('a') → 'A'</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Trim(s) <span class="text-[10px] text-emerald-400">[Func]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">s : String</td>
+                <td class="py-2.5 pr-3 text-slate-300">Strips leading and trailing spaces/control characters</td>
+                <td class="py-2.5 font-mono text-emerald-400">Trim('  IT  ') → 'IT'</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-sky-400">+ / Concat(...) <span class="text-[10px] text-emerald-400">[Join]</span></td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">Strings / Chars</td>
+                <td class="py-2.5 pr-3 text-slate-300">Joins strings together into one <code class="font-mono text-violet-300">String</code></td>
+                <td class="py-2.5 font-mono text-emerald-400">'Hello ' + 'Cape Town' → 'Hello Cape Town'</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Complete CAPS Grade 10 Math Routines & Integer Operators Table -->
+      <div class="rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-sky-400">CAPS Grade 10 Math Routines &amp; Integer Operators</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Pay close attention to return types: <code class="font-mono text-amber-400">Round</code> and <code class="font-mono text-amber-400">Trunc</code> return <code class="font-mono text-violet-300">Integer</code>, whereas <code class="font-mono text-amber-400">Int</code>, <code class="font-mono text-amber-400">Frac</code>, and <code class="font-mono text-amber-400">Sqrt</code> return floating-point (<code class="font-mono text-violet-300">Real</code>/<code class="font-mono text-violet-300">Extended</code>).</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 font-mono text-xs font-bold">System &amp; Math</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-lab-border text-slate-400 font-mono">
+                <th class="py-2.5 pr-3">Routine / Operator</th>
+                <th class="py-2.5 pr-3">Parameter(s)</th>
+                <th class="py-2.5 pr-3">Return Type &amp; Behavior</th>
+                <th class="py-2.5">Example Call &amp; Result</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Round(x)</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">x : Real</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono text-violet-300">Integer</code> — nearest whole number (banker's rounding on exact .5)</td>
+                <td class="py-2.5 font-mono text-emerald-400">Round(74.6) → 75; Round(2.5) → 2; Round(3.5) → 4</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Trunc(x)</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">x : Real</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono text-violet-300">Integer</code> — drops fractional digits (truncates toward zero)</td>
+                <td class="py-2.5 font-mono text-emerald-400">Trunc(74.9) → 74; Trunc(-7.8) → -7</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Int(x)</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">x : Real</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono text-violet-300">Real/Extended</code> — whole part kept as floating-point</td>
+                <td class="py-2.5 font-mono text-emerald-400">Int(19.85) → 19.0</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Frac(x)</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">x : Real</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono text-violet-300">Real/Extended</code> — fractional remainder part</td>
+                <td class="py-2.5 font-mono text-emerald-400">Frac(19.85) → 0.85</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Sqr(x) / Sqrt(x)</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">x : Integer or Real</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono">Sqr</code> squares (<code class="font-mono">x*x</code>); <code class="font-mono">Sqrt</code> returns <code class="font-mono text-violet-300">Real</code> square root</td>
+                <td class="py-2.5 font-mono text-emerald-400">Sqr(5) → 25; Sqrt(Sqr(3) + Sqr(4)) → 5.0</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Random / Random(n)</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">none or n : Integer</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono">Random</code> → <code class="font-mono">Real</code> in <code class="font-mono">[0.0, 1.0)</code>; <code class="font-mono">Random(n)</code> → <code class="font-mono">Integer</code> in <code class="font-mono">0..n-1</code></td>
+                <td class="py-2.5 font-mono text-emerald-400">Random(6) + 1 → die roll 1..6</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">RandomRange(min, max)</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">minVal, maxVal : Integer</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono text-violet-300">Integer</code> in <code class="font-mono">[minVal, maxVal)</code> (from <code class="font-mono">Math</code> unit)</td>
+                <td class="py-2.5 font-mono text-emerald-400">RandomRange(50, 101) → 50..100</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-amber-400">Abs(x) / Pi</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">x : Integer/Real; Pi : constant</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono">Abs</code> removes negative sign; <code class="font-mono">Pi</code> ≈ <code class="font-mono">3.14159265...</code></td>
+                <td class="py-2.5 font-mono text-emerald-400">Abs(-14) → 14; Pi * Sqr(r) → area</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-sky-400">DIV &amp; MOD</td>
+                <td class="py-2.5 pr-3 font-mono text-slate-300">a, b : Integer</td>
+                <td class="py-2.5 pr-3 text-slate-300"><code class="font-mono">DIV</code> = integer quotient; <code class="font-mono">MOD</code> = integer remainder</td>
+                <td class="py-2.5 font-mono text-emerald-400">47 div 15 → 3; 47 mod 15 → 2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: LIVE DELPHI SANDBOX & EXECUTION REPORTER                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-sandbox" class="main-tab-section hidden space-y-5">
+      <!-- Sandbox Toolbar -->
+      <div class="rounded-2xl p-4 bg-lab-card border border-lab-border shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="sample-select" class="text-xs font-bold uppercase tracking-wider text-slate-400">Sample Program:</label>
+          <select id="sample-select" onchange="loadSelectedSample()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-lab-bg border border-lab-border text-white focus:ring-2 focus:ring-sky-500 outline-none">
+            <option value="delimiterExtract">1. Delimiter Extraction (Pos, Copy, Delete on Sipho#84#IT)</option>
+            <option value="nameFormatting">2. Name Formatting &amp; Initials (Trim, Pos, Copy, UpCase, UpperCase, LowerCase)</option>
+            <option value="copyDeleteTrap">3. Copy &amp; Delete Count Trap vs. End-Index</option>
+            <option value="roundTruncMath">4. Round, Trunc, Int, Frac Comparison</option>
+            <option value="circleHypotenuse">5. Circle &amp; Hypotenuse (Pi, Sqr, Sqrt)</option>
+            <option value="randomDivMod">6. Random Number &amp; DIV/MOD Split (RandomRange, DIV, MOD)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="loadSelectedSample()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-lab-border text-slate-300 hover:bg-lab-panel transition-colors">
+            Reset Sample
+          </button>
+          <button onclick="runSandboxCode()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:from-emerald-500 hover:to-sky-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Run Code (F9)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main IDE Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left 7 Cols: Editor + 3 VCL Inputs -->
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-lab-border bg-[#080D18] shadow-md flex flex-col">
+          <div class="px-4 py-2.5 bg-lab-card border-b border-lab-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span class="ml-2 font-mono text-xs font-semibold text-slate-300">frmStringMath_u.pas — btnRunClick</span>
+            </div>
+            <span class="text-[11px] font-mono text-sky-400">Object Pascal</span>
+          </div>
+
+          <!-- Simulated VCL Inputs -->
+          <div class="px-4 py-2.5 bg-lab-panel/70 border-b border-lab-border flex flex-wrap items-center gap-3 text-xs font-mono">
+            <span class="text-[10px] font-sans font-bold uppercase tracking-wider text-sky-400">VCL Inputs:</span>
+            <label class="flex items-center gap-1 text-slate-300">
+              edtInput1.Text=
+              <input id="vcl-edtInput1" type="text" value="Sipho#84#IT" class="w-32 px-2 py-1 rounded bg-lab-bg border border-lab-border text-emerald-400 focus:ring-1 focus:ring-sky-500 outline-none" />
+            </label>
+            <label class="flex items-center gap-1 text-slate-300">
+              edtInput2.Text=
+              <input id="vcl-edtInput2" type="text" value="3" class="w-20 px-2 py-1 rounded bg-lab-bg border border-lab-border text-sky-400 focus:ring-1 focus:ring-sky-500 outline-none" />
+            </label>
+            <label class="flex items-center gap-1 text-slate-300">
+              edtInput3.Text=
+              <input id="vcl-edtInput3" type="text" value="4" class="w-20 px-2 py-1 rounded bg-lab-bg border border-lab-border text-amber-400 focus:ring-1 focus:ring-sky-500 outline-none" />
+            </label>
+          </div>
+
+          <!-- Code Editor -->
+          <div class="flex flex-1 min-h-[390px] max-h-[550px] overflow-auto relative">
+            <div id="sandbox-lines" class="select-none py-4 px-3 text-right font-mono text-xs leading-[1.6] text-slate-600 bg-lab-bg border-r border-lab-border">1</div>
+            <div class="code-editor-wrap flex-1 min-w-0">
+              <pre id="sandbox-highlight" class="code-highlight" aria-hidden="true"></pre>
+              <textarea id="sandbox-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Execution Reporter (Output Stream, Routine Audit, Variables) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="rounded-2xl overflow-hidden border border-lab-border bg-lab-card shadow-md flex flex-col">
+            <div class="px-3 py-2 bg-lab-panel border-b border-lab-border flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1 flex-wrap">
+                <button onclick="switchReporterTab('stream')" id="reptab-stream" class="reptab-btn px-2.5 py-1 rounded-lg text-xs font-bold transition-all">
+                  Output Stream
+                </button>
+                <button onclick="switchReporterTab('audit')" id="reptab-audit" class="reptab-btn px-2.5 py-1 rounded-lg text-xs font-bold transition-all">
+                  Routine Call Audit
+                </button>
+                <button onclick="switchReporterTab('vars')" id="reptab-vars" class="reptab-btn px-2.5 py-1 rounded-lg text-xs font-bold transition-all">
+                  Variables
+                </button>
+              </div>
+              <span id="exec-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-300">Ready</span>
+            </div>
+
+            <!-- Sub-tab A: Output Stream -->
+            <div id="reppanel-stream" class="p-4 space-y-3">
+              <div class="p-2.5 rounded-xl bg-lab-bg border border-lab-border flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">lblOutput.Caption:</span>
+                <span id="vcl-lblOutput" class="font-mono text-xs font-bold text-sky-400 truncate">(Not set)</span>
+              </div>
+              <div id="showmessage-container" class="space-y-2"></div>
+              <div>
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  <span>redOutput.Lines (TRichEdit)</span>
+                  <span id="exec-ms" class="font-mono text-emerald-400">0.00 ms</span>
+                </div>
+                <pre id="memo-output" class="p-3.5 rounded-xl bg-lab-bg text-emerald-400 font-mono text-xs min-h-[165px] max-h-[225px] overflow-auto border border-lab-border leading-relaxed whitespace-pre-wrap">// Click "Run Code (F9)" to execute...</pre>
+              </div>
+            </div>
+
+            <!-- Sub-tab B: Routine Call Audit (Arguments Passed -> Return / Mutation) -->
+            <div id="reppanel-audit" class="hidden p-4">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-2">Function &amp; Procedure Call Log (Arguments → Result)</div>
+              <div id="routine-audit-log" class="p-3 rounded-xl bg-lab-bg border border-lab-border font-mono text-[11px] text-slate-200 h-56 overflow-y-auto space-y-1.5">
+                <span class="text-slate-500">Run code to see every String &amp; Math call, its arguments, and return/mutation outcome...</span>
+              </div>
+            </div>
+
+            <!-- Sub-tab C: Memory Variables Inspector -->
+            <div id="reppanel-vars" class="hidden p-4">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-violet-400 mb-2">Final Variable Values in RAM</div>
+              <div id="sandbox-vars-table" class="p-3 rounded-xl bg-lab-bg border border-lab-border font-mono text-xs h-56 overflow-auto">
+                <span class="text-slate-500">Run code to inspect variable values...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Cheat Card -->
+          <div class="rounded-2xl p-4 bg-lab-card border border-lab-border shadow-sm text-xs space-y-1.5">
+            <div class="font-bold text-sky-400">Exam Reminder: Argument Order &amp; Count</div>
+            <p class="text-slate-300 leading-relaxed">
+              In <code class="font-mono text-amber-400">Copy(s, startPos, count)</code> and <code class="font-mono text-violet-400">Delete(s, startPos, count)</code>, the 3rd argument is always <strong>how many characters</strong> (<code class="font-mono">count</code>), never the ending index!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: INTERACTIVE PARAMETER & TRACE LAB                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-trace" class="main-tab-section hidden space-y-6">
+      <!-- Part 3A: Interactive Argument-to-Parameter Builder -->
+      <div class="rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-lab-border pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Hands-On Argument Mapping &amp; Live Evaluation</span>
+            <h2 class="text-xl font-extrabold text-white mt-0.5">Interactive Argument-to-Parameter Builder</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Adjust the actual arguments below and watch how each argument maps to the routine's formal parameters and produces the output.</p>
+          </div>
+
+          <select id="builder-routine" onchange="renderArgBuilder()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold bg-lab-bg border border-lab-border text-amber-400 focus:ring-2 focus:ring-sky-500 outline-none">
+            <option value="Copy">Copy(S, Index, Count) [Function]</option>
+            <option value="Pos">Pos(SubStr, S) [Function]</option>
+            <option value="Delete">Delete(S, Index, Count) [Procedure]</option>
+            <option value="Insert">Insert(Source, S, Index) [Procedure]</option>
+            <option value="Round">Round(X) [Function]</option>
+            <option value="Trunc">Trunc(X) [Function]</option>
+            <option value="RandomRange">RandomRange(AFrom, ATo) [Function]</option>
+          </select>
+        </div>
+
+        <div id="arg-builder-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"></div>
+      </div>
+
+      <!-- Part 3B: Interactive Line-by-Line Trace Table -->
+      <div class="rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-lab-border pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">CAPS Paper 2 Algorithm Tracing</span>
+            <h3 class="text-lg font-extrabold text-white mt-0.5">Interactive Line-by-Line Trace Table</h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="trace-preset-select" onchange="loadTracePreset()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-lab-bg border border-lab-border text-white focus:ring-2 focus:ring-sky-500 outline-none">
+              <option value="delim">Trace 1: Pos + Copy + Delete ('Zanele#88')</option>
+              <option value="math">Trace 2: Round, Trunc, Sqr &amp; Sqrt</option>
+            </select>
+            <button onclick="stepTraceTable(-1)" class="px-3 py-1.5 rounded-xl border border-lab-border text-xs font-bold hover:bg-lab-panel">← Prev</button>
+            <button onclick="stepTraceTable(1)" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow">Next Step →</button>
+            <button onclick="revealAllTraceSteps()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/25">Show All</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 rounded-xl bg-lab-bg border border-lab-border p-3.5 font-mono text-xs space-y-1" id="trace-code-panel"></div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="overflow-x-auto rounded-xl border border-lab-border" id="trace-table-panel"></div>
+            <div class="p-3.5 rounded-xl bg-lab-bg border border-lab-border text-xs text-slate-200 leading-relaxed" id="trace-note-panel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: CAPS ASSESSMENT & AUTO-GRADER                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-assessment" class="main-tab-section hidden space-y-6">
+      <!-- Assessment Sub-Switcher -->
+      <div class="rounded-2xl p-5 bg-lab-card border border-lab-border shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">CAPS Grade 10 Practical &amp; Theory Assessment</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Complete 4 auto-graded coding tasks and 4 multiple-choice exam questions (8 mastery items total).
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchAssessmentView('coding')" id="asmt-btn-coding" class="px-4 py-2 rounded-xl text-xs font-bold transition-all">
+            Practical Coding Tasks (4)
+          </button>
+          <button onclick="switchAssessmentView('quiz')" id="asmt-btn-quiz" class="px-4 py-2 rounded-xl text-xs font-bold transition-all">
+            Paper 1 &amp; 2 Quiz (4)
+          </button>
+        </div>
+      </div>
+
+      <!-- Practical Coding Tasks View -->
+      <div id="assessment-coding-view" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="selectCodingTask(0)" id="ctask-btn-0" class="ctask-tab p-3.5 rounded-xl border text-left transition-all">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase text-emerald-400">
+              <span>Task 1 • String</span>
+              <span id="ctask-done-0">○</span>
+            </div>
+            <div class="font-bold text-xs sm:text-sm text-white mt-1">Extract Name Before '#'</div>
+          </button>
+
+          <button onclick="selectCodingTask(1)" id="ctask-btn-1" class="ctask-tab p-3.5 rounded-xl border text-left transition-all">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase text-sky-400">
+              <span>Task 2 • Casing &amp; Trim</span>
+              <span id="ctask-done-1">○</span>
+            </div>
+            <div class="font-bold text-xs sm:text-sm text-white mt-1">Trim &amp; UpperCase Code</div>
+          </button>
+
+          <button onclick="selectCodingTask(2)" id="ctask-btn-2" class="ctask-tab p-3.5 rounded-xl border text-left transition-all">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase text-amber-400">
+              <span>Task 3 • Trunc &amp; Round</span>
+              <span id="ctask-done-2">○</span>
+            </div>
+            <div class="font-bold text-xs sm:text-sm text-white mt-1">Trunc &amp; Round Real Mark</div>
+          </button>
+
+          <button onclick="selectCodingTask(3)" id="ctask-btn-3" class="ctask-tab p-3.5 rounded-xl border text-left transition-all">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase text-violet-400">
+              <span>Task 4 • Sqr &amp; Sqrt</span>
+              <span id="ctask-done-3">○</span>
+            </div>
+            <div class="font-bold text-xs sm:text-sm text-white mt-1">Pythagoras Hypotenuse</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left Spec & Hidden Test Case Grader -->
+          <div class="lg:col-span-5 rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold" id="ctask-badge">Task 1</div>
+              <h3 id="ctask-title" class="text-lg font-extrabold text-white">Title</h3>
+              <p id="ctask-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+              <div id="ctask-io" class="p-3.5 rounded-xl bg-lab-bg border border-lab-border font-mono text-xs text-slate-300 space-y-1"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleTaskHint()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">
+                  💡 Show Hint
+                </button>
+                <button onclick="insertTaskSolution()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-lab-panel text-slate-200 hover:bg-slate-700">
+                  Load Reference Solution
+                </button>
+              </div>
+              <div id="ctask-hint" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200"></div>
+            </div>
+
+            <div class="border-t border-lab-border pt-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Automated Test Suite</div>
+              <div id="ctask-test-output" class="space-y-2 text-xs">
+                <div class="text-slate-500 italic">Click "Run &amp; Grade" to execute against test cases.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Code Editor -->
+          <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-lab-border bg-[#080D18] shadow-md flex flex-col">
+            <div class="px-4 py-2.5 bg-lab-card border-b border-lab-border flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold text-slate-300">AssessmentTask_u.pas</span>
+              <div class="flex items-center gap-2">
+                <button onclick="resetTaskEditor()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-lab-border text-slate-300 hover:bg-lab-panel">
+                  Reset
+                </button>
+                <button onclick="runAndGradeTask()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+                  ▶ Run &amp; Grade
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-1 min-h-[370px] overflow-auto relative">
+              <div id="ctask-lines" class="select-none py-4 px-3 text-right font-mono text-xs leading-[1.6] text-slate-600 bg-lab-bg border-r border-lab-border">1</div>
+              <div class="code-editor-wrap flex-1 min-w-0">
+                <pre id="ctask-highlight" class="code-highlight" aria-hidden="true"></pre>
+                <textarea id="ctask-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multiple-Choice Quiz View -->
+      <div id="assessment-quiz-view" class="hidden rounded-2xl p-6 bg-lab-card border border-lab-border shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-lab-border pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-violet-400">CAPS Paper 1 &amp; Paper 2 Theory Check</span>
+            <h3 class="text-lg font-extrabold text-white mt-0.5">4-Question String, Math &amp; Parameter Quiz</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl border border-lab-border text-xs font-bold text-slate-300 hover:bg-lab-panel">
+              Reset / Retry
+            </button>
+            <button onclick="submitQuiz()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow">
+              ✓ Check Answers
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        <div id="quiz-summary-banner" class="hidden p-4 rounded-xl text-sm font-bold"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-lab-border py-5 px-4 text-center text-xs text-slate-400">
+    South African Grade 10 Information Technology (CAPS) • Delphi String &amp; Math Routines Lab
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. ROUTINE SIGNATURES & PARAMETER VS ARGUMENT METADATA
+    // =========================================================================
+    const ROUTINE_SIGNATURES = {
+      Copy: {
+        kind: 'Function',
+        signature: 'function Copy(S: string; Index, Count: Integer): string;',
+        summary: 'Extracts and returns a substring of length Count starting at 1-based Index inside S.',
+        params: [
+          { pos: 1, name: 'S', type: 'String', role: 'Source string to copy characters from' },
+          { pos: 2, name: 'Index', type: 'Integer', role: '1-based starting character position' },
+          { pos: 3, name: 'Count', type: 'Integer', role: 'Number of characters to copy (NOT end index!)' }
+        ],
+        sampleCall: "sSub := Copy('Sipho#84#IT', 1, 5); // returns 'Sipho'",
+        pitfall: 'Learners often pass the end position instead of Count. For "Sipho" (5 letters) starting at 1, Count is 5.'
+      },
+      Pos: {
+        kind: 'Function',
+        signature: 'function Pos(const SubStr, S: string): Integer;',
+        summary: 'Searches for SubStr inside S and returns its 1-based starting position, or 0 if not found.',
+        params: [
+          { pos: 1, name: 'SubStr', type: 'String', role: 'Substring or delimiter being searched for' },
+          { pos: 2, name: 'S', type: 'String', role: 'Full target string searched within' }
+        ],
+        sampleCall: "iHash := Pos('#', 'Sipho#84#IT'); // returns 6",
+        pitfall: 'Notice SubStr is the 1st parameter and S is the 2nd parameter! Always check for > 0 when testing if found.'
+      },
+      Delete: {
+        kind: 'Procedure',
+        signature: 'procedure Delete(var S: string; Index, Count: Integer);',
+        summary: 'Removes Count characters starting at Index directly inside S (modifies S in place; returns nothing).',
+        params: [
+          { pos: 1, name: 'S', type: 'String (var)', role: 'String modified directly in place' },
+          { pos: 2, name: 'Index', type: 'Integer', role: '1-based position where deletion begins' },
+          { pos: 3, name: 'Count', type: 'Integer', role: 'How many characters to remove' }
+        ],
+        sampleCall: "Delete(sLine, 1, 6); // mutates 'Sipho#84#IT' -> '84#IT'",
+        pitfall: 'Delete is a procedure, not a function—do NOT write sLine := Delete(...);.'
+      },
+      Insert: {
+        kind: 'Procedure',
+        signature: 'procedure Insert(const Source: string; var S: string; Index: Integer);',
+        summary: 'Inserts Source into S at 1-based Index, modifying S in place.',
+        params: [
+          { pos: 1, name: 'Source', type: 'String', role: 'Text to insert into the target string' },
+          { pos: 2, name: 'S', type: 'String (var)', role: 'Target string modified in place' },
+          { pos: 3, name: 'Index', type: 'Integer', role: '1-based insertion index inside S' }
+        ],
+        sampleCall: "Insert(' (Gr10)', sName, 6); // inserts at position 6",
+        pitfall: 'Source comes 1st and target string S comes 2nd—the opposite order of Pos!'
+      },
+      Length: {
+        kind: 'Function',
+        signature: 'function Length(const S: string): Integer;',
+        summary: 'Returns the total number of characters in string S (0 if empty).',
+        params: [
+          { pos: 1, name: 'S', type: 'String', role: 'String whose character count is measured' }
+        ],
+        sampleCall: "iLen := Length('Kloof High'); // returns 10",
+        pitfall: 'Spaces count as characters!'
+      },
+      UpCase: {
+        kind: 'Function',
+        signature: 'function UpCase(Ch: Char): Char;',
+        summary: 'Returns the uppercase equivalent of a single Char argument.',
+        params: [
+          { pos: 1, name: 'Ch', type: 'Char', role: 'Single character to convert to uppercase' }
+        ],
+        sampleCall: "cInit := UpCase('t'); // returns 'T'",
+        pitfall: 'UpCase takes a Char (1 character). Use UpperCase(s) for full Strings.'
+      },
+      UpperCase: {
+        kind: 'Function',
+        signature: 'function UpperCase(const S: string): string;',
+        summary: 'Returns a new String with all ASCII letters converted to uppercase.',
+        params: [
+          { pos: 1, name: 'S', type: 'String', role: 'String to convert to UPPERCASE' }
+        ],
+        sampleCall: "sCode := UpperCase('it10'); // returns 'IT10'",
+        pitfall: 'UpperCase does not mutate S in place; assign its result: sCode := UpperCase(sCode);.'
+      },
+      LowerCase: {
+        kind: 'Function',
+        signature: 'function LowerCase(const S: string): string;',
+        summary: 'Returns a new String with all letters converted to lowercase.',
+        params: [
+          { pos: 1, name: 'S', type: 'String', role: 'String to convert to lowercase' }
+        ],
+        sampleCall: "sEmail := LowerCase('SIPHO@SCHOOL.ZA'); // 'sipho@school.za'",
+        pitfall: 'Remember to assign the returned string to a variable or output control.'
+      },
+      Trim: {
+        kind: 'Function',
+        signature: 'function Trim(const S: string): string;',
+        summary: 'Returns a copy of S with leading and trailing spaces removed.',
+        params: [
+          { pos: 1, name: 'S', type: 'String', role: 'String with possible leading/trailing whitespace' }
+        ],
+        sampleCall: "sClean := Trim('  Thabo  '); // returns 'Thabo'",
+        pitfall: 'Trim removes spaces at the start and end, not internal spaces between words.'
+      },
+      Round: {
+        kind: 'Function',
+        signature: 'function Round(X: Extended): Int64 / Integer;',
+        summary: 'Rounds floating-point X to the nearest whole integer (banker\'s rounding on exact .5).',
+        params: [
+          { pos: 1, name: 'X', type: 'Real / Extended', role: 'Decimal number to round to an integer' }
+        ],
+        sampleCall: "iMark := Round(74.6); // returns 75",
+        pitfall: 'Because Round returns an Integer, you can assign it to an Integer variable without IntToStr/Round mismatch.'
+      },
+      Trunc: {
+        kind: 'Function',
+        signature: 'function Trunc(X: Extended): Int64 / Integer;',
+        summary: 'Drops the fractional part of X (truncates toward zero) and returns an Integer.',
+        params: [
+          { pos: 1, name: 'X', type: 'Real / Extended', role: 'Decimal number whose fractional part is discarded' }
+        ],
+        sampleCall: "iWhole := Trunc(79.95); // returns 79",
+        pitfall: 'Trunc(79.95) gives 79 (does NOT round up to 80).'
+      },
+      Int: {
+        kind: 'Function',
+        signature: 'function Int(X: Extended): Extended (Real);',
+        summary: 'Returns the integer part of X as a floating-point value (with .0 decimal).',
+        params: [
+          { pos: 1, name: 'X', type: 'Real / Extended', role: 'Decimal value' }
+        ],
+        sampleCall: "rWhole := Int(18.75); // returns 18.0",
+        pitfall: 'Int returns a floating-point type, unlike Trunc which returns an Integer.'
+      },
+      Frac: {
+        kind: 'Function',
+        signature: 'function Frac(X: Extended): Extended (Real);',
+        summary: 'Returns the fractional remainder part of X.',
+        params: [
+          { pos: 1, name: 'X', type: 'Real / Extended', role: 'Decimal value' }
+        ],
+        sampleCall: "rCents := Frac(12.35); // returns 0.35",
+        pitfall: 'Use FloatToStrF(Frac(x), ffFixed, 8, 2) when displaying cents cleanly.'
+      },
+      Sqr: {
+        kind: 'Function',
+        signature: 'function Sqr(X: Extended): Extended;',
+        summary: 'Returns X multiplied by itself (X * X).',
+        params: [
+          { pos: 1, name: 'X', type: 'Integer or Real', role: 'Number to square' }
+        ],
+        sampleCall: "iSq := Sqr(6); // returns 36",
+        pitfall: 'Sqr squares a number; Sqrt takes the square root—do not swap them!'
+      },
+      Sqrt: {
+        kind: 'Function',
+        signature: 'function Sqrt(X: Extended): Extended;',
+        summary: 'Returns the positive square root of non-negative number X.',
+        params: [
+          { pos: 1, name: 'X', type: 'Integer or Real (>= 0)', role: 'Non-negative value whose square root is computed' }
+        ],
+        sampleCall: "rHyp := Sqrt(Sqr(3) + Sqr(4)); // returns 5.0",
+        pitfall: 'Passing a negative value to Sqrt causes a runtime error.'
+      },
+      RandomRange: {
+        kind: 'Function',
+        signature: 'function RandomRange(const AFrom, ATo: Integer): Integer;',
+        summary: 'Returns a pseudo-random Integer >= AFrom and < ATo (from the Math unit).',
+        params: [
+          { pos: 1, name: 'AFrom', type: 'Integer', role: 'Inclusive lower bound' },
+          { pos: 2, name: 'ATo', type: 'Integer', role: 'Exclusive upper bound' }
+        ],
+        sampleCall: "iRand := RandomRange(50, 101); // integer from 50 to 100",
+        pitfall: 'ATo is exclusive (one above the highest desired integer).'
+      },
+      Abs: {
+        kind: 'Function',
+        signature: 'function Abs(X): same type as X;',
+        summary: 'Returns the magnitude (non-negative value) of X.',
+        params: [
+          { pos: 1, name: 'X', type: 'Integer or Real', role: 'Signed number' }
+        ],
+        sampleCall: "iDiff := Abs(65 - 80); // returns 15",
+        pitfall: 'Great for finding differences between two numbers without worrying which is larger.'
+      },
+      DivMod: {
+        kind: 'Operators',
+        signature: 'A div B : Integer;   A mod B : Integer;',
+        summary: 'Integer division (quotient) and modulo (remainder) for whole numbers.',
+        params: [
+          { pos: 1, name: 'Left Operand', type: 'Integer', role: 'Dividend (total items or rands)' },
+          { pos: 2, name: 'Right Operand', type: 'Integer (!= 0)', role: 'Divisor (group size or bundle cost)' }
+        ],
+        sampleCall: "47 div 15 = 3;   47 mod 15 = 2;",
+        pitfall: 'Use "/" for decimal division; use "div" and "mod" for whole-number quotient and remainder.'
+      }
+    };
+
+    function renderRoutineSignature() {
+      const key = document.getElementById('sig-routine-select').value;
+      const info = ROUTINE_SIGNATURES[key];
+      const box = document.getElementById('sig-inspector-content');
+
+      const paramRows = info.params.map(p => `
+        <div class="p-2.5 rounded-lg bg-lab-bg border border-lab-border flex items-start justify-between gap-2 text-xs">
+          <div>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-mono font-bold mr-1.5">#${p.pos}</span>
+            <span class="font-mono font-bold text-white">${escapeHtml(p.name)}</span>
+            <span class="font-mono text-violet-400 ml-1">: ${escapeHtml(p.type)}</span>
+            <div class="text-slate-400 mt-1">${escapeHtml(p.role)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      box.innerHTML = `
+        <div class="lg:col-span-6 space-y-3">
+          <div class="p-3.5 rounded-xl bg-lab-bg border border-lab-border">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Routine Signature</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${info.kind === 'Procedure' ? 'bg-violet-500/20 text-violet-300' : 'bg-amber-500/20 text-amber-300'}">${info.kind}</span>
+            </div>
+            <pre class="font-mono text-xs text-sky-300 overflow-x-auto">${escapeHtml(info.signature)}</pre>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(info.summary)}</p>
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-mono text-xs text-emerald-300">
+            ${escapeHtml(info.sampleCall)}
+          </div>
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+            <strong>Common Trap:</strong> ${escapeHtml(info.pitfall)}
+          </div>
+        </div>
+        <div class="lg:col-span-6 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Formal Parameters (In Order)</div>
+          ${paramRows}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. SIX LOADABLE GRADE 10 CAPS SAMPLE PROGRAMS (SANDBOX)
+    // =========================================================================
+    const SAMPLE_PROGRAMS = {
+      delimiterExtract: {
+        in1: 'Sipho#84#IT',
+        in2: '3',
+        in3: '4',
+        code: `// Sample 1: Delimiter Extraction (Pos, Copy, Delete on 'Sipho#84#IT')
+var
+  sRecord, sName, sMarkStr, sSubject : String;
+  iPos1, iPos2, iMark : Integer;
+begin
+  sRecord := edtInput1.Text;
+
+  // 1. Extract learner name before first '#'
+  iPos1 := Pos('#', sRecord);
+  sName := Copy(sRecord, 1, iPos1 - 1);
+  Delete(sRecord, 1, iPos1);
+
+  // 2. Extract mark before second '#'
+  iPos2 := Pos('#', sRecord);
+  sMarkStr := Copy(sRecord, 1, iPos2 - 1);
+  Delete(sRecord, 1, iPos2);
+
+  // 3. Remaining text is the subject
+  sSubject := sRecord;
+  iMark := StrToInt(sMarkStr);
+
+  redOutput.Lines.Clear;
+  redOutput.Lines.Add('Learner : ' + sName);
+  redOutput.Lines.Add('Mark    : ' + IntToStr(iMark) + '%');
+  redOutput.Lines.Add('Subject : ' + sSubject);
+  lblOutput.Caption := sName + ' (' + sSubject + '): ' + IntToStr(iMark) + '%';
+end;`
+      },
+      nameFormatting: {
+        in1: '  thabo mokoena  ',
+        in2: '3',
+        in3: '4',
+        code: `// Sample 2: Name Formatting & Initials (Trim, Pos, Copy, UpCase, UpperCase, LowerCase)
+var
+  sRaw, sClean, sFirst, sLast : String;
+  cInitial : Char;
+  iSpace : Integer;
+begin
+  sRaw := edtInput1.Text;
+  sClean := Trim(sRaw);
+  iSpace := Pos(' ', sClean);
+
+  if iSpace > 0 then
+  begin
+    sFirst := Copy(sClean, 1, iSpace - 1);
+    sLast := Copy(sClean, iSpace + 1, Length(sClean) - iSpace);
+  end
+  else
+  begin
+    sFirst := sClean;
+    sLast := '';
+  end;
+
+  cInitial := UpCase(sFirst[1]);
+  redOutput.Lines.Clear;
+  redOutput.Lines.Add('Trimmed    : [' + sClean + ']');
+  redOutput.Lines.Add('UpperCase  : ' + UpperCase(sClean));
+  redOutput.Lines.Add('LowerCase  : ' + LowerCase(sClean));
+  redOutput.Lines.Add('Initial    : ' + cInitial + '. ' + sLast);
+  lblOutput.Caption := cInitial + '. ' + UpperCase(sLast);
+end;`
+      },
+      copyDeleteTrap: {
+        in1: 'KloofHigh',
+        in2: '3',
+        in3: '4',
+        code: `// Sample 3: Copy & Delete Count Trap vs. End-Index
+var
+  sText, sCopied, sMutated : String;
+  iStart, iCount : Integer;
+begin
+  sText := edtInput1.Text;
+  iStart := StrToInt(edtInput2.Text);
+  iCount := StrToInt(edtInput3.Text);
+
+  // Copy(sText, iStart, iCount) copies iCount characters (NOT up to index iCount!)
+  sCopied := Copy(sText, iStart, iCount);
+
+  // Delete(sMutated, iStart, iCount) removes iCount characters in place
+  sMutated := sText;
+  Delete(sMutated, iStart, iCount);
+
+  redOutput.Lines.Clear;
+  redOutput.Lines.Add('Original          : ' + sText + ' (Length=' + IntToStr(Length(sText)) + ')');
+  redOutput.Lines.Add('Copy(' + IntToStr(iStart) + ', ' + IntToStr(iCount) + ')   : ' + sCopied);
+  redOutput.Lines.Add('After Delete(' + IntToStr(iStart) + ', ' + IntToStr(iCount) + '): ' + sMutated);
+  lblOutput.Caption := 'Copied: ' + sCopied + ' | Left: ' + sMutated;
+end;`
+      },
+      roundTruncMath: {
+        in1: '74.85',
+        in2: '3',
+        in3: '4',
+        code: `// Sample 4: Round, Trunc, Int, Frac Comparison
+var
+  rVal, rWholePart, rFracPart : Real;
+  iRounded, iTruncated : Integer;
+begin
+  rVal := StrToFloat(edtInput1.Text);
+
+  iRounded := Round(rVal);
+  iTruncated := Trunc(rVal);
+  rWholePart := Int(rVal);
+  rFracPart := Frac(rVal);
+
+  redOutput.Lines.Clear;
+  redOutput.Lines.Add('Input Real : ' + FloatToStr(rVal));
+  redOutput.Lines.Add('Round(rVal): ' + IntToStr(iRounded) + ' (Integer)');
+  redOutput.Lines.Add('Trunc(rVal): ' + IntToStr(iTruncated) + ' (Integer)');
+  redOutput.Lines.Add('Int(rVal)  : ' + FloatToStrF(rWholePart, ffFixed, 8, 1) + ' (Real)');
+  redOutput.Lines.Add('Frac(rVal) : ' + FloatToStrF(rFracPart, ffFixed, 8, 2) + ' (Real)');
+  lblOutput.Caption := 'Round=' + IntToStr(iRounded) + ' | Trunc=' + IntToStr(iTruncated);
+end;`
+      },
+      circleHypotenuse: {
+        in1: '7',
+        in2: '3',
+        in3: '4',
+        code: `// Sample 5: Circle & Hypotenuse (Pi, Sqr, Sqrt)
+var
+  rRadius, rArea, rSideA, rSideB, rHyp : Real;
+begin
+  rRadius := StrToFloat(edtInput1.Text);
+  rSideA := StrToFloat(edtInput2.Text);
+  rSideB := StrToFloat(edtInput3.Text);
+
+  rArea := Pi * Sqr(rRadius);
+  rHyp := Sqrt(Sqr(rSideA) + Sqr(rSideB));
+
+  redOutput.Lines.Clear;
+  redOutput.Lines.Add('Circle r=' + FloatToStr(rRadius) + ' -> Area = ' + FloatToStrF(rArea, ffFixed, 8, 2));
+  redOutput.Lines.Add('Sides a=' + FloatToStr(rSideA) + ', b=' + FloatToStr(rSideB) + ' -> Hypotenuse = ' + FloatToStrF(rHyp, ffFixed, 8, 2));
+  lblOutput.Caption := 'Area: ' + FloatToStrF(rArea, ffFixed, 8, 2) + ' | Hyp: ' + FloatToStrF(rHyp, ffFixed, 8, 2);
+end;`
+      },
+      randomDivMod: {
+        in1: '47',
+        in2: '15',
+        in3: '100',
+        code: `// Sample 6: Random Number & DIV/MOD Split (RandomRange, DIV, MOD)
+var
+  iTotal, iGroupSize, iGroups, iRemainder, iBonus : Integer;
+begin
+  iTotal := StrToInt(edtInput1.Text);
+  iGroupSize := StrToInt(edtInput2.Text);
+
+  iGroups := iTotal div iGroupSize;
+  iRemainder := iTotal mod iGroupSize;
+  iBonus := RandomRange(50, 101);
+
+  redOutput.Lines.Clear;
+  redOutput.Lines.Add(IntToStr(iTotal) + ' DIV ' + IntToStr(iGroupSize) + ' = ' + IntToStr(iGroups) + ' (whole groups)');
+  redOutput.Lines.Add(IntToStr(iTotal) + ' MOD ' + IntToStr(iGroupSize) + ' = ' + IntToStr(iRemainder) + ' (remainder)');
+  redOutput.Lines.Add('RandomRange(50, 101) = ' + IntToStr(iBonus));
+  lblOutput.Caption := 'Groups: ' + IntToStr(iGroups) + ', Rem: ' + IntToStr(iRemainder) + ', Rand: ' + IntToStr(iBonus);
+end;`
+      }
+    };
+
+    // =========================================================================
+    // 3. CLIENT-SIDE DELPHI INTERPRETER WITH ROUTINE CALL AUDIT
+    // =========================================================================
+    class PascalRuntimeError extends Error {
+      constructor(msg) { super(msg); }
+    }
+
+    function executePascal(sourceCode, env = {}) {
+      const t0 = performance.now();
+      const memoLines = [];
+      const showMessages = [];
+      const routineAudit = [];
+      let lblOutput = '';
+      let ticks = 0;
+
+      try {
+        const cleaned = stripPascalComments(sourceCode);
+        const tokens = tokenizePascal(cleaned);
+        const runner = new PascalRunner(tokens, {
+          in1: String(env.in1 ?? ''),
+          in2: String(env.in2 ?? ''),
+          in3: String(env.in3 ?? ''),
+          onMemoAdd: (s) => memoLines.push(String(s)),
+          onMemoClear: () => { memoLines.length = 0; },
+          onSetCaption: (s) => { lblOutput = String(s); },
+          onShowMessage: (s) => showMessages.push(String(s)),
+          onAudit: (entry) => { if (routineAudit.length < 150) routineAudit.push(entry); },
+          onTick: () => {
+            ticks++;
+            if (ticks > 3000) throw new PascalRuntimeError('Loop iteration limit (3000) exceeded.');
+          }
+        });
+        runner.run();
+        return {
+          success: true,
+          error: null,
+          memoLines,
+          showMessages,
+          lblOutput,
+          routineAudit,
+          vars: runner.getVarsObject(),
+          ms: (performance.now() - t0).toFixed(2)
+        };
+      } catch (err) {
+        return {
+          success: false,
+          error: err.message || String(err),
+          memoLines,
+          showMessages,
+          lblOutput,
+          routineAudit,
+          vars: {},
+          ms: (performance.now() - t0).toFixed(2)
+        };
+      }
+    }
+
+    function stripPascalComments(code) {
+      let out = '';
+      let i = 0;
+      let inStr = false;
+      while (i < code.length) {
+        const ch = code[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "'" && code[i + 1] === "'") { out += "'"; i += 2; continue; }
+          if (ch === "'") inStr = false;
+          i++;
+        } else {
+          if (ch === "'") { inStr = true; out += ch; i++; }
+          else if (ch === '/' && code[i + 1] === '/') { while (i < code.length && code[i] !== '\n') i++; }
+          else if (ch === '{') { while (i < code.length && code[i] !== '}') { if (code[i] === '\n') out += '\n'; i++; } i++; }
+          else { out += ch; i++; }
+        }
+      }
+      return out;
+    }
+
+    function tokenizePascal(code) {
+      const tokens = [];
+      let i = 0;
+      let line = 1;
+      const kws = new Set([
+        'const', 'var', 'begin', 'end', 'if', 'then', 'else',
+        'for', 'to', 'downto', 'do', 'while', 'repeat', 'until',
+        'and', 'or', 'not', 'div', 'mod', 'true', 'false',
+        'integer', 'real', 'double', 'extended', 'string', 'char', 'boolean'
+      ]);
+
+      while (i < code.length) {
+        const ch = code[i];
+        if (ch === '\n') { line++; i++; continue; }
+        if (/\s/.test(ch)) { i++; continue; }
+
+        if (ch === '#') {
+          i++;
+          let d = '';
+          while (i < code.length && /[0-9]/.test(code[i])) d += code[i++];
+          const n = parseInt(d || '9', 10);
+          tokens.push({ type: 'STRING', value: n === 9 ? '  ' : String.fromCharCode(n), line });
+          continue;
+        }
+
+        if (ch === "'") {
+          let val = '';
+          i++;
+          while (i < code.length) {
+            if (code[i] === "'" && code[i + 1] === "'") { val += "'"; i += 2; }
+            else if (code[i] === "'") { i++; break; }
+            else { if (code[i] === '\n') line++; val += code[i++]; }
+          }
+          tokens.push({ type: 'STRING', value: val, line });
+          continue;
+        }
+
+        if (/[0-9]/.test(ch)) {
+          let ns = '';
+          while (i < code.length && /[0-9]/.test(code[i])) ns += code[i++];
+          if (code[i] === '.' && code[i + 1] !== '.' && /[0-9]/.test(code[i + 1])) {
+            ns += '.';
+            i++;
+            while (i < code.length && /[0-9]/.test(code[i])) ns += code[i++];
+            tokens.push({ type: 'NUMBER', value: parseFloat(ns), line });
+          } else {
+            tokens.push({ type: 'NUMBER', value: parseInt(ns, 10), line });
+          }
+          continue;
+        }
+
+        if (/[a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) id += code[i++];
+          const low = id.toLowerCase();
+          if (kws.has(low)) tokens.push({ type: 'KW', value: low, raw: id, line });
+          else tokens.push({ type: 'IDENT', value: id, line });
+          continue;
+        }
+
+        const two = code.slice(i, i + 2);
+        if ([':=', '<>', '<=', '>=', '..'].includes(two)) {
+          tokens.push({ type: 'SYM', value: two, line });
+          i += 2;
+          continue;
+        }
+
+        if ('+-*/=<>:;,.()[]'.includes(ch)) {
+          tokens.push({ type: 'SYM', value: ch, line });
+          i++;
+          continue;
+        }
+
+        throw new PascalRuntimeError(`Line ${line}: Unexpected character '${ch}'`);
+      }
+      tokens.push({ type: 'EOF', value: 'EOF', line });
+      return tokens;
+    }
+
+    class PascalRunner {
+      constructor(tokens, hooks) {
+        this.tokens = tokens;
+        this.pos = 0;
+        this.hooks = hooks;
+        this.consts = {};
+        this.vars = {};
+        this.varOrder = [];
+      }
+
+      peek(off = 0) { return this.tokens[this.pos + off] || { type: 'EOF', value: 'EOF', line: 0 }; }
+      consume(type = null, val = null) {
+        const t = this.peek();
+        if (type && t.type !== type) throw new PascalRuntimeError(`Line ${t.line}: Expected ${val || type}, found '${t.raw || t.value}'`);
+        if (val !== null && t.value !== val) throw new PascalRuntimeError(`Line ${t.line}: Expected '${val}', found '${t.raw || t.value}'`);
+        this.pos++;
+        return t;
+      }
+      match(type, val = null) {
+        const t = this.peek();
+        if (t.type !== type || (val !== null && t.value !== val)) return false;
+        this.pos++;
+        return true;
+      }
+
+      run() {
+        while (this.peek().type === 'KW' && (this.peek().value === 'const' || this.peek().value === 'var')) {
+          if (this.match('KW', 'const')) this.parseConsts();
+          else if (this.match('KW', 'var')) this.parseVars();
+        }
+        if (this.match('KW', 'begin')) {
+          this.parseStmtList('end');
+          this.consume('KW', 'end');
+          if (!this.match('SYM', ';')) this.match('SYM', '.');
+        } else {
+          while (this.peek().type !== 'EOF') {
+            this.parseStmt();
+            this.match('SYM', ';');
+          }
+        }
+      }
+
+      parseConsts() {
+        while (this.peek().type === 'IDENT') {
+          const id = this.consume('IDENT');
+          this.consume('SYM', '=');
+          const v = this.evalExpr();
+          this.consume('SYM', ';');
+          this.consts[id.value.toLowerCase()] = v;
+        }
+      }
+
+      parseVars() {
+        while (this.peek().type === 'IDENT') {
+          const names = [this.consume('IDENT').value];
+          while (this.match('SYM', ',')) names.push(this.consume('IDENT').value);
+          this.consume('SYM', ':');
+          const tTok = this.consume('KW');
+          const dt = tTok.value;
+          this.consume('SYM', ';');
+          for (const n of names) {
+            const k = n.toLowerCase();
+            let def = 0;
+            if (dt === 'string' || dt === 'char') def = '';
+            else if (dt === 'boolean') def = false;
+            this.vars[k] = { name: n, type: dt, value: def };
+            if (!this.varOrder.includes(k)) this.varOrder.push(k);
+          }
+        }
+      }
+
+      parseStmtList(stopKw) {
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && this.peek().value === stopKw) break;
+          if (this.match('SYM', ';')) continue;
+          this.parseStmt();
+          this.match('SYM', ';');
+        }
+      }
+
+      parseStmt() {
+        const t = this.peek();
+        if (t.type === 'KW' && t.value === 'begin') {
+          this.consume('KW', 'begin');
+          this.parseStmtList('end');
+          this.consume('KW', 'end');
+          return;
+        }
+        if (t.type === 'KW' && t.value === 'if') {
+          this.consume('KW', 'if');
+          const cond = Boolean(this.evalExpr());
+          this.consume('KW', 'then');
+          if (cond) {
+            this.parseStmt();
+            if (this.peek().type === 'KW' && this.peek().value === 'else') {
+              this.consume('KW', 'else');
+              this.skipStmt();
+            }
+          } else {
+            this.skipStmt();
+            if (this.peek().type === 'KW' && this.peek().value === 'else') {
+              this.consume('KW', 'else');
+              this.parseStmt();
+            }
+          }
+          return;
+        }
+        if (t.type === 'KW' && t.value === 'for') {
+          this.consume('KW', 'for');
+          const vTok = this.consume('IDENT');
+          const k = vTok.value.toLowerCase();
+          if (!this.vars[k]) throw new PascalRuntimeError(`Line ${vTok.line}: Undeclared loop variable '${vTok.value}'`);
+          this.consume('SYM', ':=');
+          const startV = Math.trunc(Number(this.evalExpr()));
+          const down = this.match('KW', 'downto') ? true : (this.consume('KW', 'to'), false);
+          const endV = Math.trunc(Number(this.evalExpr()));
+          this.consume('KW', 'do');
+          const bodyPos = this.pos;
+          let cur = startV;
+          while (down ? cur >= endV : cur <= endV) {
+            this.hooks.onTick();
+            this.vars[k].value = cur;
+            this.pos = bodyPos;
+            this.parseStmt();
+            cur += down ? -1 : 1;
+          }
+          return;
+        }
+        if (t.type === 'KW' && t.value === 'while') {
+          this.consume('KW', 'while');
+          const condPos = this.pos;
+          let cond = Boolean(this.evalExpr());
+          this.consume('KW', 'do');
+          const bodyPos = this.pos;
+          if (!cond) { this.skipStmt(); return; }
+          while (cond) {
+            this.hooks.onTick();
+            this.pos = bodyPos;
+            this.parseStmt();
+            this.pos = condPos;
+            cond = Boolean(this.evalExpr());
+            this.consume('KW', 'do');
+          }
+          this.pos = bodyPos;
+          this.skipStmt();
+          return;
+        }
+        if (t.type === 'IDENT') {
+          this.parseIdentStmt();
+          return;
+        }
+        throw new PascalRuntimeError(`Line ${t.line}: Unexpected token '${t.raw || t.value}'`);
+      }
+
+      skipStmt() {
+        const t = this.peek();
+        if (t.type === 'KW' && t.value === 'begin') {
+          this.consume('KW', 'begin');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'end')) {
+            if (this.match('SYM', ';')) continue;
+            this.skipStmt();
+            this.match('SYM', ';');
+          }
+          this.consume('KW', 'end');
+          return;
+        }
+        let depth = 0;
+        while (this.peek().type !== 'EOF') {
+          const cur = this.peek();
+          if (cur.type === 'SYM' && cur.value === '(') depth++;
+          if (cur.type === 'SYM' && cur.value === ')') depth--;
+          if (depth === 0 && ((cur.type === 'SYM' && cur.value === ';') || (cur.type === 'KW' && (cur.value === 'else' || cur.value === 'end')))) break;
+          this.pos++;
+        }
+      }
+
+      parseIdentStmt() {
+        const idTok = this.consume('IDENT');
+        const low = idTok.value.toLowerCase();
+
+        if (this.match('SYM', '.')) {
+          const p1 = this.consume('IDENT').value.toLowerCase();
+          if ((low === 'redoutput' || low === 'memoutput') && p1 === 'clear') {
+            this.hooks.onMemoClear();
+            return;
+          }
+          if ((low === 'redoutput' || low === 'memoutput') && p1 === 'lines' && this.match('SYM', '.')) {
+            const m = this.consume('IDENT').value.toLowerCase();
+            if (m === 'add') {
+              this.consume('SYM', '(');
+              const val = this.evalExpr();
+              this.consume('SYM', ')');
+              this.hooks.onMemoAdd(val);
+              return;
+            }
+            if (m === 'clear') { this.hooks.onMemoClear(); return; }
+          }
+          if (low === 'lbloutput' && p1 === 'caption') {
+            this.consume('SYM', ':=');
+            const val = this.evalExpr();
+            this.hooks.onSetCaption(val);
+            return;
+          }
+          throw new PascalRuntimeError(`Line ${idTok.line}: Unknown component member '${idTok.value}.${p1}'`);
+        }
+
+        // Procedure: Delete(s, startPos, count)
+        if (low === 'delete') {
+          this.consume('SYM', '(');
+          const vTok = this.consume('IDENT');
+          this.consume('SYM', ',');
+          const startPos = Math.trunc(Number(this.evalExpr()));
+          this.consume('SYM', ',');
+          const count = Math.trunc(Number(this.evalExpr()));
+          this.consume('SYM', ')');
+          const vObj = this.vars[vTok.value.toLowerCase()];
+          if (!vObj) throw new PascalRuntimeError(`Line ${vTok.line}: Undeclared variable '${vTok.value}'`);
+          const before = String(vObj.value);
+          const idx0 = Math.max(0, startPos - 1);
+          const after = before.slice(0, idx0) + before.slice(idx0 + Math.max(0, count));
+          vObj.value = after;
+          this.hooks.onAudit(`[PROC] Delete(${vTok.value}="${before}", start=${startPos}, count=${count}) → ${vTok.value} = "${after}"`);
+          return;
+        }
+
+        // Procedure: Insert(sub, s, startPos)
+        if (low === 'insert') {
+          this.consume('SYM', '(');
+          const sub = String(this.evalExpr());
+          this.consume('SYM', ',');
+          const vTok = this.consume('IDENT');
+          this.consume('SYM', ',');
+          const startPos = Math.trunc(Number(this.evalExpr()));
+          this.consume('SYM', ')');
+          const vObj = this.vars[vTok.value.toLowerCase()];
+          if (!vObj) throw new PascalRuntimeError(`Line ${vTok.line}: Undeclared variable '${vTok.value}'`);
+          const before = String(vObj.value);
+          const idx0 = Math.max(0, Math.min(before.length, startPos - 1));
+          const after = before.slice(0, idx0) + sub + before.slice(idx0);
+          vObj.value = after;
+          this.hooks.onAudit(`[PROC] Insert(sub="${sub}", ${vTok.value}="${before}", pos=${startPos}) → ${vTok.value} = "${after}"`);
+          return;
+        }
+
+        if (low === 'showmessage') {
+          this.consume('SYM', '(');
+          const msg = this.evalExpr();
+          this.consume('SYM', ')');
+          this.hooks.onShowMessage(msg);
+          return;
+        }
+
+        if (low === 'inc' || low === 'dec') {
+          this.consume('SYM', '(');
+          const vTok = this.consume('IDENT');
+          const vObj = this.vars[vTok.value.toLowerCase()];
+          if (!vObj) throw new PascalRuntimeError(`Line ${vTok.line}: Undeclared variable '${vTok.value}'`);
+          let step = 1;
+          if (this.match('SYM', ',')) step = Math.trunc(Number(this.evalExpr()));
+          this.consume('SYM', ')');
+          vObj.value += low === 'inc' ? step : -step;
+          return;
+        }
+
+        if (this.match('SYM', ':=')) {
+          const val = this.evalExpr();
+          const vObj = this.vars[low];
+          if (!vObj) throw new PascalRuntimeError(`Line ${idTok.line}: Undeclared identifier '${idTok.value}'`);
+          if (vObj.type === 'integer') vObj.value = Math.trunc(Number(val));
+          else if (vObj.type === 'real' || vObj.type === 'double' || vObj.type === 'extended') vObj.value = Number(val);
+          else if (vObj.type === 'boolean') vObj.value = Boolean(val);
+          else if (vObj.type === 'char') vObj.value = String(val).charAt(0);
+          else vObj.value = String(val);
+          return;
+        }
+
+        throw new PascalRuntimeError(`Line ${idTok.line}: Invalid statement near '${idTok.value}'`);
+      }
+
+      evalExpr() { return this.evalOr(); }
+      evalOr() {
+        let l = this.evalAnd();
+        while (this.peek().type === 'KW' && this.peek().value === 'or') { this.consume(); l = Boolean(l) || Boolean(this.evalAnd()); }
+        return l;
+      }
+      evalAnd() {
+        let l = this.evalRel();
+        while (this.peek().type === 'KW' && this.peek().value === 'and') { this.consume(); l = Boolean(l) && Boolean(this.evalRel()); }
+        return l;
+      }
+      evalRel() {
+        let l = this.evalAdd();
+        const t = this.peek();
+        if (t.type === 'SYM' && ['=', '<>', '<', '>', '<=', '>='].includes(t.value)) {
+          const op = this.consume().value;
+          const r = this.evalAdd();
+          if (op === '=') return l === r;
+          if (op === '<>') return l !== r;
+          if (op === '<') return l < r;
+          if (op === '>') return l > r;
+          if (op === '<=') return l <= r;
+          if (op === '>=') return l >= r;
+        }
+        return l;
+      }
+      evalAdd() {
+        let l = this.evalMul();
+        while (this.peek().type === 'SYM' && (this.peek().value === '+' || this.peek().value === '-')) {
+          const op = this.consume().value;
+          const r = this.evalMul();
+          if (op === '+') l = (typeof l === 'string' || typeof r === 'string') ? String(l) + String(r) : l + r;
+          else l = l - r;
+        }
+        return l;
+      }
+      evalMul() {
+        let l = this.evalUnary();
+        while (true) {
+          const t = this.peek();
+          if (t.type === 'SYM' && (t.value === '*' || t.value === '/')) {
+            const op = this.consume().value;
+            const r = this.evalUnary();
+            if (op === '*') l = l * r;
+            else {
+              if (r === 0) throw new PascalRuntimeError(`Line ${t.line}: Division by zero!`);
+              l = l / r;
+            }
+          } else if (t.type === 'KW' && (t.value === 'div' || t.value === 'mod')) {
+            const op = this.consume().value;
+            const r = Math.trunc(Number(this.evalUnary()));
+            const a = Math.trunc(Number(l));
+            if (r === 0) throw new PascalRuntimeError(`Line ${t.line}: Integer ${op.toUpperCase()} by zero!`);
+            const res = op === 'div' ? Math.trunc(a / r) : (a % r);
+            this.hooks.onAudit(`[OP] ${a} ${op.toUpperCase()} ${r} → ${res}`);
+            l = res;
+          } else break;
+        }
+        return l;
+      }
+      evalUnary() {
+        if (this.match('KW', 'not')) return !Boolean(this.evalUnary());
+        if (this.match('SYM', '-')) return -Number(this.evalUnary());
+        if (this.match('SYM', '+')) return +Number(this.evalUnary());
+        return this.evalPrimary();
+      }
+      evalPrimary() {
+        const t = this.peek();
+        if (t.type === 'NUMBER') { this.consume(); return t.value; }
+        if (t.type === 'STRING') { this.consume(); return t.value; }
+        if (t.type === 'KW' && (t.value === 'true' || t.value === 'false')) { this.consume(); return t.value === 'true'; }
+        if (this.match('SYM', '(')) { const v = this.evalExpr(); this.consume('SYM', ')'); return v; }
+
+        if (t.type === 'IDENT') {
+          const id = this.consume('IDENT');
+          const low = id.value.toLowerCase();
+
+          if (low === 'pi') return Math.PI;
+          if (['fffixed', 'ffcurrency', 'ffgeneral'].includes(low)) return low;
+
+          if (this.match('SYM', '.')) {
+            const prop = this.consume('IDENT').value.toLowerCase();
+            if (low === 'edtinput1' && prop === 'text') return this.hooks.in1;
+            if (low === 'edtinput2' && prop === 'text') return this.hooks.in2;
+            if (low === 'edtinput3' && prop === 'text') return this.hooks.in3;
+            throw new PascalRuntimeError(`Line ${id.line}: Unknown input '${id.value}.${prop}'`);
+          }
+
+          if (this.match('SYM', '(')) {
+            const args = [];
+            if (this.peek().value !== ')') {
+              args.push(this.evalExpr());
+              while (this.match('SYM', ',')) args.push(this.evalExpr());
+            }
+            this.consume('SYM', ')');
+            return this.callFunc(low, args, id.line);
+          }
+
+          if (Object.prototype.hasOwnProperty.call(this.consts, low)) return this.consts[low];
+          if (this.vars[low]) {
+            let val = this.vars[low].value;
+            if (this.match('SYM', '[')) {
+              const idx = Math.trunc(Number(this.evalExpr()));
+              this.consume('SYM', ']');
+              const s = String(val);
+              if (idx < 1 || idx > s.length) throw new PascalRuntimeError(`Line ${id.line}: Char index ${idx} out of range (1..${s.length}).`);
+              val = s.charAt(idx - 1);
+            }
+            return val;
+          }
+
+          throw new PascalRuntimeError(`Line ${id.line}: Undeclared identifier '${id.value}'`);
+        }
+
+        throw new PascalRuntimeError(`Line ${t.line}: Invalid expression near '${t.raw || t.value}'`);
+      }
+
+      callFunc(fn, args, line) {
+        switch (fn) {
+          case 'length': {
+            const s = String(args[0] ?? '');
+            const r = s.length;
+            this.hooks.onAudit(`[FUNC] Length("${s}") → ${r}`);
+            return r;
+          }
+          case 'pos': {
+            const sub = String(args[0] ?? '');
+            const s = String(args[1] ?? '');
+            const idx = s.indexOf(sub);
+            const r = idx === -1 ? 0 : idx + 1;
+            this.hooks.onAudit(`[FUNC] Pos(sub="${sub}", s="${s}") → ${r}`);
+            return r;
+          }
+          case 'copy': {
+            const s = String(args[0] ?? '');
+            const start = Math.trunc(Number(args[1]));
+            const count = Math.trunc(Number(args[2]));
+            const r = start < 1 ? '' : s.substr(start - 1, Math.max(0, count));
+            this.hooks.onAudit(`[FUNC] Copy(s="${s}", index=${start}, count=${count}) → "${r}"`);
+            return r;
+          }
+          case 'uppercase': {
+            const s = String(args[0] ?? '');
+            const r = s.toUpperCase();
+            this.hooks.onAudit(`[FUNC] UpperCase("${s}") → "${r}"`);
+            return r;
+          }
+          case 'lowercase': {
+            const s = String(args[0] ?? '');
+            const r = s.toLowerCase();
+            this.hooks.onAudit(`[FUNC] LowerCase("${s}") → "${r}"`);
+            return r;
+          }
+          case 'upcase': {
+            const ch = String(args[0] ?? '').charAt(0);
+            const r = ch.toUpperCase();
+            this.hooks.onAudit(`[FUNC] UpCase('${ch}') → '${r}'`);
+            return r;
+          }
+          case 'trim': {
+            const s = String(args[0] ?? '');
+            const r = s.trim();
+            this.hooks.onAudit(`[FUNC] Trim("${s}") → "${r}"`);
+            return r;
+          }
+          case 'round': {
+            const x = Number(args[0]);
+            const r = Math.round(x);
+            this.hooks.onAudit(`[FUNC] Round(${x}) → ${r}`);
+            return r;
+          }
+          case 'trunc': {
+            const x = Number(args[0]);
+            const r = Math.trunc(x);
+            this.hooks.onAudit(`[FUNC] Trunc(${x}) → ${r}`);
+            return r;
+          }
+          case 'int': {
+            const x = Number(args[0]);
+            const r = Math.trunc(x);
+            this.hooks.onAudit(`[FUNC] Int(${x}) → ${r.toFixed(1)}`);
+            return r;
+          }
+          case 'frac': {
+            const x = Number(args[0]);
+            const r = x - Math.trunc(x);
+            this.hooks.onAudit(`[FUNC] Frac(${x}) → ${Number(r.toFixed(6))}`);
+            return r;
+          }
+          case 'sqr': {
+            const x = Number(args[0]);
+            const r = x * x;
+            this.hooks.onAudit(`[FUNC] Sqr(${x}) → ${r}`);
+            return r;
+          }
+          case 'sqrt': {
+            const x = Number(args[0]);
+            if (x < 0) throw new PascalRuntimeError(`Line ${line}: Sqrt of negative number (${x})!`);
+            const r = Math.sqrt(x);
+            this.hooks.onAudit(`[FUNC] Sqrt(${x}) → ${Number(r.toFixed(4))}`);
+            return r;
+          }
+          case 'random': {
+            if (args.length === 0) {
+              const r = Number(Math.random().toFixed(4));
+              this.hooks.onAudit(`[FUNC] Random() → ${r}`);
+              return r;
+            }
+            const n = Math.trunc(Number(args[0]));
+            const r = Math.floor(Math.random() * Math.max(1, n));
+            this.hooks.onAudit(`[FUNC] Random(${n}) → ${r}`);
+            return r;
+          }
+          case 'randomrange': {
+            const lo = Math.trunc(Number(args[0]));
+            const hi = Math.trunc(Number(args[1]));
+            const r = lo + Math.floor(Math.random() * Math.max(1, hi - lo));
+            this.hooks.onAudit(`[FUNC] RandomRange(${lo}, ${hi}) → ${r}`);
+            return r;
+          }
+          case 'abs': {
+            const x = Number(args[0]);
+            const r = Math.abs(x);
+            this.hooks.onAudit(`[FUNC] Abs(${x}) → ${r}`);
+            return r;
+          }
+          case 'strtoint': {
+            const s = String(args[0] ?? '').trim();
+            if (!/^-?\d+$/.test(s)) throw new PascalRuntimeError(`Line ${line}: '${s}' is not a valid Integer!`);
+            return parseInt(s, 10);
+          }
+          case 'strtofloat': {
+            const s = String(args[0] ?? '').trim();
+            if (s === '' || isNaN(Number(s))) throw new PascalRuntimeError(`Line ${line}: '${s}' is not a valid Real!`);
+            return parseFloat(s);
+          }
+          case 'inttostr':
+            return String(Math.trunc(Number(args[0])));
+          case 'floattostr':
+            return String(Number(args[0]));
+          case 'floattostrf': {
+            const val = Number(args[0]);
+            const fmt = String(args[1] || '').toLowerCase();
+            const dec = args[3] !== undefined ? Math.trunc(Number(args[3])) : 2;
+            return fmt === 'ffcurrency' ? 'R' + val.toFixed(dec) : val.toFixed(dec);
+          }
+          default:
+            throw new PascalRuntimeError(`Line ${line}: Unknown routine '${fn}'`);
+        }
+      }
+
+      getVarsObject() {
+        const o = {};
+        for (const k of this.varOrder) o[this.vars[k].name] = this.vars[k].value;
+        return o;
+      }
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE ARGUMENT BUILDER & LINE-BY-LINE TRACE TABLE (TAB 3)
+    // =========================================================================
+    function renderArgBuilder() {
+      const rName = document.getElementById('builder-routine').value;
+      const grid = document.getElementById('arg-builder-grid');
+
+      const configs = {
+        Copy: {
+          fields: [
+            { id: 'ab-s', label: 'Arg 1 → Parameter S (String)', type: 'text', val: 'Sipho#84#IT' },
+            { id: 'ab-idx', label: 'Arg 2 → Parameter Index (Integer, 1-based)', type: 'number', val: '1' },
+            { id: 'ab-cnt', label: 'Arg 3 → Parameter Count (Integer, length)', type: 'number', val: '5' }
+          ],
+          eval: () => {
+            const s = document.getElementById('ab-s').value;
+            const idx = parseInt(document.getElementById('ab-idx').value || '1', 10);
+            const cnt = parseInt(document.getElementById('ab-cnt').value || '0', 10);
+            const out = idx < 1 ? '' : s.substr(idx - 1, Math.max(0, cnt));
+            return { call: `Copy('${s}', ${idx}, ${cnt})`, result: `'${out}'`, note: `Function returns ${cnt} character(s) starting at index ${idx} of '${s}'.` };
+          }
+        },
+        Pos: {
+          fields: [
+            { id: 'ab-sub', label: 'Arg 1 → Parameter SubStr (String)', type: 'text', val: '#' },
+            { id: 'ab-s', label: 'Arg 2 → Parameter S (String)', type: 'text', val: 'Sipho#84#IT' }
+          ],
+          eval: () => {
+            const sub = document.getElementById('ab-sub').value;
+            const s = document.getElementById('ab-s').value;
+            const p = s.indexOf(sub);
+            const res = p === -1 ? 0 : p + 1;
+            return { call: `Pos('${sub}', '${s}')`, result: String(res), note: res > 0 ? `'${sub}' first appears at 1-based index ${res}.` : `'${sub}' was not found inside '${s}', so Pos returns 0.` };
+          }
+        },
+        Delete: {
+          fields: [
+            { id: 'ab-s', label: 'Arg 1 → Parameter S (var String, mutated)', type: 'text', val: 'Sipho#84#IT' },
+            { id: 'ab-idx', label: 'Arg 2 → Parameter Index (Integer)', type: 'number', val: '1' },
+            { id: 'ab-cnt', label: 'Arg 3 → Parameter Count (Integer)', type: 'number', val: '6' }
+          ],
+          eval: () => {
+            const s = document.getElementById('ab-s').value;
+            const idx = parseInt(document.getElementById('ab-idx').value || '1', 10);
+            const cnt = parseInt(document.getElementById('ab-cnt').value || '0', 10);
+            const i0 = Math.max(0, idx - 1);
+            const after = s.slice(0, i0) + s.slice(i0 + Math.max(0, cnt));
+            return { call: `Delete(s, ${idx}, ${cnt});`, result: `s is now '${after}'`, note: `Procedure mutates s directly in place (no return value).` };
+          }
+        },
+        Insert: {
+          fields: [
+            { id: 'ab-src', label: 'Arg 1 → Parameter Source (String)', type: 'text', val: ' (Grade 10)' },
+            { id: 'ab-s', label: 'Arg 2 → Parameter S (var String, mutated)', type: 'text', val: 'Sipho' },
+            { id: 'ab-idx', label: 'Arg 3 → Parameter Index (Integer)', type: 'number', val: '6' }
+          ],
+          eval: () => {
+            const src = document.getElementById('ab-src').value;
+            const s = document.getElementById('ab-s').value;
+            const idx = parseInt(document.getElementById('ab-idx').value || '1', 10);
+            const i0 = Math.max(0, Math.min(s.length, idx - 1));
+            const after = s.slice(0, i0) + src + s.slice(i0);
+            return { call: `Insert('${src}', s, ${idx});`, result: `s is now '${after}'`, note: `Procedure inserts Source at index ${idx} and updates s in place.` };
+          }
+        },
+        Round: {
+          fields: [
+            { id: 'ab-x', label: 'Arg 1 → Parameter X (Real)', type: 'number', val: '74.8' }
+          ],
+          eval: () => {
+            const x = parseFloat(document.getElementById('ab-x').value || '0');
+            return { call: `Round(${x})`, result: String(Math.round(x)), note: `Round returns an Integer rounded to the nearest whole number.` };
+          }
+        },
+        Trunc: {
+          fields: [
+            { id: 'ab-x', label: 'Arg 1 → Parameter X (Real)', type: 'number', val: '74.8' }
+          ],
+          eval: () => {
+            const x = parseFloat(document.getElementById('ab-x').value || '0');
+            return { call: `Trunc(${x})`, result: String(Math.trunc(x)), note: `Trunc drops the decimal fraction and returns an Integer.` };
+          }
+        },
+        RandomRange: {
+          fields: [
+            { id: 'ab-lo', label: 'Arg 1 → Parameter AFrom (Integer, inclusive)', type: 'number', val: '50' },
+            { id: 'ab-hi', label: 'Arg 2 → Parameter ATo (Integer, exclusive)', type: 'number', val: '101' }
+          ],
+          eval: () => {
+            const lo = parseInt(document.getElementById('ab-lo').value || '0', 10);
+            const hi = parseInt(document.getElementById('ab-hi').value || '10', 10);
+            const val = lo + Math.floor(Math.random() * Math.max(1, hi - lo));
+            return { call: `RandomRange(${lo}, ${hi})`, result: `${val} (range ${lo}..${Math.max(lo, hi - 1)})`, note: `Generates an Integer from AFrom up to ATo - 1.` };
+          }
+        }
+      };
+
+      const cfg = configs[rName];
+      const inputsHtml = cfg.fields.map(f => `
+        <div>
+          <label class="block text-[11px] font-mono text-sky-300 mb-1">${escapeHtml(f.label)}</label>
+          <input id="${f.id}" type="${f.type}" step="any" value="${escapeHtml(f.val)}" oninput="updateArgBuilderResult()" class="w-full px-3 py-1.5 rounded-xl bg-lab-bg border border-lab-border font-mono text-xs text-white focus:ring-2 focus:ring-sky-500 outline-none" />
+        </div>
+      `).join('');
+
+      grid.innerHTML = `
+        <div class="lg:col-span-6 space-y-3">${inputsHtml}</div>
+        <div class="lg:col-span-6 p-4 rounded-xl bg-lab-bg border border-lab-border space-y-2.5" id="arg-builder-out"></div>
+      `;
+
+      window._activeArgEval = cfg.eval;
+      updateArgBuilderResult();
+    }
+
+    function updateArgBuilderResult() {
+      if (!window._activeArgEval) return;
+      const out = window._activeArgEval();
+      document.getElementById('arg-builder-out').innerHTML = `
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Constructed Call</div>
+        <div class="font-mono text-xs sm:text-sm font-bold text-amber-400">${escapeHtml(out.call)}</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 pt-1">Evaluated Outcome</div>
+        <div class="font-mono text-sm font-extrabold text-emerald-400">${escapeHtml(out.result)}</div>
+        <p class="text-xs text-slate-300 pt-1 leading-relaxed">${escapeHtml(out.note)}</p>
+      `;
+    }
+
+    // Line-by-Line Trace Table Data
+    const TRACE_PRESETS = {
+      delim: {
+        lines: [
+          '1: sLine := \'Zanele#88\';',
+          '2: iHash := Pos(\'#\', sLine);',
+          '3: sName := Copy(sLine, 1, iHash - 1);',
+          '4: Delete(sLine, 1, iHash);',
+          '5: iMark := StrToInt(sLine);'
+        ],
+        cols: ['sLine', 'iHash', 'sName', 'iMark'],
+        steps: [
+          { line: '1', row: { sLine: "'Zanele#88'", iHash: '—', sName: '—', iMark: '—' }, note: 'Line 1: sLine is initialized to \'Zanele#88\'.' },
+          { line: '2', row: { sLine: "'Zanele#88'", iHash: '7', sName: '—', iMark: '—' }, note: 'Line 2: Pos(\'#\', \'Zanele#88\') finds \'#\' at index 7.' },
+          { line: '3', row: { sLine: "'Zanele#88'", iHash: '7', sName: "'Zanele'", iMark: '—' }, note: 'Line 3: Copy(sLine, 1, 6) copies 6 characters: \'Zanele\'.' },
+          { line: '4', row: { sLine: "'88'", iHash: '7', sName: "'Zanele'", iMark: '—' }, note: 'Line 4: Delete(sLine, 1, 7) removes \'Zanele#\' in place, leaving \'88\'.' },
+          { line: '5', row: { sLine: "'88'", iHash: '7', sName: "'Zanele'", iMark: '88' }, note: 'Line 5: StrToInt(\'88\') converts \'88\' to Integer 88.' }
+        ]
+      },
+      math: {
+        lines: [
+          '1: rScore := 74.8;',
+          '2: iRound := Round(rScore);',
+          '3: iTrunc := Trunc(rScore);',
+          '4: rHyp := Sqrt(Sqr(6) + Sqr(8));'
+        ],
+        cols: ['rScore', 'iRound', 'iTrunc', 'rHyp'],
+        steps: [
+          { line: '1', row: { rScore: '74.8', iRound: '—', iTrunc: '—', rHyp: '—' }, note: 'Line 1: rScore holds Real 74.8.' },
+          { line: '2', row: { rScore: '74.8', iRound: '75', iTrunc: '—', rHyp: '—' }, note: 'Line 2: Round(74.8) rounds to nearest Integer: 75.' },
+          { line: '3', row: { rScore: '74.8', iRound: '75', iTrunc: '74', rHyp: '—' }, note: 'Line 3: Trunc(74.8) drops .8 and returns Integer 74.' },
+          { line: '4', row: { rScore: '74.8', iRound: '75', iTrunc: '74', rHyp: '10.0' }, note: 'Line 4: Sqr(6)+Sqr(8) = 36+64 = 100; Sqrt(100) = 10.0.' }
+        ]
+      }
+    };
+
+    let tracePresetKey = 'delim';
+    let traceStepIndex = 0;
+
+    function loadTracePreset() {
+      tracePresetKey = document.getElementById('trace-preset-select').value;
+      traceStepIndex = 0;
+      renderTraceTable();
+    }
+
+    function stepTraceTable(delta) {
+      const p = TRACE_PRESETS[tracePresetKey];
+      traceStepIndex = Math.max(0, Math.min(p.steps.length - 1, traceStepIndex + delta));
+      renderTraceTable();
+    }
+
+    function revealAllTraceSteps() {
+      const p = TRACE_PRESETS[tracePresetKey];
+      traceStepIndex = p.steps.length - 1;
+      renderTraceTable();
+    }
+
+    function renderTraceTable() {
+      const p = TRACE_PRESETS[tracePresetKey];
+      const active = p.steps[traceStepIndex];
+
+      document.getElementById('trace-code-panel').innerHTML = p.lines.map(ln => {
+        const num = ln.split(':')[0].trim();
+        const hi = num === active.line;
+        return `<div class="px-2.5 py-1 rounded-lg ${hi ? 'bg-sky-500/20 border-l-4 border-sky-400 text-white font-bold' : 'text-slate-300'}">${escapeHtml(ln)}</div>`;
+      }).join('');
+
+      const visible = p.steps.slice(0, traceStepIndex + 1);
+      const thead = `<thead class="bg-lab-panel text-slate-200 font-mono text-xs"><tr><th class="px-3 py-2 text-left">Line</th>${p.cols.map(c => `<th class="px-3 py-2 text-left text-sky-400">${c}</th>`).join('')}</tr></thead>`;
+      const tbody = visible.map((st, idx) => `
+        <tr class="font-mono text-xs border-t border-lab-border ${idx === visible.length - 1 ? 'bg-sky-500/10' : ''}">
+          <td class="px-3 py-2 text-slate-400">${st.line}</td>
+          ${p.cols.map(c => `<td class="px-3 py-2 text-emerald-400 font-semibold">${escapeHtml(st.row[c])}</td>`).join('')}
+        </tr>
+      `).join('');
+
+      document.getElementById('trace-table-panel').innerHTML = `<table class="w-full border-collapse">${thead}<tbody>${tbody}</tbody></table>`;
+      document.getElementById('trace-note-panel').textContent = `Step ${traceStepIndex + 1}/${p.steps.length} — ${active.note}`;
+    }
+
+    // =========================================================================
+    // 5. CAPS ASSESSMENT: 4 CODING TASKS + 4 MULTIPLE-CHOICE QUIZ QUESTIONS
+    // =========================================================================
+    const CODING_TASKS = [
+      {
+        badge: 'Task 1 • Pos & Copy',
+        title: 'Extract Learner Name Before \'#\'',
+        desc: 'Given a delimited string like \'Thabo#85\' or \'Zanele#92\' in edtInput1.Text, use Pos(\'#\', sLine) and Copy(sLine, 1, iHash - 1) to extract the name into sName and set lblOutput.Caption := sName.',
+        io: '• Input: edtInput1.Text (e.g. \'Thabo#85\')\n• Expected: lblOutput.Caption = \'Thabo\'',
+        hint: 'iHash := Pos(\'#\', sLine); sName := Copy(sLine, 1, iHash - 1); lblOutput.Caption := sName;',
+        starter: `var
+  sLine, sName : String;
+  iHash : Integer;
+begin
+  sLine := edtInput1.Text;
+  // Use Pos and Copy to store the name before '#' in sName:
+
+
+  lblOutput.Caption := sName;
+end;`,
+        solution: `var
+  sLine, sName : String;
+  iHash : Integer;
+begin
+  sLine := edtInput1.Text;
+  iHash := Pos('#', sLine);
+  sName := Copy(sLine, 1, iHash - 1);
+  lblOutput.Caption := sName;
+end;`,
+        tests: [
+          { in1: 'Thabo#85', expect: 'Thabo', label: 'edtInput1 = "Thabo#85" -> "Thabo"' },
+          { in1: 'Zanele#92', expect: 'Zanele', label: 'edtInput1 = "Zanele#92" -> "Zanele"' }
+        ]
+      },
+      {
+        badge: 'Task 2 • Trim & UpperCase',
+        title: 'Trim Spaces & Convert Subject Code to UpperCase',
+        desc: 'Read edtInput1.Text, remove leading/trailing spaces with Trim(...), convert to uppercase with UpperCase(...), and assign the result to lblOutput.Caption.',
+        io: '• Input: edtInput1.Text (e.g. \'  it_gr10  \')\n• Expected: lblOutput.Caption = \'IT_GR10\'',
+        hint: 'lblOutput.Caption := UpperCase(Trim(edtInput1.Text));',
+        starter: `var
+  sCode : String;
+begin
+  // Trim and UpperCase edtInput1.Text into sCode:
+
+
+  lblOutput.Caption := sCode;
+end;`,
+        solution: `var
+  sCode : String;
+begin
+  sCode := UpperCase(Trim(edtInput1.Text));
+  lblOutput.Caption := sCode;
+end;`,
+        tests: [
+          { in1: '  it_gr10  ', expect: 'IT_GR10', label: 'edtInput1 = "  it_gr10  " -> "IT_GR10"' },
+          { in1: ' cat ', expect: 'CAT', label: 'edtInput1 = " cat " -> "CAT"' }
+        ]
+      },
+      {
+        badge: 'Task 3 • Trunc & Round',
+        title: 'Format Truncated & Rounded Mark',
+        desc: 'Convert edtInput1.Text to a Real using StrToFloat, compute Trunc(rMark) and Round(rMark), and set lblOutput.Caption := \'T:\' + IntToStr(Trunc(rMark)) + \'/R:\' + IntToStr(Round(rMark)).',
+        io: '• Input: edtInput1.Text (e.g. \'67.8\')\n• Expected: lblOutput.Caption = \'T:67/R:68\'',
+        hint: "rMark := StrToFloat(edtInput1.Text); lblOutput.Caption := 'T:' + IntToStr(Trunc(rMark)) + '/R:' + IntToStr(Round(rMark));",
+        starter: `var
+  rMark : Real;
+begin
+  rMark := StrToFloat(edtInput1.Text);
+  // Set lblOutput.Caption using Trunc(rMark) and Round(rMark):
+
+
+end;`,
+        solution: `var
+  rMark : Real;
+begin
+  rMark := StrToFloat(edtInput1.Text);
+  lblOutput.Caption := 'T:' + IntToStr(Trunc(rMark)) + '/R:' + IntToStr(Round(rMark));
+end;`,
+        tests: [
+          { in1: '67.8', expect: 'T:67/R:68', label: 'rMark = 67.8 -> "T:67/R:68"' },
+          { in1: '82.2', expect: 'T:82/R:82', label: 'rMark = 82.2 -> "T:82/R:82"' }
+        ]
+      },
+      {
+        badge: 'Task 4 • Sqr & Sqrt',
+        title: 'Calculate Hypotenuse Using Sqr & Sqrt',
+        desc: 'Read side A from edtInput1.Text and side B from edtInput2.Text into Real variables, compute rHyp := Sqrt(Sqr(rA) + Sqr(rB)), and set lblOutput.Caption := FloatToStrF(rHyp, ffFixed, 8, 1).',
+        io: '• Inputs: edtInput1 = \'3\', edtInput2 = \'4\' -> \'5.0\'\n• Inputs: edtInput1 = \'6\', edtInput2 = \'8\' -> \'10.0\'',
+        hint: 'rHyp := Sqrt(Sqr(rA) + Sqr(rB)); lblOutput.Caption := FloatToStrF(rHyp, ffFixed, 8, 1);',
+        starter: `var
+  rA, rB, rHyp : Real;
+begin
+  rA := StrToFloat(edtInput1.Text);
+  rB := StrToFloat(edtInput2.Text);
+  // Compute hypotenuse with Sqr and Sqrt:
+
+
+  lblOutput.Caption := FloatToStrF(rHyp, ffFixed, 8, 1);
+end;`,
+        solution: `var
+  rA, rB, rHyp : Real;
+begin
+  rA := StrToFloat(edtInput1.Text);
+  rB := StrToFloat(edtInput2.Text);
+  rHyp := Sqrt(Sqr(rA) + Sqr(rB));
+  lblOutput.Caption := FloatToStrF(rHyp, ffFixed, 8, 1);
+end;`,
+        tests: [
+          { in1: '3', in2: '4', expect: '5.0', label: 'Sides 3 & 4 -> "5.0"' },
+          { in1: '6', in2: '8', expect: '10.0', label: 'Sides 6 & 8 -> "10.0"' }
+        ]
+      }
+    ];
+
+    const QUIZ_ITEMS = [
+      {
+        q: '1. In the call sSub := Copy(sText, 2, 4);, what do the parameters (2, 4) represent?',
+        options: [
+          'Start at index 2 and copy up to character index 4',
+          'Start at 1-based index 2 and copy 4 characters',
+          'Delete 2 characters and copy 4 characters',
+          'Start at 0-based index 2 and copy 4 characters'
+        ],
+        correct: 1,
+        explain: 'Copy(S, Index, Count) starts at 1-based Index (2) and copies Count characters (4).'
+      },
+      {
+        q: '2. Why is Delete(sLine, 1, 6) called a PROCEDURE rather than a FUNCTION?',
+        options: [
+          'Because it only works on Integer variables',
+          'Because it modifies sLine in place and does not return a value',
+          'Because it requires three string arguments',
+          'Because it cannot be used inside begin...end'
+        ],
+        correct: 1,
+        explain: 'Procedures perform an action (such as mutating sLine in place) without returning a value.'
+      },
+      {
+        q: '3. What is the difference between an argument and a parameter?',
+        options: [
+          'A parameter is the actual value passed at call time; an argument is the variable name in the declaration',
+          'A parameter is the formal placeholder in a routine\'s definition; an argument is the actual value/expression passed when calling it',
+          'Parameters are only used in Math routines; arguments are only used in String routines',
+          'There is no difference in Object Pascal'
+        ],
+        correct: 1,
+        explain: 'Formal parameters appear in the routine\'s signature/definition; actual arguments are supplied at the call site.'
+      },
+      {
+        q: '4. What are the values of Trunc(79.9) and 29 MOD 6 respectively?',
+        options: [
+          '80 and 4',
+          '79 and 5',
+          '79.9 and 4.83',
+          '79 and 4'
+        ],
+        correct: 1,
+        explain: 'Trunc(79.9) drops the decimal part to give 79; 29 MOD 6 gives the remainder 5 (since 6 * 4 = 24 and 29 - 24 = 5).'
+      }
+    ];
+
+    // =========================================================================
+    // 6. STATE & UI CONTROLLERS
+    // =========================================================================
+    let currentCodingTask = 0;
+    const taskCodes = CODING_TASKS.map(t => t.starter);
+    const codingPassed = [false, false, false, false];
+    const quizPicked = [null, null, null, null];
+    let quizPassed = false;
+
+    function switchMainTab(tab) {
+      document.querySelectorAll('.main-tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.main-nav-btn').forEach(b => {
+        b.classList.remove('bg-lab-panel', 'text-sky-400', 'shadow-sm');
+        b.classList.add('text-slate-400');
+      });
+      const activeNav = document.getElementById(`nav-${tab}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-lab-panel', 'text-sky-400', 'shadow-sm');
+        activeNav.classList.remove('text-slate-400');
+      }
+
+      document.querySelectorAll('.mnav-btn').forEach(b => {
+        b.classList.remove('bg-sky-600', 'text-white');
+        b.classList.add('bg-lab-panel', 'text-slate-300');
+      });
+      const activeMNav = document.getElementById(`mnav-${tab}`);
+      if (activeMNav) {
+        activeMNav.classList.add('bg-sky-600', 'text-white');
+        activeMNav.classList.remove('bg-lab-panel', 'text-slate-300');
+      }
+
+      if (tab === 'trace') {
+        renderArgBuilder();
+        renderTraceTable();
+      } else if (tab === 'assessment') {
+        renderQuizCards();
+      }
+    }
+
+    function highlightPascal(code) {
+      const esc = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rx = /(\/\/[^\n]*|\{[\s\S]*?\}|'(?:''|[^'])*'|\b(?:const|var|begin|end|if|then|else|for|to|downto|do|while|repeat|until|and|or|not|div|mod|True|False)\b|\b(?:Integer|Real|Double|Extended|String|Char|Boolean)\b|\b(?:Length|Pos|Copy|Delete|Insert|UpperCase|LowerCase|UpCase|Trim|Round|Trunc|Int|Frac|Sqr|Sqrt|Random|RandomRange|Abs|Pi|ShowMessage|StrToInt|IntToStr|StrToFloat|FloatToStr|FloatToStrF|Inc|Dec)\b|\b\d+(?:\.\d+)?\b|:=|<>|<=|>=|\.\.)/gi;
+      return esc.replace(rx, (m) => {
+        if (m.startsWith('//') || m.startsWith('{')) return `<span class="tok-com">${m}</span>`;
+        if (m.startsWith("'")) return `<span class="tok-str">${m}</span>`;
+        if (/^(const|var|begin|end|if|then|else|for|to|downto|do|while|repeat|until|and|or|not|div|mod|true|false)$/i.test(m)) return `<span class="tok-kw">${m}</span>`;
+        if (/^(integer|real|double|extended|string|char|boolean)$/i.test(m)) return `<span class="tok-type">${m}</span>`;
+        if (/^(length|pos|copy|delete|insert|uppercase|lowercase|upcase|trim|round|trunc|int|frac|sqr|sqrt|random|randomrange|abs|pi|showmessage|strtoint|inttostr|strtofloat|floattostr|floattostrf|inc|dec)$/i.test(m)) return `<span class="tok-func">${m}</span>`;
+        if (/^\d/.test(m)) return `<span class="tok-num">${m}</span>`;
+        return `<span class="tok-op">${m}</span>`;
+      }) + (code.endsWith('\n') ? ' ' : '');
+    }
+
+    function syncEditor(taId, hlId, lnId) {
+      const ta = document.getElementById(taId);
+      const hl = document.getElementById(hlId);
+      const ln = document.getElementById(lnId);
+      hl.innerHTML = highlightPascal(ta.value);
+      const count = ta.value.split('\n').length;
+      ln.innerHTML = Array.from({ length: count }, (_, i) => i + 1).join('<br>');
+    }
+
+    function bindEditor(taId, hlId, lnId, onF9) {
+      const ta = document.getElementById(taId);
+      const hl = document.getElementById(hlId);
+      const ln = document.getElementById(lnId);
+      ta.addEventListener('input', () => syncEditor(taId, hlId, lnId));
+      ta.addEventListener('scroll', () => {
+        hl.scrollTop = ta.scrollTop;
+        hl.scrollLeft = ta.scrollLeft;
+        ln.scrollTop = ta.scrollTop;
+      });
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = ta.selectionStart;
+          const end = ta.selectionEnd;
+          ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
+          ta.selectionStart = ta.selectionEnd = s + 2;
+          syncEditor(taId, hlId, lnId);
+        } else if (e.key === 'F9' && onF9) {
+          e.preventDefault();
+          onF9();
+        }
+      });
+    }
+
+    // Sandbox Controls
+    function loadSelectedSample() {
+      const key = document.getElementById('sample-select').value;
+      const smp = SAMPLE_PROGRAMS[key];
+      if (!smp) return;
+      document.getElementById('vcl-edtInput1').value = smp.in1;
+      document.getElementById('vcl-edtInput2').value = smp.in2;
+      document.getElementById('vcl-edtInput3').value = smp.in3;
+      const ta = document.getElementById('sandbox-code');
+      ta.value = smp.code;
+      syncEditor('sandbox-code', 'sandbox-highlight', 'sandbox-lines');
+      runSandboxCode();
+    }
+
+    function switchReporterTab(tab) {
+      ['stream', 'audit', 'vars'].forEach(t => {
+        document.getElementById(`reppanel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`reptab-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-lab-bg', 'text-sky-400');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('bg-lab-bg', 'text-sky-400');
+          btn.classList.add('text-slate-400');
+        }
+      });
+    }
+
+    function runSandboxCode() {
+      const code = document.getElementById('sandbox-code').value;
+      const res = executePascal(code, {
+        in1: document.getElementById('vcl-edtInput1').value,
+        in2: document.getElementById('vcl-edtInput2').value,
+        in3: document.getElementById('vcl-edtInput3').value
+      });
+
+      const badge = document.getElementById('exec-status-badge');
+      const lblOut = document.getElementById('vcl-lblOutput');
+      const msgBox = document.getElementById('showmessage-container');
+      const memoEl = document.getElementById('memo-output');
+      const auditEl = document.getElementById('routine-audit-log');
+      const varsEl = document.getElementById('sandbox-vars-table');
+      document.getElementById('exec-ms').textContent = `${res.ms} ms`;
+      msgBox.innerHTML = '';
+
+      if (!res.success) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400';
+        badge.textContent = 'Error';
+        lblOut.textContent = '(Halted)';
+        memoEl.className = 'p-3.5 rounded-xl bg-lab-bg text-rose-400 font-mono text-xs min-h-[165px] max-h-[225px] overflow-auto border border-rose-500/40 whitespace-pre-wrap';
+        memoEl.textContent = `✗ ${res.error}`;
+        auditEl.innerHTML = `<div class="text-rose-400">Execution stopped due to error.</div>`;
+        varsEl.innerHTML = `<span class="text-slate-500">Unavailable while errors exist.</span>`;
+        return;
+      }
+
+      badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400';
+      badge.textContent = 'Executed ✓';
+      lblOut.textContent = res.lblOutput || '(Not set)';
+
+      res.showMessages.forEach((m, i) => {
+        const d = document.createElement('div');
+        d.className = 'animate-pop rounded-xl border border-sky-500/40 bg-sky-500/10 p-2.5 flex items-center justify-between gap-2';
+        d.innerHTML = `<span class="text-xs text-slate-100">${escapeHtml(m)}</span><span class="text-[10px] font-mono text-sky-400">ShowMessage #${i + 1}</span>`;
+        msgBox.appendChild(d);
+      });
+
+      memoEl.className = 'p-3.5 rounded-xl bg-lab-bg text-emerald-400 font-mono text-xs min-h-[165px] max-h-[225px] overflow-auto border border-lab-border leading-relaxed whitespace-pre-wrap';
+      memoEl.textContent = res.memoLines.length > 0 ? res.memoLines.join('\n') : '// Executed cleanly (no lines added to redOutput).';
+
+      auditEl.innerHTML = res.routineAudit.length > 0
+        ? res.routineAudit.map(line => `<div>${escapeHtml(line)}</div>`).join('')
+        : '<span class="text-slate-500">No audited String/Math calls in this run.</span>';
+
+      const entries = Object.entries(res.vars);
+      varsEl.innerHTML = entries.length > 0
+        ? `<div class="space-y-1.5">${entries.map(([k, v]) => `<div class="flex items-center justify-between border-b border-slate-800 pb-1"><span class="text-sky-400 font-bold">${escapeHtml(k)}</span><span class="text-emerald-400">${escapeHtml(JSON.stringify(v))}</span></div>`).join('')}</div>`
+        : '<span class="text-slate-500">No variables declared.</span>';
+    }
+
+    // Assessment Controls
+    function switchAssessmentView(view) {
+      document.getElementById('assessment-coding-view').classList.toggle('hidden', view !== 'coding');
+      document.getElementById('assessment-quiz-view').classList.toggle('hidden', view !== 'quiz');
+
+      const bCod = document.getElementById('asmt-btn-coding');
+      const bQuiz = document.getElementById('asmt-btn-quiz');
+      if (view === 'coding') {
+        bCod.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow';
+        bQuiz.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-lab-bg text-slate-300 border border-lab-border';
+      } else {
+        bQuiz.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white shadow';
+        bCod.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-lab-bg text-slate-300 border border-lab-border';
+        renderQuizCards();
+      }
+    }
+
+    function selectCodingTask(idx) {
+      taskCodes[currentCodingTask] = document.getElementById('ctask-code').value;
+      currentCodingTask = idx;
+
+      document.querySelectorAll('.ctask-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('border-sky-500', 'bg-sky-500/10', 'ring-1', 'ring-sky-500');
+          btn.classList.remove('border-lab-border', 'bg-lab-card');
+        } else {
+          btn.classList.remove('border-sky-500', 'bg-sky-500/10', 'ring-1', 'ring-sky-500');
+          btn.classList.add('border-lab-border', 'bg-lab-card');
+        }
+      });
+
+      const t = CODING_TASKS[idx];
+      document.getElementById('ctask-badge').textContent = t.badge;
+      document.getElementById('ctask-title').textContent = t.title;
+      document.getElementById('ctask-desc').textContent = t.desc;
+      document.getElementById('ctask-io').innerText = t.io;
+      document.getElementById('ctask-hint').textContent = t.hint;
+      document.getElementById('ctask-hint').classList.add('hidden');
+      document.getElementById('ctask-test-output').innerHTML = `<div class="text-slate-500 italic">Click "Run &amp; Grade" to execute against test cases.</div>`;
+
+      const ta = document.getElementById('ctask-code');
+      ta.value = taskCodes[idx];
+      syncEditor('ctask-code', 'ctask-highlight', 'ctask-lines');
+    }
+
+    function toggleTaskHint() {
+      document.getElementById('ctask-hint').classList.toggle('hidden');
+    }
+
+    function insertTaskSolution() {
+      const sol = CODING_TASKS[currentCodingTask].solution;
+      document.getElementById('ctask-code').value = sol;
+      taskCodes[currentCodingTask] = sol;
+      syncEditor('ctask-code', 'ctask-highlight', 'ctask-lines');
+    }
+
+    function resetTaskEditor() {
+      const st = CODING_TASKS[currentCodingTask].starter;
+      document.getElementById('ctask-code').value = st;
+      taskCodes[currentCodingTask] = st;
+      syncEditor('ctask-code', 'ctask-highlight', 'ctask-lines');
+    }
+
+    function runAndGradeTask() {
+      const idx = currentCodingTask;
+      const t = CODING_TASKS[idx];
+      const code = document.getElementById('ctask-code').value;
+      taskCodes[idx] = code;
+
+      const outEl = document.getElementById('ctask-test-output');
+      let allOk = true;
+      const rows = [];
+
+      for (const tc of t.tests) {
+        const r = executePascal(code, { in1: tc.in1, in2: tc.in2 || '' });
+        if (!r.success) {
+          allOk = false;
+          rows.push(`<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 font-semibold">✗ ${escapeHtml(r.error)}</div>`);
+          break;
+        }
+        const ok = r.lblOutput.trim() === tc.expect;
+        if (!ok) allOk = false;
+        rows.push(`
+          <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2 ${ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'}">
+            <span>${ok ? '✓' : '✗'} ${escapeHtml(tc.label)}</span>
+            <span class="font-mono text-[11px]">Got: "${escapeHtml(r.lblOutput)}"</span>
+          </div>
+        `);
+      }
+
+      if (allOk) {
+        codingPassed[idx] = true;
+        updateMasteryBadge();
+        rows.unshift(`<div class="p-2.5 rounded-xl bg-emerald-600 text-white font-bold text-center">✓ Passed all test cases!</div>`);
+      }
+      outEl.innerHTML = rows.join('');
+    }
+
+    function renderQuizCards() {
+      const box = document.getElementById('quiz-cards-container');
+      box.innerHTML = QUIZ_ITEMS.map((item, qIdx) => `
+        <div class="p-4 rounded-xl bg-lab-bg border border-lab-border space-y-3">
+          <pre class="font-mono text-xs whitespace-pre-wrap text-slate-100 leading-relaxed">${escapeHtml(item.q)}</pre>
+          <div class="space-y-1.5">
+            ${item.options.map((opt, oIdx) => `
+              <label class="flex items-start gap-2.5 p-2 rounded-lg border border-lab-border hover:bg-lab-panel cursor-pointer text-xs text-slate-300">
+                <input type="radio" name="q-${qIdx}" value="${oIdx}" ${quizPicked[qIdx] === oIdx ? 'checked' : ''} onchange="quizPicked[${qIdx}] = ${oIdx}" class="mt-0.5 accent-emerald-500" />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="q-exp-${qIdx}" class="hidden text-xs p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      QUIZ_ITEMS.forEach((item, qIdx) => {
+        const exp = document.getElementById(`q-exp-${qIdx}`);
+        exp.classList.remove('hidden');
+        if (quizPicked[qIdx] === item.correct) {
+          score++;
+          exp.className = 'text-xs p-2.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+          exp.textContent = `✓ Correct — ${item.explain}`;
+        } else {
+          exp.className = 'text-xs p-2.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30';
+          exp.textContent = `✗ Not quite — ${item.explain}`;
+        }
+      });
+
+      const banner = document.getElementById('quiz-summary-banner');
+      banner.classList.remove('hidden');
+      if (score === QUIZ_ITEMS.length) {
+        quizPassed = true;
+        updateMasteryBadge();
+        banner.className = 'p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-sm font-bold';
+        banner.textContent = `🎉 4 / 4 Full Marks! You have mastered the CAPS String, Math & Parameter theory quiz.`;
+      } else {
+        banner.className = 'p-4 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-sm font-bold';
+        banner.textContent = `Score: ${score} / ${QUIZ_ITEMS.length}. Review the explanations and try again for 4/4.`;
+      }
+    }
+
+    function resetQuiz() {
+      for (let i = 0; i < quizPicked.length; i++) quizPicked[i] = null;
+      quizPassed = false;
+      updateMasteryBadge();
+      document.getElementById('quiz-summary-banner').classList.add('hidden');
+      renderQuizCards();
+    }
+
+    function updateMasteryBadge() {
+      const codCount = codingPassed.filter(Boolean).length;
+      const total = codCount + (quizPassed ? 4 : 0);
+      document.getElementById('mastery-score-badge').textContent = `${total}/8 Mastery`;
+      codingPassed.forEach((ok, i) => {
+        const el = document.getElementById(`ctask-done-${i}`);
+        if (ok) {
+          el.textContent = '✓';
+          el.className = 'text-xs font-extrabold text-emerald-400';
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEditor('sandbox-code', 'sandbox-highlight', 'sandbox-lines', runSandboxCode);
+      bindEditor('ctask-code', 'ctask-highlight', 'ctask-lines', runAndGradeTask);
+
+      switchReporterTab('stream');
+      renderRoutineSignature();
+
+      const s0 = SAMPLE_PROGRAMS.delimiterExtract;
+      document.getElementById('vcl-edtInput1').value = s0.in1;
+      document.getElementById('vcl-edtInput2').value = s0.in2;
+      document.getElementById('vcl-edtInput3').value = s0.in3;
+      document.getElementById('sandbox-code').value = s0.code;
+      syncEditor('sandbox-code', 'sandbox-highlight', 'sandbox-lines');
+
+      switchAssessmentView('coding');
+      selectCodingTask(0);
+      switchMainTab('reference');
+    });
+  </script>
+</body>
+</html>

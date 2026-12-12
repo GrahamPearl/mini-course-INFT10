@@ -1,0 +1,3981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Embarcadero RAD Studio 2010 - Project1.dproj [Design]</title>
+  <style>
+    /* =========================================================================
+       1. AUTHENTIC DELPHI 2010 CLASSIC LIGHT METALLIC BLUE-GREY THEME
+       Zero external CDN dependencies — pure crisp CSS
+       ========================================================================= */
+    :root {
+      --d2010-bg: #DCE4F2;
+      --d2010-chrome-top: #F2F6FC;
+      --d2010-chrome-bot: #BCC9DF;
+      --d2010-panel-bg: #F0F0F0;
+      --d2010-border: #8C9BB2;
+      --d2010-header-top: #5D7FA9;
+      --d2010-header-bot: #3E5D85;
+      --d2010-select: #CFE0F7;
+      --d2010-accent: #2B65B0;
+      --d2010-gold: #FFE294;
+      --d2010-gold-border: #C9972C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif;
+      font-size: 11px;
+      background-color: var(--d2010-bg);
+      color: #1A2433;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Utility Layout Classes */
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .min-h-0 { min-height: 0; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .hidden { display: none !important; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .font-mono { font-family: Consolas, 'Courier New', monospace; }
+
+    /* Top Titlebar & Chrome */
+    .ide-titlebar {
+      background: linear-gradient(180deg, #3D5F8A 0%, #243F63 100%);
+      color: #FFFFFF;
+      height: 26px;
+      padding: 0 10px;
+      border-bottom: 1px solid #182C47;
+      font-size: 11px;
+    }
+
+    .ide-menubar {
+      background: linear-gradient(180deg, #F6F8FC 0%, #DCE4F2 100%);
+      border-bottom: 1px solid var(--d2010-border);
+      padding: 2px 8px;
+      height: 24px;
+    }
+
+    .ide-toolbar {
+      background: linear-gradient(180deg, #EDF2FA 0%, #C5D2E6 100%);
+      border-bottom: 1px solid var(--d2010-border);
+      padding: 3px 8px;
+      min-height: 30px;
+      flex-wrap: wrap;
+    }
+
+    .ide-mirror-bar {
+      background: #F8FAFD;
+      border-bottom: 1px solid var(--d2010-border);
+      padding: 3px 10px;
+      font-size: 11px;
+      color: #1E3A5F;
+    }
+
+    .d-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      padding: 2px 6px;
+      font-family: Tahoma, 'Segoe UI', sans-serif;
+      font-size: 11px;
+      color: #1A2433;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .d-btn:hover {
+      background: linear-gradient(180deg, #FFF9E6 0%, #FFE49E 100%);
+      border-color: #D6A53A;
+    }
+    .d-btn:active, .d-btn.active {
+      background: linear-gradient(180deg, #FFE08A 0%, #F7C75C 100%);
+      border-color: #B8861E;
+      font-weight: 700;
+    }
+
+    .d-sep {
+      width: 1px;
+      height: 16px;
+      background: #9AA9C0;
+      margin: 0 3px;
+    }
+
+    .pill-badge {
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    /* Docked Panels */
+    .dock-header {
+      background: linear-gradient(180deg, var(--d2010-header-top) 0%, var(--d2010-header-bot) 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-bottom: 1px solid #2D4566;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dock-subheader {
+      background: linear-gradient(180deg, #E8EEF7 0%, #CFD9E8 100%);
+      border-bottom: 1px solid var(--d2010-border);
+      padding: 2px 6px;
+      font-size: 11px;
+    }
+
+    .left-dock {
+      width: 275px;
+      background: var(--d2010-panel-bg);
+      border-right: 1px solid var(--d2010-border);
+    }
+
+    .right-dock {
+      width: 240px;
+      background: var(--d2010-panel-bg);
+      border-left: 1px solid var(--d2010-border);
+    }
+
+    /* Spotlight Pulse for Guided Learners */
+    @keyframes spotlightPulse {
+      0%, 100% { box-shadow: inset 0 0 0 2px #F59E0B, 0 0 10px rgba(245, 158, 11, 0.65); }
+      50% { box-shadow: inset 0 0 0 3px #EA580C, 0 0 18px rgba(234, 88, 12, 0.9); }
+    }
+    .spotlight-active {
+      animation: spotlightPulse 1.4s infinite ease-in-out;
+      position: relative;
+      z-index: 15;
+    }
+
+    /* Object Inspector Table */
+    .oi-row {
+      display: grid;
+      grid-template-columns: 45% 55%;
+      border-bottom: 1px solid #E2E8F0;
+      min-height: 21px;
+      align-items: center;
+      background: #FFFFFF;
+    }
+    .oi-row:hover {
+      background: #F4F8FD;
+    }
+    .oi-key {
+      padding: 2px 6px;
+      border-right: 1px solid #CBD5E1;
+      color: #1E293B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .oi-val {
+      padding: 1px 4px;
+      color: #000080;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+    .oi-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: Tahoma, 'Segoe UI', sans-serif;
+      font-size: 11px;
+      color: #000080;
+      font-weight: 600;
+      outline: none;
+      padding: 1px 2px;
+      user-select: text;
+    }
+    .oi-input:focus {
+      background: #FFFFFF;
+      box-shadow: inset 0 0 0 1px #2B65B0;
+    }
+
+    /* Center Document Tabs */
+    .doc-tab {
+      padding: 4px 12px;
+      font-size: 11px;
+      background: #D6E0F0;
+      border-right: 1px solid var(--d2010-border);
+      border-top: 2px solid transparent;
+      color: #334155;
+      cursor: pointer;
+    }
+    .doc-tab.active {
+      background: #FFFFFF;
+      color: #000000;
+      font-weight: 700;
+      border-top: 2px solid #2B65B0;
+    }
+
+    /* VCL Form Designer 8x8 Dot Grid */
+    .vcl-grid {
+      background-color: #F0F0F0;
+      background-image: radial-gradient(#334155 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+    .vcl-no-grid {
+      background-color: #F0F0F0;
+    }
+
+    .vcl-titlebar {
+      background: linear-gradient(180deg, #5C95D6 0%, #2A64AF 48%, #1E5194 52%, #3B77C7 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+      border-bottom: 1px solid #183B6B;
+      height: 26px;
+      padding: 0 6px;
+    }
+
+    /* 8 Selection Resize Handles */
+    .sel-handle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #000000;
+      border: 1px solid #FFFFFF;
+      z-index: 30;
+    }
+    .sel-handle.nw { top: -3px; left: -3px; cursor: nwse-resize; }
+    .sel-handle.n  { top: -3px; left: calc(50% - 3px); cursor: ns-resize; }
+    .sel-handle.ne { top: -3px; right: -3px; cursor: nesw-resize; }
+    .sel-handle.e  { top: calc(50% - 3px); right: -3px; cursor: ew-resize; }
+    .sel-handle.se { bottom: -3px; right: -3px; cursor: nwse-resize; }
+    .sel-handle.s  { bottom: -3px; left: calc(50% - 3px); cursor: ns-resize; }
+    .sel-handle.sw { bottom: -3px; left: -3px; cursor: nesw-resize; }
+    .sel-handle.w  { top: calc(50% - 3px); left: -3px; cursor: ew-resize; }
+
+    /* Editable Delphi 2010 Pascal Code Editor */
+    .code-shell {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+      background: #FFFFFF;
+      display: flex;
+    }
+    .code-gutter {
+      width: 44px;
+      padding: 8px 6px 8px 4px;
+      background: #F4F6FA;
+      border-right: 1px solid #CBD5E1;
+      text-align: right;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 20px;
+      color: #64748B;
+      shrink: 0;
+    }
+    .code-editor-stage {
+      position: relative;
+      flex: 1;
+      min-width: 520px;
+      min-height: 100%;
+    }
+    .code-pre, .code-ta {
+      margin: 0;
+      padding: 8px 12px;
+      border: 0;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 20px;
+      tab-size: 2;
+      white-space: pre;
+      overflow-wrap: normal;
+      letter-spacing: 0;
+    }
+    .code-pre {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      color: #000000;
+      min-height: 100%;
+    }
+    .code-ta {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      background: transparent;
+      color: transparent;
+      caret-color: #000000;
+      resize: none;
+      outline: none;
+      overflow: hidden;
+      user-select: text;
+    }
+
+    /* Classic Delphi 2010 Syntax Colours */
+    .d-kw  { color: #000080; font-weight: 700; }
+    .d-str { color: #006680; }
+    .d-num { color: #0000FF; }
+    .d-com { color: #008000; font-style: italic; }
+    .d-dir { color: #008080; font-weight: 700; }
+
+    /* Code Assist Snippet Pills */
+    .snip-btn {
+      background: #FFFFFF;
+      border: 1px solid #9EB0C8;
+      border-radius: 2px;
+      padding: 2px 6px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 11px;
+      color: #000080;
+      cursor: pointer;
+    }
+    .snip-btn:hover {
+      background: #FFE8A6;
+      border-color: #C9972C;
+    }
+
+    /* Slide-over / Docked CAPS Tasks Drawer */
+    .tasks-drawer {
+      background: #F4F7FC;
+      border-bottom: 2px solid #3E5D85;
+      padding: 10px 12px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .task-card {
+      background: #FFFFFF;
+      border: 1px solid #9EB0C8;
+      border-radius: 2px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .task-card.active-task {
+      border: 2px solid #2B65B0;
+      background: #F7FAFF;
+    }
+    .task-card.done-task {
+      border-left: 4px solid #16A34A;
+    }
+
+    /* Modals & Runtime Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .win-dialog {
+      background: #F0F0F0;
+      border: 2px solid #2B65B0;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      max-width: 96vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 11px; height: 11px; }
+    ::-webkit-scrollbar-track { background: #E6ECF5; }
+    ::-webkit-scrollbar-thumb { background: #B0BFD6; border: 2px solid #E6ECF5; }
+    ::-webkit-scrollbar-thumb:hover { background: #8C9BB2; }
+
+    /* Responsive fallback for smaller screens */
+    @media (max-width: 920px) {
+      .left-dock { width: 220px; }
+      .right-dock { width: 195px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. TOP TITLE BAR (EMBARCADERO RAD STUDIO 2010)
+       ======================================================================= -->
+  <header class="ide-titlebar flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span style="background:#D92638; color:#FFF; font-weight:800; padding:1px 5px; border-radius:2px; font-size:10px;">D</span>
+      <span id="ide-title-text" class="font-semibold truncate">Embarcadero RAD Studio 2010 - Project1.dproj [Design]</span>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="xp-badge" class="pill-badge" style="background:#1E293B; color:#FACC15;">XP: 0 pts • 0/10 Tasks</span>
+
+      <button id="level-toggle-btn" onclick="toggleDifficultyMode()" class="pill-badge" style="background:#DCFCE7; color:#14532D;">
+        Easy Mode: Guided
+      </button>
+
+      <button id="spotlight-toggle-btn" onclick="toggleSpotlight()" class="pill-badge" style="background:#FEF3C7; color:#78350F;">
+        IDE Spotlight: ON
+      </button>
+
+      <button onclick="toggleTasksDrawer()" class="pill-badge" style="background:#F59E0B; color:#0F172A; border-color:#B45309;">
+        ★ CAPS Term 1 Tasks (10) ▾
+      </button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       2. MENU BAR & DROPDOWNS
+       ======================================================================= -->
+  <nav class="ide-menubar flex items-center justify-between shrink-0 relative">
+    <div class="flex items-center gap-1">
+      <div class="relative">
+        <button class="d-btn" onclick="toggleTopMenu('menu-file', event)"><u>F</u>ile ▾</button>
+        <div id="menu-file" class="hidden absolute left-0 top-full w-56 bg-white border border-[#8C9BB2] shadow-lg z-50 py-1">
+          <button onclick="loadBlankProject()" class="d-btn w-full justify-between px-3 py-1"><span>New VCL Blank Form</span><span style="color:#64748B;">Ctrl+N</span></button>
+          <button onclick="loadTaskStarter(0)" class="d-btn w-full justify-between px-3 py-1"><span>Load Easy Starter (Task 1)</span></button>
+          <button onclick="loadTaskStarter(5)" class="d-btn w-full justify-between px-3 py-1"><span>Load Medium Starter (Task 6)</span></button>
+          <div style="border-top:1px solid #E2E8F0; margin:3px 0;"></div>
+          <button onclick="resetCurrentTask()" class="d-btn w-full justify-between px-3 py-1"><span>Reset Current Task</span></button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button class="d-btn" onclick="toggleTopMenu('menu-edit', event)"><u>E</u>dit ▾</button>
+        <div id="menu-edit" class="hidden absolute left-0 top-full w-52 bg-white border border-[#8C9BB2] shadow-lg z-50 py-1">
+          <button onclick="undoLastAction()" class="d-btn w-full justify-between px-3 py-1"><span>Undo Move / Property</span><span style="color:#64748B;">Ctrl+Z</span></button>
+          <button onclick="deleteSelectedComponent()" class="d-btn w-full justify-between px-3 py-1" style="color:#B91C1C;"><span>Delete Component</span><span style="color:#64748B;">Del</span></button>
+          <div style="border-top:1px solid #E2E8F0; margin:3px 0;"></div>
+          <button onclick="bringSelectedToFront()" class="d-btn w-full px-3 py-1">Bring to Front</button>
+          <button onclick="sendSelectedToBack()" class="d-btn w-full px-3 py-1">Send to Back</button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button class="d-btn" onclick="toggleTopMenu('menu-view', event)"><u>V</u>iew ▾</button>
+        <div id="menu-view" class="hidden absolute left-0 top-full w-56 bg-white border border-[#8C9BB2] shadow-lg z-50 py-1">
+          <button onclick="toggleDesignCodeF12()" class="d-btn w-full justify-between px-3 py-1"><span>Toggle Form / Unit</span><span style="color:#64748B;">F12</span></button>
+          <button onclick="toggleSplitView()" class="d-btn w-full justify-between px-3 py-1"><span>Design + Code Side-by-Side</span></button>
+          <button onclick="toggleSpotlight()" class="d-btn w-full justify-between px-3 py-1"><span>Toggle IDE Spotlight Hints</span></button>
+          <button onclick="openPrefixModal()" class="d-btn w-full justify-between px-3 py-1"><span>CAPS Prefix Cheat Sheet</span></button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button class="d-btn" onclick="toggleTopMenu('menu-run', event)"><u>R</u>un ▾</button>
+        <div id="menu-run" class="hidden absolute left-0 top-full w-52 bg-white border border-[#8C9BB2] shadow-lg z-50 py-1">
+          <button onclick="runProjectF9()" class="d-btn w-full justify-between px-3 py-1 font-bold" style="color:#15803D;"><span>Run Project</span><span style="color:#64748B;">F9</span></button>
+          <button onclick="syntaxCheckCtrlF9()" class="d-btn w-full justify-between px-3 py-1"><span>Syntax Check</span><span style="color:#64748B;">Ctrl+F9</span></button>
+          <button onclick="stopRuntimeCtrlF2()" class="d-btn w-full justify-between px-3 py-1" style="color:#B91C1C;"><span>Program Reset</span><span style="color:#64748B;">Ctrl+F2</span></button>
+        </div>
+      </div>
+
+      <button class="d-btn" onclick="openPrefixModal()"><u>H</u>ungarian Prefixes</button>
+    </div>
+
+    <div class="flex items-center gap-2 text-[10px]" style="color:#334155;">
+      <span>Active Task: <strong id="active-task-header-name">Easy 1: IDE Map &amp; Form Makeover</strong></span>
+    </div>
+  </nav>
+
+  <!-- =======================================================================
+       3. STANDARD & DEBUG TOOLBAR
+       ======================================================================= -->
+  <div class="ide-toolbar flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-1 flex-wrap">
+      <!-- Run (Green Play F9) -->
+      <button id="tb-run-btn" class="d-btn font-bold" style="color:#15803D;" onclick="runProjectF9()" title="Compile &amp; Run Project1.exe (F9)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="#16A34A"><polygon points="6,4 20,12 6,20"/></svg>
+        <span>Run (F9)</span>
+      </button>
+
+      <!-- Syntax Check (Blue Check) -->
+      <button class="d-btn" onclick="syntaxCheckCtrlF9()" title="Syntax Check Unit1.pas (Ctrl+F9)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Syntax Check</span>
+      </button>
+
+      <!-- Reset (Red Stop) -->
+      <button class="d-btn" onclick="stopRuntimeCtrlF2()" title="Program Reset / Stop Runtime (Ctrl+F2)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#DC2626"><rect x="5" y="5" width="14" height="14"/></svg>
+        <span>Reset</span>
+      </button>
+
+      <div class="d-sep"></div>
+
+      <!-- Toggle Form/Code (F12) -->
+      <button class="d-btn" onclick="toggleDesignCodeF12()" title="Toggle Form / Code Editor (F12)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+        <span>Form/Code (F12)</span>
+      </button>
+
+      <!-- Split View -->
+      <button id="tb-split-btn" class="d-btn" onclick="toggleSplitView()" title="View Design Form and Pascal Code Side-by-Side">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        <span>Side-by-Side</span>
+      </button>
+
+      <div class="d-sep"></div>
+
+      <!-- Snap to Grid -->
+      <button id="tb-grid-btn" class="d-btn active" onclick="toggleSnapGrid()" title="Toggle 8x8 Snap-to-Grid">
+        <span># Snap Grid</span>
+      </button>
+
+      <!-- Alignment Tools -->
+      <button class="d-btn" onclick="alignSelected('left')" title="Align Left Margin (Left := 24)">Align Left</button>
+      <button class="d-btn" onclick="alignSelected('centerH')" title="Center Horizontally on Form">Center H</button>
+      <button class="d-btn" onclick="alignSelected('centerV')" title="Center Vertically on Form">Center V</button>
+
+      <div class="d-sep"></div>
+
+      <button class="d-btn" onclick="undoLastAction()" title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button class="d-btn" style="color:#B91C1C;" onclick="deleteSelectedComponent()" title="Delete Selected Component (Del)">✕ Delete</button>
+    </div>
+
+    <!-- Active Task Quick Verify Button -->
+    <div class="flex items-center gap-1">
+      <button onclick="loadTaskStarter(ide.currentTaskIdx)" class="d-btn" style="background:#FFFFFF; border-color:#8C9BB2;" title="Load pre-built starter form/code for the active task">
+        Load Starter
+      </button>
+      <button onclick="verifyCurrentTask()" class="d-btn font-bold" style="background:#16A34A; color:#FFFFFF; border-color:#15803D;">
+        ✓ Verify &amp; Grade Task
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       4. LIVE "VISUAL ACTION -> PASCAL LINE MIRROR" BAR
+       ======================================================================= -->
+  <div class="ide-mirror-bar flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span style="background:#2B65B0; color:#FFF; font-weight:700; padding:1px 6px; border-radius:2px; font-size:10px;">Visual Action → Pascal Line Mirror</span>
+      <code id="pascal-mirror-code" class="font-mono font-bold truncate" style="color:#000080;">frmMain.Caption := 'Form1';</code>
+    </div>
+    <span id="spotlight-banner-tip" class="truncate" style="color:#B45309; font-weight:600;">
+      Spotlight Tip: Select frmMain and change Caption &amp; Color in the Object Inspector (bottom-left).
+    </span>
+  </div>
+
+  <!-- =======================================================================
+       5. COLLAPSIBLE CAPS GRADE 10 TERM 1 TASKS DRAWER (10 TASKS)
+       ======================================================================= -->
+  <section id="tasks-drawer" class="tasks-drawer hidden shrink-0">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <strong style="font-size:12px; color:#1E3A8A;">South African Grade 10 IT (CAPS Term 1) — Scaffolded Practice Curriculum</strong>
+        <button id="filter-easy-btn" onclick="setDrawerFilter('easy')" class="d-btn active">Easy Tier (1–5: Foundational)</button>
+        <button id="filter-med-btn" onclick="setDrawerFilter('medium')" class="d-btn">Medium Tier (6–10: Core CAPS)</button>
+        <button id="filter-all-btn" onclick="setDrawerFilter('all')" class="d-btn">All 10 Tasks</button>
+      </div>
+      <button onclick="toggleTasksDrawer()" class="d-btn font-bold">✕ Close</button>
+    </div>
+
+    <!-- Active Task Detailed Checklist Banner -->
+    <div id="active-task-detail-box" style="background:#FFFFFF; border:1px solid #2B65B0; padding:8px 10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span id="atd-badge" style="background:#DCFCE7; color:#166534; font-weight:700; padding:1px 6px; font-size:10px;">EASY 1</span>
+          <strong id="atd-title" style="font-size:12px; color:#0F172A;">IDE Map &amp; Form Makeover</strong>
+        </div>
+        <div id="atd-desc" style="color:#334155; margin-top:3px; line-height:1.35;"></div>
+        <div id="atd-hint" class="hidden" style="color:#9A3412; background:#FFF7ED; border:1px solid #FDBA74; padding:3px 6px; margin-top:4px; font-family:Consolas, monospace;"></div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button onclick="toggleTaskHint()" class="d-btn" style="border-color:#D97706; color:#92400E;">💡 Show Hint</button>
+        <button onclick="loadTaskStarter(ide.currentTaskIdx)" class="d-btn" style="border-color:#2B65B0; color:#1E3A8A;">📥 Load Starter Form</button>
+        <button onclick="verifyCurrentTask()" class="d-btn font-bold" style="background:#16A34A; color:#FFFFFF;">✓ Verify Task</button>
+      </div>
+    </div>
+
+    <!-- Task Cards Grid -->
+    <div id="tasks-cards-container" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap:8px;"></div>
+  </section>
+
+  <!-- =======================================================================
+       6. MAIN 3-COLUMN DOCKED DELPHI 2010 WORKSPACE
+       ======================================================================= -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- =====================================================================
+         LEFT DOCKED COLUMN (275px): STRUCTURE TREE + OBJECT INSPECTOR
+         ===================================================================== -->
+    <aside id="pane-left-dock" class="left-dock flex flex-col shrink-0 min-h-0">
+      <!-- Top Half: Structure Tree -->
+      <div id="pane-structure" class="flex flex-col shrink-0" style="height: 175px; border-bottom: 1px solid var(--d2010-border);">
+        <div class="dock-header">
+          <span>Structure</span>
+          <span id="structure-count" style="font-weight:400; font-size:10px; opacity:0.9;">1 component</span>
+        </div>
+        <div id="structure-tree" class="flex-1 bg-white p-1.5" style="overflow-y:auto;"></div>
+      </div>
+
+      <!-- Bottom Half: Object Inspector -->
+      <div id="pane-oi" class="flex-1 flex flex-col min-h-0 bg-white">
+        <div class="dock-header">
+          <span>Object Inspector</span>
+          <span id="oi-target-label" class="font-mono" style="font-size:10px; opacity:0.95;">frmMain</span>
+        </div>
+
+        <!-- Component Dropdown Selector -->
+        <div class="dock-subheader">
+          <select id="oi-selector" onchange="selectComponent(this.value)" class="w-full" style="background:#FFF; border:1px solid #8C9BB2; padding:2px 4px; font-size:11px; font-weight:700; outline:none;"></select>
+        </div>
+
+        <!-- Properties | Events Tabs -->
+        <div class="flex shrink-0" style="background:#DCE4F2; border-bottom:1px solid var(--d2010-border);">
+          <button id="oi-tab-props" onclick="switchOiTab('props')" class="flex-1 font-bold" style="padding:4px; background:#FFF; border:none; border-right:1px solid #8C9BB2; cursor:pointer; font-size:11px;">
+            Properties
+          </button>
+          <button id="oi-tab-events" onclick="switchOiTab('events')" class="flex-1" style="padding:4px; background:#DCE4F2; border:none; cursor:pointer; font-size:11px; color:#334155;">
+            Events
+          </button>
+        </div>
+
+        <!-- Properties / Events Table -->
+        <div id="oi-grid" class="flex-1" style="overflow-y:auto; background:#FFFFFF;"></div>
+
+        <!-- Object Inspector Help Footer -->
+        <div id="oi-footer-hint" class="shrink-0 truncate" style="padding:3px 6px; background:#F8FAFC; border-top:1px solid #CBD5E1; color:#475569; font-size:10px;">
+          CAPS Naming: btn, lbl, edt, pnl, img, chk, rad, spn, mem
+        </div>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         CENTER WORKSPACE (FLEX 1): DESIGN / CODE / DFM + MESSAGES PANEL
+         ===================================================================== -->
+    <main class="flex-1 flex flex-col min-w-0" style="background:#9AA9C0;">
+      <!-- Top Document Tabs -->
+      <div class="flex items-center justify-between shrink-0" style="background:#E4ECF7; border-bottom:1px solid var(--d2010-border); padding-right:8px;">
+        <div class="flex items-center">
+          <button id="tab-design" onclick="setCenterView('design')" class="doc-tab active">Design (Form1)</button>
+          <button id="tab-code" onclick="setCenterView('code')" class="doc-tab">Code (Unit1.pas)</button>
+          <button id="tab-dfm" onclick="setCenterView('dfm')" class="doc-tab">DFM (Unit1.dfm)</button>
+          <button id="tab-split" onclick="setCenterView('split')" class="doc-tab">Design + Code Split</button>
+        </div>
+        <span id="placement-status" class="hidden" style="background:#FEF08A; border:1px solid #CA8A04; color:#713F12; padding:1px 6px; font-weight:700; font-size:10px;">
+          Click on frmMain to place component (Esc cancels)
+        </span>
+      </div>
+
+      <!-- Center Split/Single Container -->
+      <div class="flex-1 flex min-h-0 overflow-hidden">
+
+        <!-- PANE A: VCL FORM DESIGNER -->
+        <div id="pane-design" class="flex-1 relative overflow-auto" style="padding:20px; background:#CBD5E1;" onclick="handleDesignerBackdropClick(event)">
+          <!-- Simulated Windows VCL Form -->
+          <div id="vcl-form" class="relative" style="left:12px; top:8px; width:500px; height:360px; background:#F0F0F0; border:1px solid #1E5194; box-shadow:0 8px 24px rgba(0,0,0,0.28);">
+            <!-- Form Title Bar -->
+            <div id="vcl-form-titlebar" onmousedown="startFormMove(event)" ondblclick="triggerEventHandler('frmMain', 'OnCreate')" class="vcl-titlebar flex items-center justify-between" style="cursor:move;">
+              <div class="flex items-center gap-1" style="pointer-events:none;">
+                <span style="background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.5); padding:0 4px; border-radius:2px; font-size:9px; font-weight:700;">V</span>
+                <span id="vcl-form-caption-text" class="font-bold truncate" style="font-size:12px;">Form1</span>
+              </div>
+              <div class="flex items-center gap-1" style="pointer-events:none;">
+                <span style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4); padding:0 5px; font-size:10px;">_</span>
+                <span style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4); padding:0 5px; font-size:10px;">□</span>
+                <span style="background:#DC2626; border:1px solid rgba(255,255,255,0.4); padding:0 6px; font-size:10px; font-weight:700;">✕</span>
+              </div>
+            </div>
+
+            <!-- Form Client Area -->
+            <div id="vcl-form-client"
+                 onclick="handleFormClientClick(event)"
+                 ondragover="event.preventDefault()"
+                 ondrop="handleFormDrop(event)"
+                 class="vcl-grid relative w-full overflow-hidden"
+                 style="height: calc(100% - 26px);">
+              <div id="snap-guide-v" class="hidden absolute" style="top:0; bottom:0; width:1px; background:#0284C7; z-index:45; pointer-events:none;"></div>
+              <div id="snap-guide-h" class="hidden absolute" style="left:0; right:0; height:1px; background:#0284C7; z-index:45; pointer-events:none;"></div>
+            </div>
+
+            <!-- Bottom-Right Form Resize Handle -->
+            <div onmousedown="startFormResize(event)" title="Drag to resize frmMain" class="absolute" style="right:0; bottom:0; width:12px; height:12px; cursor:nwse-resize; background:rgba(43,101,176,0.55); z-index:35;"></div>
+          </div>
+        </div>
+
+        <!-- PANE B: EDITABLE UNIT1.PAS CODE EDITOR -->
+        <div id="pane-code" class="hidden flex-1 flex flex-col min-h-0 min-w-0 bg-white" style="border-left:1px solid var(--d2010-border);">
+          <!-- Delphi 2010 Code Assist Snippet Bar -->
+          <div class="flex items-center gap-1 flex-wrap shrink-0" style="padding:4px 8px; background:#EEF3FA; border-bottom:1px solid #CBD5E1;">
+            <span style="font-size:10px; font-weight:700; color:#334155; margin-right:2px;">Code Assist:</span>
+            <button class="snip-btn" onclick="insertCodeSnippet('var\n  sName: string;\n')">var ...: string;</button>
+            <button class="snip-btn" onclick="insertCodeSnippet(' := ')">:=</button>
+            <button class="snip-btn" onclick="insertCodeSnippet(&quot;ShowMessage('Hello Grade 10!');&quot;)">ShowMessage</button>
+            <button class="snip-btn" onclick="insertCodeSnippet('StrToInt(edtInput.Text)')">StrToInt</button>
+            <button class="snip-btn" onclick="insertCodeSnippet('IntToStr(iNum)')">IntToStr</button>
+            <button class="snip-btn" onclick="insertCodeSnippet('StrToFloat(edtPrice.Text)')">StrToFloat</button>
+            <button class="snip-btn" onclick="insertCodeSnippet('FloatToStrF(rTotal, ffCurrency, 8, 2)')">FloatToStrF</button>
+            <button class="snip-btn" onclick="insertCodeSnippet(&quot;InputBox('Input', 'Enter value:', '')&quot;)">InputBox</button>
+            <button class="snip-btn" onclick="insertCodeSnippet(' div ')">DIV</button>
+            <button class="snip-btn" onclick="insertCodeSnippet(' mod ')">MOD</button>
+            <button class="snip-btn" onclick="insertCodeSnippet('if  then\n  begin\n    \n  end\n  else\n  begin\n    \n  end;')">if..then..else</button>
+          </div>
+
+          <!-- Line Numbers + Syntax Highlighted Textarea -->
+          <div id="code-scroll-container" class="code-shell">
+            <div id="code-gutter" class="code-gutter"></div>
+            <div class="code-editor-stage">
+              <pre id="code-highlight-pre" class="code-pre" aria-hidden="true"></pre>
+              <textarea id="code-textarea" class="code-ta" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+
+          <!-- Live Term 1 Beginner Linter Bar -->
+          <div id="beginner-linter-bar" class="shrink-0 flex items-center justify-between" style="padding:3px 10px; background:#F8FAFC; border-top:1px solid #CBD5E1; font-size:11px; color:#15803D;">
+            <span id="linter-msg">✓ Live Pascal Linter: No Term 1 syntax slips detected.</span>
+            <span id="editor-caret-pos" class="font-mono" style="color:#475569; font-size:10px;">Ln 1, Col 1</span>
+          </div>
+        </div>
+
+        <!-- PANE C: UNIT1.DFM SOURCE VIEW -->
+        <div id="pane-dfm" class="hidden flex-1 flex flex-col min-h-0 bg-white">
+          <div class="dock-subheader font-bold" style="color:#1E3A8A;">Unit1.dfm — Live Generated Delphi Form Resource (Read-Only Preview)</div>
+          <pre id="dfm-preview-pre" class="flex-1 font-mono" style="margin:0; padding:10px 14px; font-size:12px; line-height:18px; overflow:auto; color:#0F172A; user-select:text;"></pre>
+        </div>
+
+      </div>
+
+      <!-- Bottom Docked Messages / Compiler Output Panel -->
+      <div class="shrink-0 flex flex-col bg-white" style="height:105px; border-top:1px solid var(--d2010-border);">
+        <div class="dock-subheader flex items-center justify-between">
+          <span class="font-bold">Messages — Build / Compiler &amp; Grade Output</span>
+          <button onclick="clearCompilerMessages()" class="d-btn" style="padding:0 5px;">Clear</button>
+        </div>
+        <div id="compiler-messages" class="flex-1 font-mono" style="padding:4px 8px; overflow-y:auto; font-size:11px; line-height:16px;"></div>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         RIGHT DOCKED COLUMN (240px): VCL TOOL PALETTE
+         ===================================================================== -->
+    <aside id="pane-palette" class="right-dock flex flex-col shrink-0 min-h-0">
+      <div class="dock-header">
+        <span>Tool Palette</span>
+        <span style="font-weight:400; font-size:10px;">VCL Components</span>
+      </div>
+
+      <!-- Search Filter Box -->
+      <div class="dock-subheader">
+        <div class="flex items-center bg-white" style="border:1px solid #8C9BB2; padding:2px 5px;">
+          <span style="color:#64748B; margin-right:4px;">🔍</span>
+          <input id="palette-search" type="text" oninput="renderToolPalette()" placeholder="Filter components..." class="w-full" style="border:none; outline:none; font-size:11px; user-select:text;" />
+          <button onclick="document.getElementById('palette-search').value=''; renderToolPalette();" style="border:none; background:transparent; color:#64748B; cursor:pointer; font-size:10px;">✕</button>
+        </div>
+      </div>
+
+      <!-- Component Categories -->
+      <div id="palette-list" class="flex-1 bg-white" style="overflow-y:auto;"></div>
+
+      <!-- Palette Placement Instruction -->
+      <div class="shrink-0" style="padding:6px 8px; background:#F8FAFC; border-top:1px solid #CBD5E1; font-size:10px; color:#475569; line-height:1.35;">
+        <strong>Tip:</strong> Double-click a component in the Tool Palette to drop it immediately onto <code>frmMain</code>, or click once and click on the form.
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- =======================================================================
+       7. WINDOWS RUNTIME OVERLAY (PROJECT1.EXE + VARIABLE TRACE INSPECTOR)
+       ======================================================================= -->
+  <div id="runtime-modal" class="modal-backdrop hidden">
+    <div class="win-dialog" style="width: 820px;">
+      <!-- Debugger Banner -->
+      <div class="flex items-center justify-between" style="background:#1E293B; color:#4ADE80; padding:5px 10px; font-family:Consolas, monospace; font-size:11px;">
+        <span>● Project1.exe — Running Live VCL Application (Test your buttons &amp; inputs!)</span>
+        <button onclick="stopRuntimeCtrlF2()" class="d-btn font-bold" style="background:#DC2626; color:#FFFFFF; border-color:#991B1B;">■ Stop (Ctrl+F2)</button>
+      </div>
+
+      <div class="flex flex-1 min-h-0" style="flex-wrap:wrap; overflow:auto;">
+        <!-- Live Windows Form Canvas -->
+        <div class="flex-1 flex items-center justify-center" style="padding:18px; background:#CBD5E1; min-width:340px;">
+          <div id="rt-window-frame" style="background:#F0F0F0; border:1px solid #1E5194; box-shadow:0 8px 24px rgba(0,0,0,0.35); overflow:hidden;">
+            <div class="vcl-titlebar flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span style="background:#22C55E; color:#052E16; padding:0 4px; border-radius:2px; font-size:9px; font-weight:800;">▶</span>
+                <span id="rt-form-caption" class="font-bold" style="font-size:12px;">Form1</span>
+              </div>
+              <button onclick="stopRuntimeCtrlF2()" style="background:#DC2626; color:#FFF; border:1px solid rgba(255,255,255,0.4); padding:0 6px; font-size:10px; font-weight:700; cursor:pointer;">✕</button>
+            </div>
+            <div id="rt-form-client" class="relative overflow-hidden"></div>
+          </div>
+        </div>
+
+        <!-- Collapsible Variable & Execution Trace Inspector -->
+        <div style="width:275px; background:#FFFFFF; border-left:1px solid #8C9BB2; display:flex; flex-direction:column;">
+          <div class="dock-header">
+            <span>Variable &amp; Trace Inspector</span>
+            <span style="font-size:10px; font-weight:400;">Live Memory</span>
+          </div>
+          <div style="padding:6px 8px; background:#F8FAFC; border-bottom:1px solid #CBD5E1; font-size:10px; color:#334155;">
+            Shows local variables &amp; VCL property updates after every event click:
+          </div>
+          <div id="rt-trace-list" class="flex-1 font-mono" style="padding:8px; overflow-y:auto; font-size:11px; line-height:1.45;">
+            <div style="color:#64748B;">Click a button on your form to inspect variable values...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       8. SIMULATED DELPHI ShowMessage & InputBox DIALOGS
+       ======================================================================= -->
+  <div id="showmessage-modal" class="modal-backdrop hidden" style="z-index:80;">
+    <div class="win-dialog" style="width:340px;">
+      <div class="vcl-titlebar flex items-center justify-between">
+        <span class="font-bold">Project1</span>
+        <button onclick="closeShowMessage()" style="background:transparent; border:none; color:#FFF; font-weight:700; cursor:pointer;">✕</button>
+      </div>
+      <div class="flex items-start gap-3" style="padding:16px;">
+        <div style="width:28px; height:28px; border-radius:50%; background:#2563EB; color:#FFF; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; shrink:0;">i</div>
+        <div id="showmessage-body" style="font-size:12px; color:#0F172A; white-space:pre-wrap; word-break:break-word; padding-top:4px; user-select:text;"></div>
+      </div>
+      <div class="flex justify-center" style="padding-bottom:12px;">
+        <button onclick="closeShowMessage()" class="d-btn font-bold" style="background:#E2E8F0; border-color:#64748B; padding:4px 24px;">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       9. CAPS HUNGARIAN PREFIX CHEAT SHEET MODAL
+       ======================================================================= -->
+  <div id="prefix-modal" class="modal-backdrop hidden" style="z-index:75;">
+    <div class="win-dialog" style="width:520px;">
+      <div class="dock-header">
+        <span>Grade 10 CAPS IT — Standard Delphi Hungarian Notation Prefixes</span>
+        <button onclick="document.getElementById('prefix-modal').classList.add('hidden')" style="background:transparent; border:none; color:#FFF; font-weight:700; cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:12px; background:#FFFFFF; overflow-y:auto; font-size:11px;">
+        <p style="margin-top:0; color:#334155;">In South African Grade 10 IT (CAPS), every VCL component and variable must be renamed with a 3-letter lowercase prefix followed by a descriptive PascalCase name:</p>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:10px;">
+          <thead>
+            <tr style="background:#E2E8F0; text-align:left;">
+              <th style="padding:5px; border:1px solid #CBD5E1;">VCL Component</th>
+              <th style="padding:5px; border:1px solid #CBD5E1;">Prefix</th>
+              <th style="padding:5px; border:1px solid #CBD5E1;">CAPS Example</th>
+              <th style="padding:5px; border:1px solid #CBD5E1;">Key Property</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>TForm</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>frm</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>frmMain</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>Caption, Color</code></td></tr>
+            <tr><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>TButton / TBitBtn</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>btn / bmb</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>btnCalculate</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>Caption, OnClick</code></td></tr>
+            <tr><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>TLabel</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>lbl</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>lblOutput</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>Caption, Font</code></td></tr>
+            <tr><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>TEdit</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>edt</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>edtFirstName</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>Text</code></td></tr>
+            <tr><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>TPanel</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>pnl</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>pnlBanner</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>Caption, Color</code></td></tr>
+            <tr><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>TSpinEdit</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>spn / sed</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>spnAge</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>Value</code></td></tr>
+            <tr><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>TCheckBox</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>chk</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>chkPaid</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>Checked</code></td></tr>
+            <tr><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>TMemo / TRichEdit</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>mem / red</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>memSummary</code></td><td style="padding:4px 5px; border:1px solid #CBD5E1;"><code>Lines.Add(...)</code></td></tr>
+          </tbody>
+        </table>
+        <div style="background:#F1F5F9; padding:6px 8px; border:1px solid #CBD5E1;">
+          <strong>Variable Prefixes:</strong> <code>sName: string;</code> • <code>iQty: integer;</code> • <code>rPrice: real;</code> • <code>bPaid: boolean;</code> • <code>cGrade: char;</code>
+        </div>
+        <div class="flex justify-end" style="margin-top:10px;">
+          <button onclick="document.getElementById('prefix-modal').classList.add('hidden')" class="d-btn font-bold" style="background:#2B65B0; color:#FFF; padding:4px 16px;">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       10. ITEMS / LINES STRING LIST EDITOR MODAL
+       ======================================================================= -->
+  <div id="items-modal" class="modal-backdrop hidden" style="z-index:75;">
+    <div class="win-dialog" style="width:360px;">
+      <div class="dock-header">
+        <span id="items-modal-title">String List Editor</span>
+        <button onclick="document.getElementById('items-modal').classList.add('hidden')" style="background:transparent; border:none; color:#FFF; font-weight:700; cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:12px; background:#F0F0F0;">
+        <div style="margin-bottom:6px; color:#334155;">Enter one string item per line:</div>
+        <textarea id="items-modal-ta" rows="6" class="w-full font-mono" style="padding:6px; border:1px solid #8C9BB2; font-size:12px; user-select:text;"></textarea>
+        <div class="flex justify-end gap-2" style="margin-top:8px;">
+          <button onclick="document.getElementById('items-modal').classList.add('hidden')" class="d-btn" style="background:#FFF; border-color:#8C9BB2;">Cancel</button>
+          <button onclick="saveItemsModal()" class="d-btn font-bold" style="background:#2B65B0; color:#FFF;">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       11. IDE MAP STEP BAR & TEACHER ACTIVITY JSON EDITOR MODAL
+       ======================================================================= -->
+  <div id="ide-map-bar" class="hidden shrink-0" style="background:#0F172A; color:#F8FAFC; border-bottom:2px solid #0284C7; padding:6px 12px;">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2 min-w-0">
+        <span style="background:#0284C7; color:#FFFFFF; font-weight:800; padding:2px 7px; border-radius:2px; font-size:10px;">IDE MAP TRAINER</span>
+        <span id="ide-map-step-pill" class="font-mono" style="background:#1E293B; color:#7DD3FC; padding:1px 6px; font-size:10px;">Step 1 / 4</span>
+        <strong id="ide-map-prompt" style="font-size:12px; color:#FFFFFF;">Click the Object Inspector pane where you change a button's Caption.</strong>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <span id="ide-map-wrong-counter" class="font-mono" style="font-size:10px; color:#FBBF24; margin-right:4px;">Wrong clicks: 0/2</span>
+        <button onclick="showTwoOptionHint()" class="d-btn" style="background:#1E293B; color:#FDE68A; border-color:#D97706;">2-Option Hint</button>
+        <button onclick="prevIdeMapStep()" class="d-btn" style="background:#1E293B; color:#E2E8F0; border-color:#475569;">◀ Prev</button>
+        <button onclick="nextIdeMapStep()" class="d-btn" style="background:#1E293B; color:#E2E8F0; border-color:#475569;">Next ▶</button>
+        <button onclick="openTeacherJsonEditor()" class="d-btn font-bold" style="background:#059669; color:#FFFFFF; border-color:#047857;">⚙ Teacher JSON Editor</button>
+        <button onclick="toggleIdeMapTrainer(false)" class="d-btn" style="background:#334155; color:#F8FAFC;">✕</button>
+      </div>
+    </div>
+    <div id="ide-map-two-option-box" class="hidden" style="margin-top:6px; background:#1E293B; border:1px solid #F59E0B; padding:6px 10px; border-radius:2px; font-size:11px; color:#FDE68A;">
+      <strong>2-Option Hint:</strong> <span id="ide-map-two-option-text"></span>
+    </div>
+  </div>
+
+  <div id="teacher-json-modal" class="modal-backdrop hidden" style="z-index:85;">
+    <div class="win-dialog" style="width: 920px; max-width:96vw; max-height:92vh; background:#0B1120; color:#F8FAFC; border:2px solid #38BDF8;">
+      <div class="flex items-center justify-between" style="background:#111827; padding:8px 12px; border-bottom:1px solid #1E293B;">
+        <div class="flex items-center gap-2">
+          <span style="background:#059669; color:#FFF; font-weight:800; padding:2px 6px; border-radius:2px; font-size:10px;">TEACHER STUDIO</span>
+          <strong style="font-size:13px; color:#F8FAFC;">CAPS Term 1 Activity JSON Editor</strong>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="loadDefaultLessonJson()" class="d-btn" style="background:#1E293B; color:#93C5FD; border-color:#334155;">Reset Sample JSON</button>
+          <label class="d-btn" style="background:#1E293B; color:#6EE7B7; border-color:#334155; cursor:pointer;">
+            ⬆ Upload .JSON
+            <input id="teacher-json-file-input" type="file" accept=".json,application/json" onchange="handleTeacherJsonUpload(event)" style="display:none;" />
+          </label>
+          <button onclick="downloadLessonJson()" class="d-btn" style="background:#1E293B; color:#FDE68A; border-color:#334155;">⬇ Download .JSON</button>
+          <button onclick="applyTeacherJsonToSimulator()" class="d-btn font-bold" style="background:#10B981; color:#052E16; border-color:#059669;">✓ Load &amp; Run in IDE</button>
+          <button onclick="closeTeacherJsonEditor()" class="d-btn" style="background:#334155; color:#FFF;">✕</button>
+        </div>
+      </div>
+
+      <div class="flex flex-1 min-h-0" style="overflow:hidden; flex-wrap:wrap;">
+        <!-- Left: Visual Activity List & Form Builder -->
+        <div style="width:420px; min-width:300px; background:#111827; border-right:1px solid #1E293B; padding:10px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+          <div class="flex items-center justify-between">
+            <span style="font-size:11px; font-weight:700; color:#93C5FD;">Lesson Activities (<span id="tj-count">0</span>)</span>
+            <button onclick="addNewTeacherActivity()" class="d-btn font-bold" style="background:#2563EB; color:#FFF;">+ New Activity</button>
+          </div>
+          <div id="tj-activity-list" class="flex flex-col gap-1" style="max-height:165px; overflow-y:auto;"></div>
+
+          <div id="tj-form-editor" style="background:#0F172A; border:1px solid #1E293B; padding:8px; border-radius:2px; display:flex; flex-direction:column; gap:6px;">
+            <div class="flex items-center justify-between">
+              <strong style="font-size:11px; color:#34D399;">Edit Selected Activity</strong>
+              <div class="flex items-center gap-1">
+                <button onclick="moveTeacherActivity(-1)" class="d-btn" style="background:#1E293B; color:#E2E8F0; padding:1px 5px;">↑</button>
+                <button onclick="moveTeacherActivity(1)" class="d-btn" style="background:#1E293B; color:#E2E8F0; padding:1px 5px;">↓</button>
+                <button onclick="duplicateTeacherActivity()" class="d-btn" style="background:#1E293B; color:#FDE68A; padding:1px 5px;">Copy</button>
+                <button onclick="deleteTeacherActivity()" class="d-btn" style="background:#7F1D1D; color:#FECACA; padding:1px 5px;">Del</button>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <div class="flex-1">
+                <label style="font-size:10px; color:#94A3B8;">Tier</label>
+                <select id="tj-f-tier" onchange="syncFormToRawJson()" class="w-full" style="background:#1E293B; color:#F8FAFC; border:1px solid #334155; padding:3px; font-size:11px;">
+                  <option value="easy">easy (Foundational)</option>
+                  <option value="medium">medium (Core CAPS)</option>
+                </select>
+              </div>
+              <div class="flex-1">
+                <label style="font-size:10px; color:#94A3B8;">Badge</label>
+                <input id="tj-f-badge" oninput="syncFormToRawJson()" class="w-full" style="background:#1E293B; color:#F8FAFC; border:1px solid #334155; padding:3px; font-size:11px; user-select:text;" />
+              </div>
+              <div class="flex-1">
+                <label style="font-size:10px; color:#94A3B8;">Goal Type</label>
+                <select id="tj-f-goal-type" onchange="syncFormToRawJson()" class="w-full" style="background:#1E293B; color:#F8FAFC; border:1px solid #334155; padding:3px; font-size:11px;">
+                  <option value="form_props">Form Caption &amp; Color</option>
+                  <option value="component_exists">Required Component</option>
+                  <option value="event_output">Event Output Check</option>
+                  <option value="pane_map">IDE Pane Locator</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size:10px; color:#94A3B8;">Activity Title</label>
+              <input id="tj-f-title" oninput="syncFormToRawJson()" class="w-full" style="background:#1E293B; color:#F8FAFC; border:1px solid #334155; padding:3px; font-size:11px; user-select:text;" />
+            </div>
+
+            <div>
+              <label style="font-size:10px; color:#94A3B8;">Instructions / Description</label>
+              <textarea id="tj-f-desc" rows="2" oninput="syncFormToRawJson()" class="w-full" style="background:#1E293B; color:#F8FAFC; border:1px solid #334155; padding:3px; font-size:11px; user-select:text;"></textarea>
+            </div>
+
+            <div class="flex gap-2">
+              <div class="flex-1">
+                <label style="font-size:10px; color:#94A3B8;">Spotlight Pane</label>
+                <select id="tj-f-pane" onchange="syncFormToRawJson()" class="w-full" style="background:#1E293B; color:#F8FAFC; border:1px solid #334155; padding:3px; font-size:11px;">
+                  <option value="pane-oi">pane-oi (Object Inspector)</option>
+                  <option value="pane-palette">pane-palette (Tool Palette)</option>
+                  <option value="pane-design">pane-design (Form Designer)</option>
+                  <option value="pane-code">pane-code (Code Editor)</option>
+                  <option value="pane-structure">pane-structure (Structure)</option>
+                </select>
+              </div>
+              <div class="flex-1">
+                <label style="font-size:10px; color:#94A3B8;">Goal Param (Comp / Event / Caption)</label>
+                <input id="tj-f-goal-param" oninput="syncFormToRawJson()" placeholder="e.g. btnGreet or My App" class="w-full" style="background:#1E293B; color:#F8FAFC; border:1px solid #334155; padding:3px; font-size:11px; user-select:text;" />
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size:10px; color:#94A3B8;">2-Option Hint (shown on request or 2 wrong clicks)</label>
+              <input id="tj-f-two-hint" oninput="syncFormToRawJson()" class="w-full" style="background:#1E293B; color:#FDE68A; border:1px solid #334155; padding:3px; font-size:11px; user-select:text;" />
+            </div>
+
+            <div>
+              <label style="font-size:10px; color:#94A3B8;">Expected Output / Color / Hint</label>
+              <input id="tj-f-expected" oninput="syncFormToRawJson()" placeholder="e.g. clSkyBlue or Hello World!" class="w-full" style="background:#1E293B; color:#6EE7B7; border:1px solid #334155; padding:3px; font-size:11px; user-select:text;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Raw JSON Schema Editor -->
+        <div class="flex-1 flex flex-col min-w-0" style="background:#0B1120; padding:10px;">
+          <div class="flex items-center justify-between mb-1">
+            <span style="font-size:11px; font-weight:700; color:#38BDF8;">Raw Lesson JSON (Saved to LocalStorage &amp; Exportable as .json)</span>
+            <span id="tj-json-status" class="font-mono" style="font-size:10px; color:#34D399;">✓ Valid JSON</span>
+          </div>
+          <textarea id="tj-raw-textarea" oninput="syncRawJsonToForm()" spellcheck="false" class="flex-1 w-full font-mono" style="background:#0F172A; color:#E2E8F0; border:1px solid #1E293B; padding:8px; font-size:12px; line-height:18px; resize:none; outline:none; user-select:text;"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VCL COLOR TABLE, COMPONENT CATALOGUE & PREFIX VALIDATOR
+    // =========================================================================
+    const VCL_COLORS = {
+      clBtnFace: '#F0F0F0',
+      clWhite: '#FFFFFF',
+      clBlack: '#000000',
+      clSkyBlue: '#A6CAF0',
+      clMoneyGreen: '#C0DCC0',
+      clCream: '#FFFBF0',
+      clYellow: '#FFFF00',
+      clLime: '#00FF00',
+      clRed: '#FF0000',
+      clNavy: '#000080',
+      clBlue: '#0000FF',
+      clSilver: '#C0C0C0'
+    };
+
+    const VALID_PREFIXES = {
+      TForm: ['frm'],
+      TButton: ['btn'],
+      TBitBtn: ['bmb', 'btn'],
+      TLabel: ['lbl'],
+      TEdit: ['edt'],
+      TLabeledEdit: ['led', 'edt'],
+      TMemo: ['mem'],
+      TRichEdit: ['red'],
+      TCheckBox: ['chk'],
+      TRadioButton: ['rad'],
+      TComboBox: ['cmb'],
+      TPanel: ['pnl'],
+      TRadioGroup: ['rgp'],
+      TImage: ['img'],
+      TShape: ['shp'],
+      TSpinEdit: ['spn', 'sed'],
+      TProgressBar: ['pbr']
+    };
+
+    const PALETTE_GROUPS = [
+      {
+        name: 'Standard',
+        items: [
+          { type: 'TButton', prefix: 'btn', w: 96, h: 28, icon: '[OK]', desc: 'Clickable push button (OnClick)' },
+          { type: 'TLabel', prefix: 'lbl', w: 104, h: 18, icon: 'A', desc: 'Displays static or output text (Caption)' },
+          { type: 'TEdit', prefix: 'edt', w: 128, h: 22, icon: 'ab|', desc: 'Single-line user text box (Text)' },
+          { type: 'TMemo', prefix: 'mem', w: 184, h: 88, icon: '≡', desc: 'Multi-line text box (Lines.Add)' },
+          { type: 'TCheckBox', prefix: 'chk', w: 120, h: 18, icon: '☑', desc: 'True/False toggle checkbox (Checked)' },
+          { type: 'TRadioButton', prefix: 'rad', w: 120, h: 18, icon: '◉', desc: 'Exclusive radio option (Checked)' },
+          { type: 'TComboBox', prefix: 'cmb', w: 144, h: 22, icon: '▾', desc: 'Dropdown selector (Items, ItemIndex)' },
+          { type: 'TPanel', prefix: 'pnl', w: 176, h: 48, icon: '▭', desc: 'Coloured container / banner (Caption, Color)' },
+          { type: 'TRadioGroup', prefix: 'rgp', w: 168, h: 96, icon: '◈', desc: 'Group of radio buttons (ItemIndex)' }
+        ]
+      },
+      {
+        name: 'Additional',
+        items: [
+          { type: 'TBitBtn', prefix: 'bmb', w: 104, h: 28, icon: '✓OK', desc: 'Button with checkmark glyph' },
+          { type: 'TImage', prefix: 'img', w: 88, h: 88, icon: '🖼', desc: 'Displays SA school / tuckshop icons' },
+          { type: 'TShape', prefix: 'shp', w: 64, h: 64, icon: '●', desc: 'Geometric shape (stRectangle, stEllipse)' },
+          { type: 'TLabeledEdit', prefix: 'led', w: 136, h: 22, icon: 'L|ab', desc: 'Edit box with attached label' }
+        ]
+      },
+      {
+        name: 'Samples',
+        items: [
+          { type: 'TSpinEdit', prefix: 'spn', w: 80, h: 22, icon: '1▲▼', desc: 'Integer up/down spinner (Value)' }
+        ]
+      },
+      {
+        name: 'Win32',
+        items: [
+          { type: 'TRichEdit', prefix: 'red', w: 184, h: 88, icon: '¶', desc: 'Formatted multi-line output (Lines.Add)' },
+          { type: 'TProgressBar', prefix: 'pbr', w: 152, h: 18, icon: '▰▱', desc: 'Progress indicator (Position, Max)' }
+        ]
+      }
+    ];
+
+    const PICTURE_SVGS = {
+      'School Crest': `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M12 10 H52 V34 C52 48 32 58 32 58 C32 58 12 48 12 34 Z" fill="#1E3A8A" stroke="#F59E0B" stroke-width="3"/><text x="32" y="37" text-anchor="middle" fill="#FACC15" font-size="16" font-weight="bold">IT</text></svg>`,
+      'Springbok Trophy': `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" rx="8" fill="#14532D"/><path d="M20 14 H44 V26 C44 35 32 40 32 40 C32 40 20 35 20 26 Z" fill="#FACC15"/><rect x="28" y="40" width="8" height="10" fill="#FACC15"/><rect x="20" y="50" width="24" height="5" fill="#F59E0B"/></svg>`,
+      'Tuckshop Burger': `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M12 28 C12 14 52 14 52 28 Z" fill="#D97706"/><rect x="10" y="30" width="44" height="5" rx="2" fill="#16A34A"/><rect x="10" y="36" width="44" height="7" rx="3" fill="#78350F"/><path d="M12 44 H52 C52 51 12 51 12 44 Z" fill="#D97706"/></svg>`,
+      'Calculator': `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect x="14" y="8" width="36" height="48" rx="4" fill="#334155"/><rect x="19" y="13" width="26" height="10" fill="#A7F3D0"/><circle cx="23" cy="31" r="3" fill="#FFF"/><circle cx="32" cy="31" r="3" fill="#FFF"/><circle cx="41" cy="31" r="3" fill="#F59E0B"/><circle cx="23" cy="41" r="3" fill="#FFF"/><circle cx="32" cy="41" r="3" fill="#FFF"/><circle cx="41" cy="41" r="3" fill="#F59E0B"/></svg>`,
+      'Gold Star': `<svg viewBox="0 0 64 64" width="100%" height="100%"><polygon points="32,6 39,24 58,24 43,36 49,54 32,43 15,54 21,36 6,24 25,24" fill="#FACC15" stroke="#B45309" stroke-width="2"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. CENTRAL IDE APPLICATION STATE
+    // =========================================================================
+    const ide = {
+      form: {
+        name: 'frmMain',
+        type: 'TForm',
+        caption: 'Form1',
+        left: 12,
+        top: 8,
+        width: 500,
+        height: 360,
+        color: 'clBtnFace',
+        fontSize: 9,
+        fontColor: 'clBlack',
+        fontBold: false,
+        fontItalic: false,
+        fontUnderline: false,
+        events: { OnCreate: '', OnClick: '' }
+      },
+      components: [],
+      selectedId: 'frmMain',
+      centerView: 'design', // 'design' | 'code' | 'dfm' | 'split'
+      oiTab: 'props',       // 'props' | 'events'
+      pendingTool: null,
+      snapGrid: true,
+      spotlightOn: true,
+      difficultyMode: 'easy', // 'easy' | 'medium'
+      drawerFilter: 'easy',
+      currentTaskIdx: 0,
+      completedTasks: new Array(10).fill(false),
+      xp: 0,
+      undoStack: [],
+      collapsedGroups: {},
+      unitCode: ''
+    };
+
+    function getCatalogSpec(type) {
+      for (const g of PALETTE_GROUPS) {
+        const found = g.items.find(i => i.type === type);
+        if (found) return found;
+      }
+      return { type, prefix: 'cmp', w: 96, h: 26, icon: '□', desc: '' };
+    }
+
+    function hasValidCapsPrefix(type, name) {
+      const allowed = VALID_PREFIXES[type] || [];
+      if (allowed.length === 0) return true;
+      return allowed.some(p => name.startsWith(p) && name.length > p.length && /[A-Z0-9]/.test(name[p.length]));
+    }
+
+    function nextComponentName(type) {
+      const spec = getCatalogSpec(type);
+      let n = 1;
+      while (ide.components.some(c => c.name.toLowerCase() === `${spec.prefix}${n}`.toLowerCase())) {
+        n++;
+      }
+      return `${spec.prefix}${n}`;
+    }
+
+    function makeComponent(type, left, top, overrides = {}) {
+      const spec = getCatalogSpec(type);
+      const name = overrides.name || nextComponentName(type);
+      const base = {
+        id: 'cmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        type,
+        left: Math.max(0, ide.snapGrid ? Math.round(left / 8) * 8 : Math.round(left)),
+        top: Math.max(0, ide.snapGrid ? Math.round(top / 8) * 8 : Math.round(top)),
+        width: spec.w,
+        height: spec.h,
+        caption: ['TButton', 'TBitBtn', 'TLabel', 'TCheckBox', 'TRadioButton', 'TPanel', 'TRadioGroup', 'TLabeledEdit'].includes(type) ? name : '',
+        text: ['TEdit', 'TMemo', 'TRichEdit', 'TComboBox', 'TLabeledEdit'].includes(type) ? '' : '',
+        color: type === 'TPanel' ? 'clBtnFace' : (['TEdit', 'TMemo', 'TRichEdit', 'TComboBox', 'TSpinEdit', 'TLabeledEdit'].includes(type) ? 'clWhite' : 'clBtnFace'),
+        fontSize: 9,
+        fontColor: 'clBlack',
+        fontBold: false,
+        fontItalic: false,
+        fontUnderline: false,
+        enabled: true,
+        visible: true,
+        checked: false,
+        value: type === 'TSpinEdit' ? 1 : 0,
+        maxLength: 0,
+        readOnly: false,
+        items: ['TComboBox', 'TRadioGroup'].includes(type) ? ['Item 1', 'Item 2', 'Item 3'] : [],
+        lines: ['TMemo', 'TRichEdit'].includes(type) ? [] : [],
+        itemIndex: ['TComboBox', 'TRadioGroup'].includes(type) ? 0 : -1,
+        picture: 'School Crest',
+        shape: 'stEllipse',
+        position: 45,
+        max: 100,
+        events: {
+          OnClick: '',
+          OnDblClick: '',
+          OnChange: '',
+          OnEnter: ''
+        }
+      };
+      return { ...base, ...overrides };
+    }
+
+    function pushUndoSnapshot() {
+      ide.undoStack.push(JSON.stringify({
+        form: ide.form,
+        components: ide.components,
+        unitCode: ide.unitCode
+      }));
+      if (ide.undoStack.length > 25) ide.undoStack.shift();
+    }
+
+    function undoLastAction() {
+      if (ide.undoStack.length === 0) {
+        logCompiler('[IDE Hint] Nothing to undo.', 'info');
+        return;
+      }
+      const snap = JSON.parse(ide.undoStack.pop());
+      ide.form = snap.form;
+      ide.components = snap.components;
+      ide.unitCode = snap.unitCode;
+      ide.selectedId = 'frmMain';
+      renderAll();
+      logCompiler('[IDE] Undid last designer/property change.', 'info');
+    }
+
+    function setPascalMirror(line) {
+      document.getElementById('pascal-mirror-code').textContent = line;
+    }
+
+    // =========================================================================
+    // 3. UNIT1.PAS & UNIT1.DFM SYNCHRONIZATION
+    // =========================================================================
+    function generateDefaultUnitCode() {
+      const f = ide.form;
+      const cls = 'T' + f.name;
+      const compLines = ide.components.map(c => `    ${c.name}: ${c.type};`).join('\n');
+      const evLines = getEventDeclarationsList();
+
+      return `unit Unit1;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, StdCtrls, ExtCtrls, ComCtrls, Spin, Buttons;
+
+type
+  ${cls} = class(TForm)
+${compLines ? compLines + '\n' : ''}${evLines ? evLines + '\n' : ''}  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  ${f.name}: ${cls};
+
+implementation
+
+{$R *.dfm}
+
+end.`;
+    }
+
+    function getEventDeclarationsList() {
+      const list = [];
+      for (const [ev, handler] of Object.entries(ide.form.events)) {
+        if (handler) list.push(`    procedure ${handler}(Sender: TObject);`);
+      }
+      for (const c of ide.components) {
+        for (const [ev, handler] of Object.entries(c.events)) {
+          if (handler) list.push(`    procedure ${handler}(Sender: TObject);`);
+        }
+      }
+      return list.join('\n');
+    }
+
+    function syncPascalClassDeclarations() {
+      const f = ide.form;
+      const cls = 'T' + f.name;
+      const compLines = ide.components.map(c => `    ${c.name}: ${c.type};`).join('\n');
+      const evLines = getEventDeclarationsList();
+
+      const block = `type
+  ${cls} = class(TForm)
+${compLines ? compLines + '\n' : ''}${evLines ? evLines + '\n' : ''}  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  ${f.name}: ${cls};`;
+
+      const rx = /type\s+T[A-Za-z0-9_]+\s*=\s*class\(TForm\)[\s\S]*?var\s+[A-Za-z0-9_]+\s*:\s*T[A-Za-z0-9_]+;/i;
+      if (rx.test(ide.unitCode)) {
+        ide.unitCode = ide.unitCode.replace(rx, block);
+      } else {
+        ide.unitCode = generateDefaultUnitCode();
+      }
+      syncCodeEditorDisplay();
+      renderDfmPreview();
+    }
+
+    function triggerEventHandler(targetId, eventName) {
+      const obj = targetId === 'frmMain' ? ide.form : ide.components.find(c => c.id === targetId);
+      if (!obj) return;
+
+      const suffix = eventName.replace(/^On/, '');
+      const handlerName = obj.events[eventName] || `${obj.name}${suffix}`;
+      obj.events[eventName] = handlerName;
+
+      syncPascalClassDeclarations();
+      const cls = 'T' + ide.form.name;
+      const procSig = `procedure ${cls}.${handlerName}(Sender: TObject);`;
+
+      if (!ide.unitCode.includes(`.${handlerName}(`)) {
+        const stub = `\n${procSig}\nbegin\n  \nend;\n`;
+        ide.unitCode = ide.unitCode.replace(/\nend\.\s*$/i, `${stub}\nend.`);
+      }
+
+      if (ide.centerView === 'design' || ide.centerView === 'dfm') {
+        setCenterView('code');
+      }
+      syncCodeEditorDisplay();
+      renderObjectInspector();
+
+      // Place cursor inside begin ... end;
+      const ta = document.getElementById('code-textarea');
+      const idx = ide.unitCode.indexOf(`.${handlerName}(`);
+      if (idx !== -1) {
+        const bIdx = ide.unitCode.indexOf('begin', idx);
+        if (bIdx !== -1) {
+          const caret = bIdx + 8;
+          ta.focus();
+          ta.setSelectionRange(caret, caret);
+          updateCaretPosition();
+        }
+      }
+
+      setPascalMirror(`procedure ${cls}.${handlerName}(Sender: TObject);`);
+      logCompiler(`[Code Insight] Ready in ${handlerName}. Type Pascal commands between begin and end;`, 'info');
+    }
+
+    function renderDfmPreview() {
+      const f = ide.form;
+      let out = `object ${f.name}: T${f.name}\n  Left = ${f.left}\n  Top = ${f.top}\n  Caption = '${f.caption}'\n  ClientHeight = ${f.height - 26}\n  ClientWidth = ${f.width}\n  Color = ${f.color}\n  Font.Height = -${Math.round(f.fontSize * 1.33)}\n  Font.Name = 'Tahoma'\n`;
+      if (f.events.OnCreate) out += `  OnCreate = ${f.events.OnCreate}\n`;
+
+      for (const c of ide.components) {
+        out += `  object ${c.name}: ${c.type}\n`;
+        out += `    Left = ${c.left}\n    Top = ${c.top}\n    Width = ${c.width}\n    Height = ${c.height}\n`;
+        if (c.caption) out += `    Caption = '${c.caption}'\n`;
+        if (c.text) out += `    Text = '${c.text}'\n`;
+        if (c.color !== 'clBtnFace') out += `    Color = ${c.color}\n`;
+        if (c.type === 'TSpinEdit') out += `    Value = ${c.value}\n`;
+        if (c.type === 'TCheckBox' || c.type === 'TRadioButton') out += `    Checked = ${c.checked ? 'True' : 'False'}\n`;
+        for (const [ev, h] of Object.entries(c.events)) {
+          if (h) out += `    ${ev} = ${h}\n`;
+        }
+        out += `  end\n`;
+      }
+      out += `end`;
+      document.getElementById('dfm-preview-pre').textContent = out;
+    }
+
+    // =========================================================================
+    // 4. RENDERING: STRUCTURE TREE, OBJECT INSPECTOR, TOOL PALETTE & FORM
+    // =========================================================================
+    function renderStructureTree() {
+      const f = ide.form;
+      const box = document.getElementById('structure-tree');
+      document.getElementById('structure-count').textContent = `${1 + ide.components.length} object(s)`;
+
+      const formSel = ide.selectedId === 'frmMain';
+      const formOk = hasValidCapsPrefix('TForm', f.name);
+      let html = `
+        <div onclick="selectComponent('frmMain')" style="padding:3px 5px; border-radius:2px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; background:${formSel ? '#CFE0F7' : 'transparent'}; font-weight:${formSel ? '700' : '400'};">
+          <div class="flex items-center gap-1 truncate">
+            <span style="color:#2B65B0;">▾</span>
+            <span style="background:#3E5D85; color:#FFF; padding:0 4px; border-radius:2px; font-size:9px; font-weight:700;">F</span>
+            <span>${esc(f.name)}: T${esc(f.name)}</span>
+          </div>
+          <span title="${formOk ? 'Valid CAPS frm prefix' : 'Use frm prefix (e.g. frmMain)'}" style="color:${formOk ? '#16A34A' : '#D97706'}; font-weight:700;">${formOk ? '✓' : '⚠'}</span>
+        </div>
+        <div style="padding-left:14px; margin-top:2px;">
+      `;
+
+      for (const c of ide.components) {
+        const isSel = ide.selectedId === c.id;
+        const ok = hasValidCapsPrefix(c.type, c.name);
+        const prefHint = (VALID_PREFIXES[c.type] || ['cmp'])[0];
+        html += `
+          <div onclick="selectComponent('${c.id}')" style="padding:2px 5px; border-radius:2px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; background:${isSel ? '#CFE0F7' : 'transparent'}; font-weight:${isSel ? '700' : '400'}; margin-bottom:1px;">
+            <div class="flex items-center gap-1 truncate">
+              <span style="color:#94A3B8;">├─</span>
+              <span style="color:#0F172A;">${esc(c.name)}</span>
+              <span style="color:#64748B;">: ${c.type}</span>
+            </div>
+            <span title="${ok ? 'Valid CAPS Hungarian prefix' : `Rename with '${prefHint}' prefix in Object Inspector`}" style="color:${ok ? '#16A34A' : '#D97706'}; font-weight:700;">${ok ? '✓' : '⚠'}</span>
+          </div>
+        `;
+      }
+      html += `</div>`;
+      box.innerHTML = html;
+
+      // Sync Object Inspector dropdown
+      const sel = document.getElementById('oi-selector');
+      sel.innerHTML = `
+        <option value="frmMain" ${formSel ? 'selected' : ''}>${esc(f.name)}: T${esc(f.name)}</option>
+        ${ide.components.map(c => `<option value="${c.id}" ${ide.selectedId === c.id ? 'selected' : ''}>${esc(c.name)}: ${c.type}</option>`).join('')}
+      `;
+    }
+
+    function getSelectedObj() {
+      if (ide.selectedId === 'frmMain') return ide.form;
+      return ide.components.find(c => c.id === ide.selectedId) || ide.form;
+    }
+
+    function switchOiTab(tab) {
+      ide.oiTab = tab;
+      const pBtn = document.getElementById('oi-tab-props');
+      const eBtn = document.getElementById('oi-tab-events');
+      if (tab === 'props') {
+        pBtn.style.background = '#FFFFFF'; pBtn.style.fontWeight = '700'; pBtn.style.color = '#000';
+        eBtn.style.background = '#DCE4F2'; eBtn.style.fontWeight = '400'; eBtn.style.color = '#334155';
+      } else {
+        eBtn.style.background = '#FFFFFF'; eBtn.style.fontWeight = '700'; eBtn.style.color = '#000';
+        pBtn.style.background = '#DCE4F2'; pBtn.style.fontWeight = '400'; pBtn.style.color = '#334155';
+      }
+      renderObjectInspector();
+    }
+
+    function renderObjectInspector() {
+      const obj = getSelectedObj();
+      const isForm = obj === ide.form;
+      document.getElementById('oi-target-label').textContent = obj.name;
+      const grid = document.getElementById('oi-grid');
+
+      if (ide.oiTab === 'events') {
+        const evList = isForm ? ['OnCreate', 'OnClick'] : ['OnClick', 'OnDblClick', 'OnChange', 'OnEnter'];
+        grid.innerHTML = evList.map(ev => {
+          const bound = obj.events[ev] || '';
+          const targetId = isForm ? 'frmMain' : obj.id;
+          return `
+            <div class="oi-row" ondblclick="triggerEventHandler('${targetId}', '${ev}')">
+              <div class="oi-key font-semibold">${ev}</div>
+              <div class="oi-val justify-between">
+                <span class="font-mono truncate" style="font-size:10px; color:${bound ? '#000080' : '#94A3B8'};">
+                  ${bound || '(Double-click)'}
+                </span>
+                <button onclick="triggerEventHandler('${targetId}', '${ev}')" style="background:#E2E8F0; border:1px solid #8C9BB2; padding:0 4px; font-size:9px; cursor:pointer;">...</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const rows = [];
+      const addStr = (prop, label = prop) => {
+        rows.push(`<div class="oi-row"><div class="oi-key">${label}</div><div class="oi-val"><input class="oi-input" value="${esc(String(obj[prop] ?? ''))}" onchange="setObjectProperty('${prop}', this.value)" /></div></div>`);
+      };
+      const addNum = (prop, label = prop) => {
+        rows.push(`<div class="oi-row"><div class="oi-key">${label}</div><div class="oi-val"><input type="number" class="oi-input" value="${Number(obj[prop] ?? 0)}" onchange="setObjectProperty('${prop}', parseInt(this.value || '0', 10))" /></div></div>`);
+      };
+      const addBool = (prop, label = prop) => {
+        const b = Boolean(obj[prop]);
+        rows.push(`<div class="oi-row"><div class="oi-key">${label}</div><div class="oi-val"><select class="oi-input" onchange="setObjectProperty('${prop}', this.value === 'True')"><option value="True" ${b ? 'selected' : ''}>True</option><option value="False" ${!b ? 'selected' : ''}>False</option></select></div></div>`);
+      };
+
+      addStr('name', 'Name');
+      if (isForm || ['TButton', 'TBitBtn', 'TLabel', 'TCheckBox', 'TRadioButton', 'TPanel', 'TRadioGroup', 'TLabeledEdit'].includes(obj.type)) {
+        addStr('caption', 'Caption');
+      }
+      if (!isForm && ['TEdit', 'TMemo', 'TRichEdit', 'TComboBox', 'TLabeledEdit'].includes(obj.type)) {
+        addStr('text', 'Text');
+      }
+      if (!isForm && ['TComboBox', 'TRadioGroup'].includes(obj.type)) {
+        rows.push(`<div class="oi-row"><div class="oi-key">Items</div><div class="oi-val justify-between"><span style="font-size:10px; color:#475569;">(${obj.items.length} strings)</span><button onclick="openItemsEditor('items')" style="background:#E2E8F0; border:1px solid #8C9BB2; padding:0 5px; font-size:10px; cursor:pointer;">...</button></div></div>`);
+        addNum('itemIndex', 'ItemIndex');
+      }
+      if (!isForm && ['TMemo', 'TRichEdit'].includes(obj.type)) {
+        rows.push(`<div class="oi-row"><div class="oi-key">Lines</div><div class="oi-val justify-between"><span style="font-size:10px; color:#475569;">(${obj.lines.length} lines)</span><button onclick="openItemsEditor('lines')" style="background:#E2E8F0; border:1px solid #8C9BB2; padding:0 5px; font-size:10px; cursor:pointer;">...</button></div></div>`);
+      }
+
+      addNum('left', 'Left');
+      addNum('top', 'Top');
+      addNum('width', 'Width');
+      addNum('height', 'Height');
+
+      rows.push(`<div class="oi-row"><div class="oi-key">Color</div><div class="oi-val"><select class="oi-input" onchange="setObjectProperty('color', this.value)">${Object.keys(VCL_COLORS).map(k => `<option value="${k}" ${obj.color === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div></div>`);
+
+      addNum('fontSize', 'Font.Size');
+      rows.push(`<div class="oi-row"><div class="oi-key">Font.Color</div><div class="oi-val"><select class="oi-input" onchange="setObjectProperty('fontColor', this.value)">${Object.keys(VCL_COLORS).map(k => `<option value="${k}" ${obj.fontColor === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div></div>`);
+      addBool('fontBold', 'Font.Style [fsBold]');
+      addBool('fontItalic', 'Font.Style [fsItalic]');
+      addBool('fontUnderline', 'Font.Style [fsUnderline]');
+
+      if (!isForm) {
+        addBool('enabled', 'Enabled');
+        addBool('visible', 'Visible');
+        if (['TCheckBox', 'TRadioButton'].includes(obj.type)) addBool('checked', 'Checked');
+        if (obj.type === 'TSpinEdit') addNum('value', 'Value');
+        if (obj.type === 'TEdit') {
+          addNum('maxLength', 'MaxLength');
+          addBool('readOnly', 'ReadOnly');
+        }
+        if (obj.type === 'TImage') {
+          rows.push(`<div class="oi-row"><div class="oi-key">Picture</div><div class="oi-val"><select class="oi-input" onchange="setObjectProperty('picture', this.value)">${Object.keys(PICTURE_SVGS).map(p => `<option value="${p}" ${obj.picture === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div></div>`);
+        }
+        if (obj.type === 'TShape') {
+          rows.push(`<div class="oi-row"><div class="oi-key">Shape</div><div class="oi-val"><select class="oi-input" onchange="setObjectProperty('shape', this.value)">${['stRectangle', 'stRoundRect', 'stEllipse'].map(s => `<option value="${s}" ${obj.shape === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div></div>`);
+        }
+        if (obj.type === 'TProgressBar') {
+          addNum('position', 'Position');
+          addNum('max', 'Max');
+        }
+      }
+
+      grid.innerHTML = rows.join('');
+    }
+
+    function setObjectProperty(prop, value) {
+      const obj = getSelectedObj();
+      const isForm = obj === ide.form;
+      pushUndoSnapshot();
+
+      if (prop === 'name') {
+        const clean = String(value).trim().replace(/[^A-Za-z0-9_]/g, '');
+        if (!clean || /^[0-9]/.test(clean)) {
+          logCompiler('[Object Inspector Error] Component Name must be a valid Pascal identifier.', 'error');
+          renderObjectInspector();
+          return;
+        }
+        const oldName = obj.name;
+        if (oldName === clean) return;
+
+        // Refactor references in Unit1.pas
+        for (const [evKey, oldHandler] of Object.entries(obj.events)) {
+          if (oldHandler && oldHandler.startsWith(oldName)) {
+            const newHandler = clean + oldHandler.slice(oldName.length);
+            obj.events[evKey] = newHandler;
+            ide.unitCode = ide.unitCode.replace(new RegExp(`\\b${oldHandler}\\b`, 'g'), newHandler);
+          }
+        }
+        if (isForm) {
+          ide.unitCode = ide.unitCode.replace(new RegExp(`\\bT${oldName}\\b`, 'g'), `T${clean}`);
+          ide.unitCode = ide.unitCode.replace(new RegExp(`\\b${oldName}\\b`, 'g'), clean);
+        } else {
+          ide.unitCode = ide.unitCode.replace(new RegExp(`\\b${oldName}\\b`, 'g'), clean);
+        }
+
+        obj.name = clean;
+        setPascalMirror(`${clean}: ${isForm ? 'T' + clean : obj.type}; // Renamed from ${oldName}`);
+        if (!isForm && !hasValidCapsPrefix(obj.type, clean)) {
+          const pref = (VALID_PREFIXES[obj.type] || ['cmp'])[0];
+          logCompiler(`[CAPS Naming Reminder] '${clean}' should start with '${pref}' (e.g. ${pref}Example).`, 'warn');
+        }
+        syncPascalClassDeclarations();
+      } else {
+        obj[prop] = value;
+        const fmtVal = typeof value === 'string' && !VCL_COLORS[value] && !value.startsWith('st')
+          ? `'${value}'`
+          : String(value);
+        const capProp = prop.charAt(0).toUpperCase() + prop.slice(1);
+        setPascalMirror(`${obj.name}.${capProp} := ${fmtVal};`);
+        renderDfmPreview();
+      }
+
+      renderAll();
+    }
+
+    function selectComponent(id) {
+      ide.selectedId = id;
+      renderStructureTree();
+      renderObjectInspector();
+      renderFormDesigner();
+    }
+
+    function renderToolPalette() {
+      const q = document.getElementById('palette-search').value.trim().toLowerCase();
+      const list = document.getElementById('palette-list');
+
+      list.innerHTML = PALETTE_GROUPS.map(g => {
+        const items = g.items.filter(it =>
+          it.type.toLowerCase().includes(q) ||
+          it.prefix.toLowerCase().includes(q) ||
+          it.desc.toLowerCase().includes(q)
+        );
+        if (items.length === 0) return '';
+        const collapsed = Boolean(ide.collapsedGroups[g.name]) && q === '';
+        return `
+          <div style="border-bottom:1px solid #CBD5E1;">
+            <button onclick="togglePaletteGroup('${g.name}')" class="w-full flex items-center justify-between font-bold" style="padding:4px 8px; background:#DCE4F2; border:none; cursor:pointer; font-size:11px; color:#1E293B;">
+              <span>${collapsed ? '▸' : '▾'} ${g.name}</span>
+              <span style="color:#64748B; font-size:10px;">${items.length}</span>
+            </button>
+            <div class="${collapsed ? 'hidden' : ''}" style="padding:2px 0;">
+              ${items.map(it => {
+                const active = ide.pendingTool === it.type;
+                return `
+                  <div draggable="true"
+                       ondragstart="event.dataTransfer.setData('text/plain', '${it.type}')"
+                       onclick="armPaletteTool('${it.type}')"
+                       ondblclick="quickDropComponent('${it.type}')"
+                       title="${it.desc} — Double-click to drop onto frmMain"
+                       style="padding:4px 8px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; background:${active ? '#FFE294' : 'transparent'}; font-weight:${active ? '700' : '400'};">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono font-bold" style="width:24px; height:18px; background:#F1F5F9; border:1px solid #9EB0C8; display:inline-flex; align-items:center; justify-content:center; font-size:9px; color:#1E3A8A;">${it.icon}</span>
+                      <span>${it.type}</span>
+                    </div>
+                    <span class="font-mono" style="font-size:9px; color:#64748B;">${it.prefix}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function togglePaletteGroup(name) {
+      ide.collapsedGroups[name] = !ide.collapsedGroups[name];
+      renderToolPalette();
+    }
+
+    function armPaletteTool(type) {
+      ide.pendingTool = ide.pendingTool === type ? null : type;
+      const st = document.getElementById('placement-status');
+      if (ide.pendingTool) {
+        if (ide.centerView === 'code' || ide.centerView === 'dfm') setCenterView('design');
+        st.textContent = `Click on ${ide.form.name} to place ${type} (Esc cancels)`;
+        st.classList.remove('hidden');
+      } else {
+        st.classList.add('hidden');
+      }
+      renderToolPalette();
+    }
+
+    function quickDropComponent(type) {
+      ide.pendingTool = null;
+      document.getElementById('placement-status').classList.add('hidden');
+      const offset = 24 + (ide.components.length * 16) % 160;
+      addComponentToForm(type, offset, offset);
+      renderToolPalette();
+    }
+
+    function addComponentToForm(type, left, top) {
+      pushUndoSnapshot();
+      const comp = makeComponent(type, left, top);
+      ide.components.push(comp);
+      ide.selectedId = comp.id;
+      syncPascalClassDeclarations();
+      setPascalMirror(`${comp.name}: ${comp.type}; // Dropped at Left=${comp.left}, Top=${comp.top}`);
+      logCompiler(`[Designer] Added ${comp.name}: ${comp.type}. Rename in Object Inspector using '${getCatalogSpec(type).prefix}' prefix.`, 'info');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. VCL CONTROL HTML RENDERER (DESIGN + LIVE RUNTIME)
+    // =========================================================================
+    function renderVclWidget(c, isRuntime = false) {
+      const bg = VCL_COLORS[c.color] || '#F0F0F0';
+      const fg = VCL_COLORS[c.fontColor] || '#000000';
+      const px = Math.max(10, Math.round(c.fontSize * 1.4));
+      const fCss = `font-family:Tahoma,sans-serif; font-size:${px}px; color:${fg}; font-weight:${c.fontBold ? '700' : '400'}; font-style:${c.fontItalic ? 'italic' : 'normal'}; text-decoration:${c.fontUnderline ? 'underline' : 'none'};`;
+      const dis = (isRuntime && !c.enabled) ? 'disabled' : '';
+      const op = !c.enabled ? 'opacity:0.55;' : '';
+
+      switch (c.type) {
+        case 'TLabel':
+          return `<div style="${fCss} ${op} width:100%; height:100%; display:flex; align-items:center; white-space:nowrap; overflow:hidden; background:${c.color !== 'clBtnFace' ? bg : 'transparent'};">${esc(c.caption)}</div>`;
+
+        case 'TEdit':
+        case 'TLabeledEdit':
+          if (!isRuntime) {
+            return `<div style="${fCss} ${op} width:100%; height:100%; background:${bg}; border:1px solid #7F9DB9; padding:0 5px; display:flex; align-items:center; overflow:hidden;">${esc(c.text)}</div>`;
+          }
+          return `<input id="rt_${c.name}" type="text" value="${esc(c.text)}" ${c.readOnly ? 'readonly' : ''} ${c.maxLength > 0 ? `maxlength="${c.maxLength}"` : ''} ${dis}
+            oninput="rtOnTextChange('${c.name}', this.value)"
+            style="${fCss} width:100%; height:100%; background:${bg}; border:1px solid #7F9DB9; padding:0 5px; outline:none; user-select:text;" />`;
+
+        case 'TMemo':
+        case 'TRichEdit': {
+          const body = c.lines.length > 0 ? c.lines.join('\n') : c.text;
+          if (!isRuntime) {
+            return `<div style="${fCss} ${op} width:100%; height:100%; background:${bg}; border:1px solid #7F9DB9; padding:3px 5px; white-space:pre-wrap; overflow:hidden;">${esc(body)}</div>`;
+          }
+          return `<textarea id="rt_${c.name}" ${c.readOnly ? 'readonly' : ''} ${dis}
+            oninput="rtOnMemoChange('${c.name}', this.value)"
+            style="${fCss} width:100%; height:100%; background:${bg}; border:1px solid #7F9DB9; padding:3px 5px; outline:none; resize:none; user-select:text;">${esc(body)}</textarea>`;
+        }
+
+        case 'TButton':
+        case 'TBitBtn': {
+          const checkGlyph = c.type === 'TBitBtn' ? `<span style="color:#15803D; font-weight:800; margin-right:4px;">✓</span>` : '';
+          return `<button type="button" ${dis}
+            onclick="${isRuntime ? `rtFireComponentEvent('${c.name}', 'OnClick')` : ''}"
+            style="${fCss} ${op} width:100%; height:100%; background:linear-gradient(180deg,#FAFAFA 0%,#E2E2E2 100%); border:1px solid #707070; border-radius:2px; display:flex; align-items:center; justify-content:center; padding:0 6px; cursor:pointer;">
+            ${checkGlyph}<span>${esc(c.caption)}</span>
+          </button>`;
+        }
+
+        case 'TCheckBox':
+          return `<label style="${fCss} ${op} width:100%; height:100%; display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" ${c.checked ? 'checked' : ''} ${dis} onchange="${isRuntime ? `rtOnCheck('${c.name}', this.checked)` : 'event.preventDefault()'}" />
+            <span class="truncate">${esc(c.caption)}</span>
+          </label>`;
+
+        case 'TRadioButton':
+          return `<label style="${fCss} ${op} width:100%; height:100%; display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="radio" ${c.checked ? 'checked' : ''} ${dis} onchange="${isRuntime ? `rtOnRadio('${c.name}', this.checked)` : 'event.preventDefault()'}" />
+            <span class="truncate">${esc(c.caption)}</span>
+          </label>`;
+
+        case 'TPanel':
+          return `<div onclick="${isRuntime ? `rtFireComponentEvent('${c.name}', 'OnClick')` : ''}"
+            style="${fCss} ${op} width:100%; height:100%; background:${bg}; border-top:1px solid #FFF; border-left:1px solid #FFF; border-bottom:2px solid #808080; border-right:2px solid #808080; display:flex; align-items:center; justify-content:center; padding:0 6px;">
+            ${esc(c.caption)}
+          </div>`;
+
+        case 'TRadioGroup':
+          return `<fieldset style="${fCss} ${op} width:100%; height:100%; border:1px solid #94A3B8; margin:0; padding:2px 6px; overflow:hidden;">
+            <legend style="color:#1E40AF; padding:0 3px;">${esc(c.caption)}</legend>
+            ${c.items.map((it, i) => `
+              <label style="display:flex; align-items:center; gap:4px; margin-top:2px; cursor:pointer;">
+                <input type="radio" name="rgp_${c.name}_${isRuntime ? 'rt' : 'dt'}" ${c.itemIndex === i ? 'checked' : ''} ${dis}
+                  onchange="${isRuntime ? `rtOnItemIndex('${c.name}', ${i})` : 'event.preventDefault()'}" />
+                <span class="truncate">${esc(it)}</span>
+              </label>
+            `).join('')}
+          </fieldset>`;
+
+        case 'TComboBox':
+          if (!isRuntime) {
+            const label = c.items[c.itemIndex] ?? c.text ?? '';
+            return `<div style="${fCss} ${op} width:100%; height:100%; background:${bg}; border:1px solid #7F9DB9; padding:0 4px; display:flex; align-items:center; justify-content:space-between;">
+              <span class="truncate">${esc(label)}</span>
+              <span style="background:#DCE4F2; border-left:1px solid #7F9DB9; padding:0 4px; font-size:9px;">▾</span>
+            </div>`;
+          }
+          return `<select ${dis} onchange="rtOnItemIndex('${c.name}', this.selectedIndex)" style="${fCss} width:100%; height:100%; background:${bg}; border:1px solid #7F9DB9;">
+            ${c.items.map((it, i) => `<option value="${i}" ${c.itemIndex === i ? 'selected' : ''}>${esc(it)}</option>`).join('')}
+          </select>`;
+
+        case 'TSpinEdit':
+          if (!isRuntime) {
+            return `<div style="${fCss} ${op} width:100%; height:100%; background:${bg}; border:1px solid #7F9DB9; padding:0 5px; display:flex; align-items:center; justify-content:space-between;">
+              <span>${c.value}</span>
+              <span style="font-size:7px; line-height:1; border-left:1px solid #94A3B8; padding-left:3px;">▲<br>▼</span>
+            </div>`;
+          }
+          return `<input id="rt_${c.name}" type="number" value="${c.value}" ${dis}
+            oninput="rtOnSpinChange('${c.name}', parseInt(this.value || '0', 10))"
+            style="${fCss} width:100%; height:100%; background:${bg}; border:1px solid #7F9DB9; padding:0 5px; user-select:text;" />`;
+
+        case 'TImage':
+          return `<div style="${op} width:100%; height:100%; border:1px dashed #94A3B8; padding:2px; display:flex; align-items:center; justify-content:center;">${PICTURE_SVGS[c.picture] || PICTURE_SVGS['School Crest']}</div>`;
+
+        case 'TShape': {
+          const rad = c.shape === 'stEllipse' ? '50%' : (c.shape === 'stRoundRect' ? '10px' : '0');
+          return `<div style="${op} width:100%; height:100%; background:${bg}; border:1px solid #000; border-radius:${rad};"></div>`;
+        }
+
+        case 'TProgressBar': {
+          const pct = Math.max(0, Math.min(100, (c.position / Math.max(1, c.max)) * 100));
+          return `<div style="${op} width:100%; height:100%; background:#FFF; border:1px solid #7F9DB9; padding:1px;">
+            <div style="width:${pct}%; height:100%; background:linear-gradient(180deg,#4ADE80 0%,#16A34A 100%);"></div>
+          </div>`;
+        }
+
+        default:
+          return `<div style="width:100%; height:100%; border:1px solid #64748B; background:#FFF; display:flex; align-items:center; justify-content:center;">${esc(c.name)}</div>`;
+      }
+    }
+
+    function renderFormDesigner() {
+      const f = ide.form;
+      const formEl = document.getElementById('vcl-form');
+      const clientEl = document.getElementById('vcl-form-client');
+      const capEl = document.getElementById('vcl-form-caption-text');
+
+      formEl.style.left = f.left + 'px';
+      formEl.style.top = f.top + 'px';
+      formEl.style.width = f.width + 'px';
+      formEl.style.height = f.height + 'px';
+      capEl.textContent = f.caption;
+      clientEl.style.backgroundColor = VCL_COLORS[f.color] || '#F0F0F0';
+      clientEl.className = `${ide.snapGrid ? 'vcl-grid' : 'vcl-no-grid'} relative w-full overflow-hidden`;
+
+      const gv = document.getElementById('snap-guide-v');
+      const gh = document.getElementById('snap-guide-h');
+      clientEl.innerHTML = '';
+      clientEl.appendChild(gv);
+      clientEl.appendChild(gh);
+
+      ide.components.forEach((c, idx) => {
+        const isSel = ide.selectedId === c.id;
+        const wrap = document.createElement('div');
+        wrap.style.position = 'absolute';
+        wrap.style.left = c.left + 'px';
+        wrap.style.top = c.top + 'px';
+        wrap.style.width = c.width + 'px';
+        wrap.style.height = c.height + 'px';
+        wrap.style.zIndex = 10 + idx;
+        wrap.style.cursor = 'move';
+        if (isSel) wrap.style.outline = '1px solid #2B65B0';
+        wrap.title = `${c.name}: ${c.type} (Double-click to open OnClick event)`;
+
+        wrap.onmousedown = (e) => startCompMove(e, c.id);
+        wrap.ondblclick = (e) => {
+          e.stopPropagation();
+          triggerEventHandler(c.id, 'OnClick');
+        };
+
+        wrap.innerHTML = renderVclWidget(c, false);
+
+        if (isSel) {
+          ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach(dir => {
+            const h = document.createElement('div');
+            h.className = `sel-handle ${dir}`;
+            h.onmousedown = (e) => startCompResize(e, c.id, dir);
+            wrap.appendChild(h);
+          });
+        }
+
+        clientEl.appendChild(wrap);
+      });
+    }
+
+    // =========================================================================
+    // 6. DRAGGING, RESIZING & ALIGNMENT HELPERS
+    // =========================================================================
+    let dragState = null;
+
+    function startFormMove(e) {
+      if (e.button !== 0) return;
+      selectComponent('frmMain');
+      dragState = { mode: 'formMove', sx: e.clientX, sy: e.clientY, ol: ide.form.left, ot: ide.form.top };
+    }
+
+    function startFormResize(e) {
+      e.stopPropagation();
+      selectComponent('frmMain');
+      dragState = { mode: 'formResize', sx: e.clientX, sy: e.clientY, ow: ide.form.width, oh: ide.form.height };
+    }
+
+    function startCompMove(e, id) {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      selectComponent(id);
+      const c = ide.components.find(x => x.id === id);
+      if (!c) return;
+      dragState = { mode: 'compMove', id, sx: e.clientX, sy: e.clientY, ol: c.left, ot: c.top };
+    }
+
+    function startCompResize(e, id, dir) {
+      e.stopPropagation();
+      selectComponent(id);
+      const c = ide.components.find(x => x.id === id);
+      if (!c) return;
+      dragState = { mode: 'compResize', id, dir, sx: e.clientX, sy: e.clientY, ol: c.left, ot: c.top, ow: c.width, oh: c.height };
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.sx;
+      const dy = e.clientY - dragState.sy;
+      const snap = (v) => ide.snapGrid ? Math.round(v / 8) * 8 : Math.round(v);
+
+      if (dragState.mode === 'formMove') {
+        ide.form.left = Math.max(0, snap(dragState.ol + dx));
+        ide.form.top = Math.max(0, snap(dragState.ot + dy));
+        renderFormDesigner();
+        renderObjectInspector();
+      } else if (dragState.mode === 'formResize') {
+        ide.form.width = Math.max(260, snap(dragState.ow + dx));
+        ide.form.height = Math.max(190, snap(dragState.oh + dy));
+        renderFormDesigner();
+        renderObjectInspector();
+      } else if (dragState.mode === 'compMove') {
+        const c = ide.components.find(x => x.id === dragState.id);
+        if (!c) return;
+        let nl = Math.max(0, snap(dragState.ol + dx));
+        let nt = Math.max(0, snap(dragState.ot + dy));
+
+        const gv = document.getElementById('snap-guide-v');
+        const gh = document.getElementById('snap-guide-h');
+        gv.classList.add('hidden');
+        gh.classList.add('hidden');
+
+        for (const other of ide.components) {
+          if (other.id === c.id) continue;
+          if (Math.abs(other.left - nl) <= 4) { nl = other.left; gv.style.left = nl + 'px'; gv.classList.remove('hidden'); }
+          if (Math.abs(other.top - nt) <= 4) { nt = other.top; gh.style.top = nt + 'px'; gh.classList.remove('hidden'); }
+        }
+
+        c.left = nl;
+        c.top = nt;
+        setPascalMirror(`${c.name}.Left := ${c.left}; ${c.name}.Top := ${c.top};`);
+        renderFormDesigner();
+        renderObjectInspector();
+      } else if (dragState.mode === 'compResize') {
+        const c = ide.components.find(x => x.id === dragState.id);
+        if (!c) return;
+        const d = dragState.dir;
+        if (d.includes('e')) c.width = Math.max(16, snap(dragState.ow + dx));
+        if (d.includes('s')) c.height = Math.max(14, snap(dragState.oh + dy));
+        if (d.includes('w')) {
+          const nw = Math.max(16, snap(dragState.ow - dx));
+          c.left = dragState.ol + (dragState.ow - nw);
+          c.width = nw;
+        }
+        if (d.includes('n')) {
+          const nh = Math.max(14, snap(dragState.oh - dy));
+          c.top = dragState.ot + (dragState.oh - nh);
+          c.height = nh;
+        }
+        setPascalMirror(`${c.name}.Width := ${c.width}; ${c.name}.Height := ${c.height};`);
+        renderFormDesigner();
+        renderObjectInspector();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (dragState) {
+        document.getElementById('snap-guide-v').classList.add('hidden');
+        document.getElementById('snap-guide-h').classList.add('hidden');
+        dragState = null;
+        renderDfmPreview();
+      }
+    });
+
+    function handleFormClientClick(e) {
+      if (!ide.pendingTool) {
+        if (e.target.id === 'vcl-form-client') selectComponent('frmMain');
+        return;
+      }
+      const rect = document.getElementById('vcl-form-client').getBoundingClientRect();
+      addComponentToForm(ide.pendingTool, e.clientX - rect.left, e.clientY - rect.top);
+      ide.pendingTool = null;
+      document.getElementById('placement-status').classList.add('hidden');
+      renderToolPalette();
+    }
+
+    function handleFormDrop(e) {
+      e.preventDefault();
+      const type = e.dataTransfer.getData('text/plain');
+      if (!type) return;
+      const rect = document.getElementById('vcl-form-client').getBoundingClientRect();
+      addComponentToForm(type, e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    function handleDesignerBackdropClick(e) {
+      if (e.target.id === 'pane-design') selectComponent('frmMain');
+    }
+
+    function deleteSelectedComponent() {
+      if (ide.selectedId === 'frmMain') return;
+      const idx = ide.components.findIndex(c => c.id === ide.selectedId);
+      if (idx === -1) return;
+      pushUndoSnapshot();
+      const rem = ide.components.splice(idx, 1)[0];
+      ide.selectedId = 'frmMain';
+      syncPascalClassDeclarations();
+      logCompiler(`[Designer] Deleted ${rem.name}: ${rem.type}.`, 'info');
+      renderAll();
+    }
+
+    function bringSelectedToFront() {
+      const idx = ide.components.findIndex(c => c.id === ide.selectedId);
+      if (idx === -1) return;
+      const [c] = ide.components.splice(idx, 1);
+      ide.components.push(c);
+      renderFormDesigner();
+    }
+
+    function sendSelectedToBack() {
+      const idx = ide.components.findIndex(c => c.id === ide.selectedId);
+      if (idx === -1) return;
+      const [c] = ide.components.splice(idx, 1);
+      ide.components.unshift(c);
+      renderFormDesigner();
+    }
+
+    function alignSelected(mode) {
+      if (ide.selectedId === 'frmMain') return;
+      const c = ide.components.find(x => x.id === ide.selectedId);
+      if (!c) return;
+      pushUndoSnapshot();
+      if (mode === 'left') c.left = 24;
+      if (mode === 'centerH') c.left = Math.max(0, Math.round(((ide.form.width - c.width) / 2) / 8) * 8);
+      if (mode === 'centerV') c.top = Math.max(0, Math.round(((ide.form.height - 26 - c.height) / 2) / 8) * 8);
+      setPascalMirror(`${c.name}.Left := ${c.left}; ${c.name}.Top := ${c.top};`);
+      renderAll();
+    }
+
+    // Items / Lines Modal
+    let itemsModalProp = 'items';
+    function openItemsEditor(prop) {
+      const obj = getSelectedObj();
+      itemsModalProp = prop;
+      document.getElementById('items-modal-title').textContent = `Edit ${obj.name}.${prop === 'items' ? 'Items' : 'Lines'}`;
+      document.getElementById('items-modal-ta').value = (obj[prop] || []).join('\n');
+      document.getElementById('items-modal').classList.remove('hidden');
+    }
+
+    function saveItemsModal() {
+      const obj = getSelectedObj();
+      const txt = document.getElementById('items-modal-ta').value;
+      obj[itemsModalProp] = txt === '' ? [] : txt.split('\n');
+      document.getElementById('items-modal').classList.add('hidden');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. EDITABLE SYNTAX-HIGHLIGHTED CODE EDITOR & BEGINNER LINTER
+    // =========================================================================
+    function highlightDelphi2010(code) {
+      const safe = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rx = /(\{\$.*?\}|\/\/[^\n]*|\{[\s\S]*?\}|'(?:''|[^'])*'|\b(?:unit|interface|uses|type|class|private|public|var|const|implementation|procedure|function|begin|end|if|then|else|case|of|for|to|downto|do|while|repeat|until|and|or|not|div|mod|string|integer|real|double|boolean|char|True|False)\b|\b\d+(?:\.\d+)?\b)/gi;
+
+      return safe.replace(rx, m => {
+        if (m.startsWith('{$')) return `<span class="d-dir">${m}</span>`;
+        if (m.startsWith('//') || m.startsWith('{')) return `<span class="d-com">${m}</span>`;
+        if (m.startsWith("'")) return `<span class="d-str">${m}</span>`;
+        if (/^\d/.test(m)) return `<span class="d-num">${m}</span>`;
+        return `<span class="d-kw">${m}</span>`;
+      }) + (code.endsWith('\n') ? ' ' : '');
+    }
+
+    function syncCodeEditorDisplay() {
+      const ta = document.getElementById('code-textarea');
+      const pre = document.getElementById('code-highlight-pre');
+      const gutter = document.getElementById('code-gutter');
+
+      if (ta.value !== ide.unitCode) {
+        ta.value = ide.unitCode;
+      }
+      pre.innerHTML = highlightDelphi2010(ide.unitCode);
+
+      const lines = ide.unitCode.split('\n');
+      let inImpl = false;
+      gutter.innerHTML = lines.map((ln, idx) => {
+        if (/^\s*implementation\b/i.test(ln)) inImpl = true;
+        const dot = inImpl && ln.trim() !== '' && !/^\s*(\/\/|\{|end\.|implementation)/i.test(ln);
+        return `<div><span style="color:${dot ? '#2563EB' : 'transparent'}; margin-right:3px;">•</span>${idx + 1}</div>`;
+      }).join('');
+
+      runBeginnerLinter();
+    }
+
+    function runBeginnerLinter() {
+      const bar = document.getElementById('beginner-linter-bar');
+      const msg = document.getElementById('linter-msg');
+      const implIdx = ide.unitCode.search(/\bimplementation\b/i);
+      const body = implIdx === -1 ? ide.unitCode : ide.unitCode.slice(implIdx);
+      const lines = body.split('\n');
+
+      for (let i = 0; i < lines.length; i++) {
+        const clean = stripComments(lines[i]).trim();
+        if (!clean || /^(implementation|procedure|var|begin|end|if|else|for|while|repeat|until)/i.test(clean)) continue;
+        // Common Grade 10 slip: using single '=' instead of ':=' in assignment
+        if (/^[A-Za-z0-9_.]+\s*=\s*[^=]/.test(clean) && !/^if\b/i.test(clean)) {
+          bar.style.color = '#B45309';
+          msg.textContent = `⚠ Term 1 Linter Tip: Use ':=' (not '=') when assigning a value in "${clean}"`;
+          return;
+        }
+        // Unclosed single quote on a line
+        const quotes = (clean.match(/'/g) || []).length;
+        if (quotes % 2 !== 0) {
+          bar.style.color = '#B91C1C';
+          msg.textContent = `⚠ Term 1 Linter Tip: Unclosed single quote (') in "${clean}"`;
+          return;
+        }
+      }
+
+      bar.style.color = '#15803D';
+      msg.textContent = '✓ Live Pascal Linter: No Term 1 syntax slips detected.';
+    }
+
+    function insertCodeSnippet(snippet) {
+      if (ide.centerView === 'design' || ide.centerView === 'dfm') {
+        setCenterView('code');
+      }
+      const ta = document.getElementById('code-textarea');
+      ta.focus();
+      const s = ta.selectionStart;
+      const e = ta.selectionEnd;
+      ide.unitCode = ide.unitCode.slice(0, s) + snippet + ide.unitCode.slice(e);
+      syncCodeEditorDisplay();
+      ta.setSelectionRange(s + snippet.length, s + snippet.length);
+      updateCaretPosition();
+    }
+
+    function updateCaretPosition() {
+      const ta = document.getElementById('code-textarea');
+      const sub = ta.value.slice(0, ta.selectionStart).split('\n');
+      document.getElementById('editor-caret-pos').textContent = `Ln ${sub.length}, Col ${sub[sub.length - 1].length + 1}`;
+    }
+
+    // =========================================================================
+    // 8. CENTER WORKSPACE VIEWS (DESIGN / CODE / DFM / SPLIT) & TOOLBAR
+    // =========================================================================
+    function setCenterView(view) {
+      ide.centerView = view;
+      ['design', 'code', 'dfm', 'split'].forEach(v => {
+        document.getElementById(`tab-${v}`).classList.toggle('active', v === view);
+      });
+
+      const pDesign = document.getElementById('pane-design');
+      const pCode = document.getElementById('pane-code');
+      const pDfm = document.getElementById('pane-dfm');
+      const splitBtn = document.getElementById('tb-split-btn');
+
+      pDesign.classList.toggle('hidden', view !== 'design' && view !== 'split');
+      pCode.classList.toggle('hidden', view !== 'code' && view !== 'split');
+      pDfm.classList.toggle('hidden', view !== 'dfm');
+      splitBtn.classList.toggle('active', view === 'split');
+
+      const labelMap = { design: 'Design', code: 'Code', dfm: 'DFM', split: 'Design + Code' };
+      document.getElementById('ide-title-text').textContent = `Embarcadero RAD Studio 2010 - Project1.dproj [${labelMap[view]}]`;
+
+      if (view === 'code' || view === 'split') syncCodeEditorDisplay();
+      if (view === 'dfm') renderDfmPreview();
+    }
+
+    function toggleDesignCodeF12() {
+      setCenterView(ide.centerView === 'design' ? 'code' : 'design');
+    }
+
+    function toggleSplitView() {
+      setCenterView(ide.centerView === 'split' ? 'design' : 'split');
+    }
+
+    function toggleSnapGrid() {
+      ide.snapGrid = !ide.snapGrid;
+      document.getElementById('tb-grid-btn').classList.toggle('active', ide.snapGrid);
+      renderFormDesigner();
+    }
+
+    function toggleDifficultyMode() {
+      ide.difficultyMode = ide.difficultyMode === 'easy' ? 'medium' : 'easy';
+      const btn = document.getElementById('level-toggle-btn');
+      if (ide.difficultyMode === 'easy') {
+        btn.textContent = 'Easy Mode: Guided';
+        btn.style.background = '#DCFCE7';
+        btn.style.color = '#14532D';
+        ide.spotlightOn = true;
+        setDrawerFilter('easy');
+      } else {
+        btn.textContent = 'Medium Mode: Core CAPS';
+        btn.style.background = '#DBEAFE';
+        btn.style.color = '#1E3A8A';
+        setDrawerFilter('medium');
+      }
+      updateSpotlightUI();
+    }
+
+    function toggleSpotlight() {
+      ide.spotlightOn = !ide.spotlightOn;
+      updateSpotlightUI();
+    }
+
+    // =========================================================================
+    // 13. IDE MAP & PROPERTY MATCH STEP TRAINER (2-WRONG-CLICK AUTO SPOTLIGHT)
+    // =========================================================================
+    const IDE_MAP_STEPS = [
+      {
+        id: 'oi-caption',
+        paneId: 'pane-oi',
+        prompt: 'Step 1/4: Click the pane where you change the text (Caption) shown on a button or label.',
+        twoOptionHint: 'Option A: Object Inspector (bottom-left property list)  vs.  Option B: Tool Palette (right component list).'
+      },
+      {
+        id: 'palette-edit',
+        paneId: 'pane-palette',
+        prompt: 'Step 2/4: Click the pane where you find and drag a TEdit onto the form.',
+        twoOptionHint: 'Option A: Tool Palette (right docked VCL components)  vs.  Option B: Structure View (top-left tree).'
+      },
+      {
+        id: 'design-form',
+        paneId: 'pane-design',
+        prompt: 'Step 3/4: Click the Form Designer canvas where you arrange components and set Form Caption & Color.',
+        twoOptionHint: 'Option A: Form Designer (center visual form)  vs.  Option B: Code Editor (Unit1.pas).'
+      },
+      {
+        id: 'code-editor',
+        paneId: 'pane-code',
+        prompt: 'Step 4/4: Click the Code Editor tab/pane where you write Object Pascal event code (begin ... end;).',
+        twoOptionHint: 'Option A: Code Editor (Unit1.pas)  vs.  Option B: Object Inspector (Properties).'
+      }
+    ];
+
+    const mapTrainer = {
+      active: false,
+      stepIdx: 0,
+      wrongClicks: 0,
+      lockedPaneId: null
+    };
+
+    function toggleIdeMapTrainer(forceState = null) {
+      mapTrainer.active = forceState !== null ? forceState : !mapTrainer.active;
+      mapTrainer.wrongClicks = 0;
+      mapTrainer.lockedPaneId = null;
+      document.getElementById('ide-map-bar').classList.toggle('hidden', !mapTrainer.active);
+      document.getElementById('ide-map-two-option-box').classList.add('hidden');
+      clearMapHighlights();
+      if (mapTrainer.active) renderIdeMapStep();
+    }
+
+    function clearMapHighlights() {
+      ['pane-oi', 'pane-palette', 'pane-design', 'pane-code', 'pane-structure'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('spotlight-active');
+      });
+    }
+
+    function renderIdeMapStep() {
+      const st = IDE_MAP_STEPS[mapTrainer.stepIdx];
+      document.getElementById('ide-map-step-pill').textContent = `Step ${mapTrainer.stepIdx + 1} / ${IDE_MAP_STEPS.length}`;
+      document.getElementById('ide-map-prompt').textContent = st.prompt;
+      document.getElementById('ide-map-wrong-counter').textContent = `Wrong clicks: ${mapTrainer.wrongClicks}/2`;
+      document.getElementById('ide-map-two-option-text').textContent = st.twoOptionHint;
+    }
+
+    function showTwoOptionHint() {
+      const st = IDE_MAP_STEPS[mapTrainer.stepIdx];
+      document.getElementById('ide-map-two-option-text').textContent = st.twoOptionHint;
+      document.getElementById('ide-map-two-option-box').classList.remove('hidden');
+    }
+
+    function prevIdeMapStep() {
+      mapTrainer.stepIdx = (mapTrainer.stepIdx - 1 + IDE_MAP_STEPS.length) % IDE_MAP_STEPS.length;
+      mapTrainer.wrongClicks = 0;
+      clearMapHighlights();
+      document.getElementById('ide-map-two-option-box').classList.add('hidden');
+      renderIdeMapStep();
+    }
+
+    function nextIdeMapStep() {
+      mapTrainer.stepIdx = (mapTrainer.stepIdx + 1) % IDE_MAP_STEPS.length;
+      mapTrainer.wrongClicks = 0;
+      clearMapHighlights();
+      document.getElementById('ide-map-two-option-box').classList.add('hidden');
+      renderIdeMapStep();
+    }
+
+    // Intercept pane clicks during IDE Map Trainer
+    window.addEventListener('mousedown', (e) => {
+      if (!mapTrainer.active) return;
+      if (e.target.closest('#ide-map-bar') || e.target.closest('#teacher-json-modal')) return;
+
+      const st = IDE_MAP_STEPS[mapTrainer.stepIdx];
+      const clickedPane = e.target.closest('#pane-oi, #pane-palette, #pane-design, #pane-code, #pane-structure');
+      if (!clickedPane) return;
+
+      if (clickedPane.id === st.paneId) {
+        clearMapHighlights();
+        document.getElementById('ide-map-two-option-box').classList.add('hidden');
+        logCompiler(`[IDE Map] ✓ Correct! Located ${st.paneId} for ${st.id}.`, 'ok');
+        if (mapTrainer.stepIdx < IDE_MAP_STEPS.length - 1) {
+          mapTrainer.stepIdx++;
+          mapTrainer.wrongClicks = 0;
+          renderIdeMapStep();
+        } else {
+          mapTrainer.wrongClicks = 0;
+          openShowMessage('🎉 IDE Map Complete! Now set frmMain.Caption and frmMain.Color in the Object Inspector and click Verify Task!');
+          renderIdeMapStep();
+        }
+      } else {
+        mapTrainer.wrongClicks++;
+        renderIdeMapStep();
+        logCompiler(`[IDE Map] ✗ Not ${clickedPane.id} (${mapTrainer.wrongClicks}/2 wrong clicks).`, 'warn');
+        if (mapTrainer.wrongClicks >= 2) {
+          clearMapHighlights();
+          const targetEl = document.getElementById(st.paneId);
+          if (targetEl) targetEl.classList.add('spotlight-active');
+          showTwoOptionHint();
+        }
+      }
+    }, true);
+
+    // =========================================================================
+    // 14. TEACHER ACTIVITY JSON EDITOR (CREATE, EDIT, REORDER, UPLOAD/DOWNLOAD)
+    // =========================================================================
+    let teacherActivities = [];
+    let tjSelectedIdx = 0;
+
+    function buildSerializableActivities() {
+      return CAPS_TASKS.map((t, i) => ({
+        id: `task_${i + 1}`,
+        tier: t.tier,
+        badge: t.badge,
+        title: t.title,
+        desc: t.desc,
+        hint: t.hint,
+        twoOptionHint: t.twoOptionHint || 'Option A: Object Inspector / Code Editor  vs.  Option B: Tool Palette.',
+        spotlightPane: t.spotlightPane,
+        goalType: t.goalType || 'custom_builtin',
+        goalParam: t.goalParam || '',
+        expectedValue: t.expectedValue || '',
+        builtinIndex: i
+      }));
+    }
+
+    function compileJsonActivityToTask(act) {
+      const idx = typeof act.builtinIndex === 'number' ? act.builtinIndex : -1;
+      const builtin = idx >= 0 && CAPS_TASKS[idx] ? CAPS_TASKS[idx] : null;
+      return {
+        tier: act.tier === 'medium' ? 'medium' : 'easy',
+        badge: act.badge || 'CUSTOM',
+        title: act.title || 'Untitled Activity',
+        desc: act.desc || '',
+        hint: act.hint || 'Check component properties and OnClick code.',
+        twoOptionHint: act.twoOptionHint || 'Option A: Check Object Inspector properties  vs.  Option B: Check OnClick event code.',
+        spotlightPane: act.spotlightPane || 'pane-oi',
+        spotlightText: act.desc || act.title || '',
+        goalType: act.goalType || (builtin ? 'custom_builtin' : 'component_exists'),
+        goalParam: act.goalParam || '',
+        expectedValue: act.expectedValue || '',
+        starter: builtin ? builtin.starter : () => loadBlankProject(true),
+        verify: () => {
+          if (act.goalType === 'form_props') {
+            const parts = String(act.goalParam || '').split('|');
+            const reqCap = (parts[0] || '').trim();
+            const reqCol = (parts[1] || act.expectedValue || '').trim();
+            if (reqCap && ide.form.caption.trim() !== reqCap) {
+              return { ok: false, msg: `Set frmMain.Caption to '${reqCap}' (currently '${ide.form.caption}').` };
+            }
+            if (reqCol && ide.form.color !== reqCol) {
+              return { ok: false, msg: `Set frmMain.Color to ${reqCol} (currently ${ide.form.color}).` };
+            }
+            return { ok: true, msg: `${act.badge} Passed! Form properties match lesson goal.` };
+          }
+          if (act.goalType === 'component_exists') {
+            const targetName = String(act.goalParam || '').trim();
+            const found = ide.components.find(c => c.name.toLowerCase() === targetName.toLowerCase());
+            if (!found) {
+              return { ok: false, msg: `Add or rename a component to '${targetName}' on frmMain.` };
+            }
+            return { ok: true, msg: `${act.badge} Passed! Component '${found.name}' found on frmMain.` };
+          }
+          if (act.goalType === 'event_output') {
+            const compName = String(act.goalParam || '').trim();
+            const expected = String(act.expectedValue || '').trim();
+            const btn = ide.components.find(c => c.name.toLowerCase() === compName.toLowerCase()) || ide.components.find(c => c.type === 'TButton');
+            if (!btn || !btn.events.OnClick) {
+              return { ok: false, msg: `Double-click '${compName || 'a button'}' to create its OnClick handler.` };
+            }
+            const sim = makeHeadlessSim();
+            invokeRuntimeHandler(btn.events.OnClick, sim);
+            const matchComp = sim.components.find(c => c.name.toLowerCase().startsWith('lbl') || c.type === 'TLabel');
+            const actual = matchComp ? matchComp.caption : '';
+            if (expected && !actual.includes(expected)) {
+              return { ok: false, msg: `Expected output to include '${expected}', got '${actual}'.` };
+            }
+            return { ok: true, msg: `${act.badge} Passed! Event output verified.` };
+          }
+          if (builtin && builtin.verify) {
+            return builtin.verify();
+          }
+          return { ok: true, msg: `${act.badge} Completed!` };
+        }
+      };
+    }
+
+    function openTeacherJsonEditor() {
+      if (teacherActivities.length === 0) {
+        teacherActivities = buildSerializableActivities();
+      }
+      tjSelectedIdx = Math.min(ide.currentTaskIdx, Math.max(0, teacherActivities.length - 1));
+      renderTeacherActivityList();
+      populateTeacherFormFromSelected();
+      syncFormToRawJson();
+      document.getElementById('teacher-json-modal').classList.remove('hidden');
+    }
+
+    function closeTeacherJsonEditor() {
+      document.getElementById('teacher-json-modal').classList.add('hidden');
+    }
+
+    function renderTeacherActivityList() {
+      document.getElementById('tj-count').textContent = String(teacherActivities.length);
+      const list = document.getElementById('tj-activity-list');
+      list.innerHTML = teacherActivities.map((a, i) => `
+        <div onclick="selectTeacherActivity(${i})" style="padding:5px 7px; border-radius:2px; cursor:pointer; background:${i === tjSelectedIdx ? '#1E3A8A' : '#0F172A'}; border:1px solid ${i === tjSelectedIdx ? '#60A5FA' : '#1E293B'}; display:flex; justify-content:space-between; align-items:center;">
+          <div class="truncate">
+            <span style="font-size:9px; font-weight:700; color:#93C5FD;">[${esc(a.badge || 'TASK')}]</span>
+            <span style="font-size:11px; font-weight:600; color:#F8FAFC;">${esc(a.title || 'Untitled')}</span>
+          </div>
+          <span style="font-size:9px; color:#94A3B8;">${esc(a.tier || 'easy')}</span>
+        </div>
+      `).join('');
+    }
+
+    function selectTeacherActivity(idx) {
+      tjSelectedIdx = idx;
+      renderTeacherActivityList();
+      populateTeacherFormFromSelected();
+    }
+
+    function populateTeacherFormFromSelected() {
+      const a = teacherActivities[tjSelectedIdx];
+      if (!a) return;
+      document.getElementById('tj-f-tier').value = a.tier || 'easy';
+      document.getElementById('tj-f-badge').value = a.badge || '';
+      document.getElementById('tj-f-title').value = a.title || '';
+      document.getElementById('tj-f-desc').value = a.desc || '';
+      document.getElementById('tj-f-pane').value = a.spotlightPane || 'pane-oi';
+      document.getElementById('tj-f-goal-type').value = a.goalType || 'component_exists';
+      document.getElementById('tj-f-goal-param').value = a.goalParam || '';
+      document.getElementById('tj-f-two-hint').value = a.twoOptionHint || '';
+      document.getElementById('tj-f-expected').value = a.expectedValue || '';
+    }
+
+    function syncFormToRawJson() {
+      const a = teacherActivities[tjSelectedIdx];
+      if (a) {
+        a.tier = document.getElementById('tj-f-tier').value;
+        a.badge = document.getElementById('tj-f-badge').value;
+        a.title = document.getElementById('tj-f-title').value;
+        a.desc = document.getElementById('tj-f-desc').value;
+        a.spotlightPane = document.getElementById('tj-f-pane').value;
+        a.goalType = document.getElementById('tj-f-goal-type').value;
+        a.goalParam = document.getElementById('tj-f-goal-param').value;
+        a.twoOptionHint = document.getElementById('tj-f-two-hint').value;
+        a.expectedValue = document.getElementById('tj-f-expected').value;
+      }
+      document.getElementById('tj-raw-textarea').value = JSON.stringify({
+        course: 'Grade 10 Information Technology (CAPS Term 1)',
+        activities: teacherActivities
+      }, null, 2);
+      document.getElementById('tj-json-status').textContent = '✓ Valid JSON';
+      document.getElementById('tj-json-status').style.color = '#34D399';
+      renderTeacherActivityList();
+    }
+
+    function syncRawJsonToForm() {
+      const statusEl = document.getElementById('tj-json-status');
+      try {
+        const parsed = JSON.parse(document.getElementById('tj-raw-textarea').value);
+        const arr = Array.isArray(parsed) ? parsed : parsed.activities;
+        if (!Array.isArray(arr)) throw new Error('JSON must contain an "activities" array.');
+        teacherActivities = arr;
+        if (tjSelectedIdx >= teacherActivities.length) tjSelectedIdx = Math.max(0, teacherActivities.length - 1);
+        statusEl.textContent = `✓ Valid JSON (${teacherActivities.length} activities)`;
+        statusEl.style.color = '#34D399';
+        renderTeacherActivityList();
+        populateTeacherFormFromSelected();
+      } catch (err) {
+        statusEl.textContent = `✗ ${err.message}`;
+        statusEl.style.color = '#F87171';
+      }
+    }
+
+    function addNewTeacherActivity() {
+      teacherActivities.push({
+        id: `custom_${Date.now()}`,
+        tier: 'easy',
+        badge: `LESSON ${teacherActivities.length + 1}`,
+        title: 'New CAPS Practice Task',
+        desc: 'Add a TButton named btnTest and set its Caption to Test.',
+        hint: 'Drag TButton from Tool Palette, rename to btnTest, set Caption to Test.',
+        twoOptionHint: 'Option A: Tool Palette -> TButton  vs.  Option B: Code Editor.',
+        spotlightPane: 'pane-palette',
+        goalType: 'component_exists',
+        goalParam: 'btnTest',
+        expectedValue: ''
+      });
+      tjSelectedIdx = teacherActivities.length - 1;
+      populateTeacherFormFromSelected();
+      syncFormToRawJson();
+    }
+
+    function duplicateTeacherActivity() {
+      const cur = teacherActivities[tjSelectedIdx];
+      if (!cur) return;
+      const copy = JSON.parse(JSON.stringify(cur));
+      copy.id = `copy_${Date.now()}`;
+      copy.title = `${cur.title} (Copy)`;
+      teacherActivities.splice(tjSelectedIdx + 1, 0, copy);
+      tjSelectedIdx++;
+      populateTeacherFormFromSelected();
+      syncFormToRawJson();
+    }
+
+    function moveTeacherActivity(dir) {
+      const next = tjSelectedIdx + dir;
+      if (next < 0 || next >= teacherActivities.length) return;
+      const [item] = teacherActivities.splice(tjSelectedIdx, 1);
+      teacherActivities.splice(next, 0, item);
+      tjSelectedIdx = next;
+      renderTeacherActivityList();
+      syncFormToRawJson();
+    }
+
+    function deleteTeacherActivity() {
+      if (teacherActivities.length <= 1) return;
+      teacherActivities.splice(tjSelectedIdx, 1);
+      tjSelectedIdx = Math.max(0, tjSelectedIdx - 1);
+      populateTeacherFormFromSelected();
+      syncFormToRawJson();
+    }
+
+    function loadDefaultLessonJson() {
+      teacherActivities = buildSerializableActivities();
+      tjSelectedIdx = 0;
+      populateTeacherFormFromSelected();
+      syncFormToRawJson();
+    }
+
+    function downloadLessonJson() {
+      syncFormToRawJson();
+      const blob = new Blob([document.getElementById('tj-raw-textarea').value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'grade10_it_term1_activities.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleTeacherJsonUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('tj-raw-textarea').value = String(reader.result || '');
+        syncRawJsonToForm();
+      };
+      reader.readAsText(file);
+    }
+
+    function applyTeacherJsonToSimulator() {
+      syncRawJsonToForm();
+      if (teacherActivities.length === 0) return;
+      CAPS_TASKS.length = 0;
+      teacherActivities.forEach(act => CAPS_TASKS.push(compileJsonActivityToTask(act)));
+      ide.completedTasks = new Array(CAPS_TASKS.length).fill(false);
+      ide.currentTaskIdx = Math.min(tjSelectedIdx, CAPS_TASKS.length - 1);
+      try {
+        localStorage.setItem('delphi2010_caps_activities_json', document.getElementById('tj-raw-textarea').value);
+      } catch (_) {}
+      setDrawerFilter('all');
+      loadTaskStarter(ide.currentTaskIdx);
+      closeTeacherJsonEditor();
+      logCompiler(`[Teacher JSON] Loaded ${CAPS_TASKS.length} lesson activities into the IDE.`, 'ok');
+    }
+
+    function updateSpotlightUI() {
+      const btn = document.getElementById('spotlight-toggle-btn');
+      btn.textContent = `IDE Spotlight: ${ide.spotlightOn ? 'ON' : 'OFF'}`;
+      btn.style.background = ide.spotlightOn ? '#FEF3C7' : '#E2E8F0';
+
+      // Clear previous spotlight pulses
+      ['pane-oi', 'pane-palette', 'pane-design', 'pane-code', 'tb-run-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('spotlight-active');
+      });
+
+      const task = CAPS_TASKS[ide.currentTaskIdx];
+      const tipEl = document.getElementById('spotlight-banner-tip');
+      if (ide.spotlightOn && task) {
+        tipEl.textContent = `Spotlight Tip (${task.badge}): ${task.spotlightText}`;
+        const target = document.getElementById(task.spotlightPane);
+        if (target) target.classList.add('spotlight-active');
+      } else {
+        tipEl.textContent = 'Tip: Double-click any component on frmMain to jump straight to its OnClick code.';
+      }
+    }
+
+    function logCompiler(text, level = 'info') {
+      const box = document.getElementById('compiler-messages');
+      const div = document.createElement('div');
+      div.style.color = level === 'error' ? '#B91C1C' : (level === 'warn' ? '#B45309' : (level === 'ok' ? '#15803D' : '#1E293B'));
+      if (level === 'error' || level === 'ok') div.style.fontWeight = '700';
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearCompilerMessages() {
+      document.getElementById('compiler-messages').innerHTML = '';
+    }
+
+    // =========================================================================
+    // 9. CLIENT-SIDE OBJECT PASCAL COMPILER & RUNTIME EXECUTOR (F9)
+    // =========================================================================
+    let runtime = null;
+
+    function stripComments(code) {
+      let out = '';
+      let i = 0;
+      let inStr = false;
+      while (i < code.length) {
+        const ch = code[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "'" && code[i + 1] === "'") { out += "'"; i += 2; continue; }
+          if (ch === "'") inStr = false;
+          i++;
+        } else {
+          if (ch === "'") { inStr = true; out += ch; i++; }
+          else if (ch === '/' && code[i + 1] === '/') { while (i < code.length && code[i] !== '\n') { out += ' '; i++; } }
+          else if (ch === '{') { while (i < code.length && code[i] !== '}') { out += (code[i] === '\n' ? '\n' : ' '); i++; } out += ' '; i++; }
+          else { out += ch; i++; }
+        }
+      }
+      return out;
+    }
+
+    function tokenize(code) {
+      const toks = [];
+      let i = 0;
+      const kws = new Set([
+        'var', 'const', 'begin', 'end', 'if', 'then', 'else', 'case', 'of',
+        'for', 'to', 'downto', 'do', 'while', 'repeat', 'until',
+        'and', 'or', 'not', 'div', 'mod', 'true', 'false',
+        'string', 'integer', 'real', 'double', 'boolean', 'char'
+      ]);
+
+      while (i < code.length) {
+        const ch = code[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        const off = i;
+
+        if (ch === "'") {
+          let s = '';
+          i++;
+          while (i < code.length) {
+            if (code[i] === "'" && code[i + 1] === "'") { s += "'"; i += 2; }
+            else if (code[i] === "'") { i++; break; }
+            else s += code[i++];
+          }
+          toks.push({ t: 'STR', v: s, off });
+          continue;
+        }
+
+        if (/[0-9]/.test(ch)) {
+          let n = '';
+          while (i < code.length && /[0-9]/.test(code[i])) n += code[i++];
+          if (code[i] === '.' && code[i + 1] !== '.' && /[0-9]/.test(code[i + 1])) {
+            n += '.'; i++;
+            while (i < code.length && /[0-9]/.test(code[i])) n += code[i++];
+            toks.push({ t: 'NUM', v: parseFloat(n), off });
+          } else {
+            toks.push({ t: 'NUM', v: parseInt(n, 10), off });
+          }
+          continue;
+        }
+
+        if (/[A-Za-z_]/.test(ch)) {
+          let id = '';
+          while (i < code.length && /[A-Za-z0-9_]/.test(code[i])) id += code[i++];
+          const low = id.toLowerCase();
+          if (kws.has(low)) toks.push({ t: 'KW', v: low, raw: id, off });
+          else toks.push({ t: 'ID', v: id, off });
+          continue;
+        }
+
+        const two = code.slice(i, i + 2);
+        if ([':=', '<>', '<=', '>=', '..'].includes(two)) {
+          toks.push({ t: 'SYM', v: two, off });
+          i += 2;
+          continue;
+        }
+        if ('+-*/=<>:;,.()[]'.includes(ch)) {
+          toks.push({ t: 'SYM', v: ch, off });
+          i++;
+          continue;
+        }
+        i++;
+      }
+      toks.push({ t: 'EOF', v: 'EOF', off: i });
+      return toks;
+    }
+
+    function extractProcedures(unitCode) {
+      const impl = /\bimplementation\b/i.exec(unitCode);
+      if (!impl) return {};
+      const sub = unitCode.slice(impl.index + 14);
+      const procs = {};
+      const rx = /procedure\s+T[A-Za-z0-9_]+\.([A-Za-z0-9_]+)\s*\([^)]*\)\s*;/gi;
+      let m;
+      while ((m = rx.exec(sub)) !== null) {
+        const name = m[1].toLowerCase();
+        const after = sub.slice(m.index + m[0].length);
+        procs[name] = sliceBalancedProcedureBody(after);
+      }
+      return procs;
+    }
+
+    function sliceBalancedProcedureBody(text) {
+      const beginIdx = text.search(/\bbegin\b/i);
+      if (beginIdx === -1) return '';
+      const headerVars = text.slice(0, beginIdx);
+      const fromBegin = text.slice(beginIdx);
+      const toks = tokenize(stripComments(fromBegin));
+      let depth = 0;
+      for (const tk of toks) {
+        if (tk.t === 'KW' && (tk.v === 'begin' || tk.v === 'case')) depth++;
+        else if (tk.t === 'KW' && tk.v === 'end') {
+          depth--;
+          if (depth === 0) {
+            return headerVars + '\n' + fromBegin.slice(0, tk.off + 3) + ';';
+          }
+        }
+      }
+      return headerVars + '\n' + fromBegin;
+    }
+
+    class Delphi2010Interpreter {
+      constructor(tokens, rtState) {
+        this.toks = tokens;
+        this.pos = 0;
+        this.rt = rtState;
+        this.vars = {};
+        this.varTypes = {};
+        this.consts = {};
+        this.loops = 0;
+        this.traceLog = [];
+      }
+
+      peek(o = 0) { return this.toks[this.pos + o] || { t: 'EOF', v: 'EOF' }; }
+      next(t = null, v = null) {
+        const tk = this.peek();
+        if (t && tk.t !== t) throw new Error(`Expected ${v || t}, found '${tk.raw || tk.v}'`);
+        if (v !== null && tk.v !== v) throw new Error(`Expected '${v}', found '${tk.raw || tk.v}'`);
+        this.pos++;
+        return tk;
+      }
+      match(t, v = null) {
+        const tk = this.peek();
+        if (tk.t !== t) return false;
+        if (v !== null && tk.v !== v) return false;
+        this.pos++;
+        return true;
+      }
+
+      findComp(name) {
+        const low = name.toLowerCase();
+        if (low === this.rt.form.name.toLowerCase() || low === 'self') return this.rt.form;
+        return this.rt.components.find(c => c.name.toLowerCase() === low) || null;
+      }
+
+      execute() {
+        while (this.peek().t === 'KW' && (this.peek().v === 'var' || this.peek().v === 'const')) {
+          if (this.match('KW', 'const')) {
+            while (this.peek().t === 'ID') {
+              const cn = this.next('ID').v.toLowerCase();
+              this.next('SYM', '=');
+              const cv = this.expr();
+              this.next('SYM', ';');
+              this.consts[cn] = cv;
+              this.traceLog.push(`const ${cn} = ${JSON.stringify(cv)}`);
+            }
+          } else if (this.match('KW', 'var')) {
+            while (this.peek().t === 'ID') {
+              const names = [this.next('ID').v];
+              while (this.match('SYM', ',')) names.push(this.next('ID').v);
+              this.next('SYM', ':');
+              const dtype = this.next('KW').v;
+              this.next('SYM', ';');
+              for (const nm of names) {
+                const low = nm.toLowerCase();
+                this.varTypes[low] = dtype;
+                this.vars[low] = (dtype === 'string' || dtype === 'char') ? '' : (dtype === 'boolean' ? false : 0);
+              }
+            }
+          }
+        }
+
+        this.next('KW', 'begin');
+        this.stmtList('end');
+        this.next('KW', 'end');
+        this.match('SYM', ';');
+      }
+
+      stmtList(stopKw) {
+        while (this.peek().t !== 'EOF') {
+          if (this.peek().t === 'KW' && this.peek().v === stopKw) break;
+          if (this.match('SYM', ';')) continue;
+          this.stmt();
+          this.match('SYM', ';');
+        }
+      }
+
+      stmt() {
+        const tk = this.peek();
+        if (tk.t === 'KW' && tk.v === 'begin') {
+          this.next('KW', 'begin');
+          this.stmtList('end');
+          this.next('KW', 'end');
+          return;
+        }
+        if (tk.t === 'KW' && tk.v === 'if') { this.parseIf(); return; }
+        if (tk.t === 'KW' && tk.v === 'for') { this.parseFor(); return; }
+        if (tk.t === 'KW' && tk.v === 'while') { this.parseWhile(); return; }
+        if (tk.t === 'KW' && tk.v === 'repeat') { this.parseRepeat(); return; }
+        if (tk.t === 'ID') { this.parseIdentStmt(); return; }
+        throw new Error(`Unexpected '${tk.raw || tk.v}'`);
+      }
+
+      parseIf() {
+        this.next('KW', 'if');
+        const cond = Boolean(this.expr());
+        this.next('KW', 'then');
+        if (cond) {
+          this.stmt();
+          if (this.match('KW', 'else')) this.skipStmt();
+        } else {
+          this.skipStmt();
+          if (this.match('KW', 'else')) this.stmt();
+        }
+      }
+
+      parseFor() {
+        this.next('KW', 'for');
+        const vn = this.next('ID').v.toLowerCase();
+        this.next('SYM', ':=');
+        const s = Math.trunc(Number(this.expr()));
+        const down = this.match('KW', 'downto') ? true : (this.next('KW', 'to'), false);
+        const e = Math.trunc(Number(this.expr()));
+        this.next('KW', 'do');
+        const bPos = this.pos;
+        let cur = s;
+        const ok = (x) => down ? x >= e : x <= e;
+        if (!ok(cur)) { this.skipStmt(); return; }
+        while (ok(cur)) {
+          if (++this.loops > 2000) throw new Error('Loop safety limit reached (2000 iterations)');
+          this.vars[vn] = cur;
+          this.pos = bPos;
+          this.stmt();
+          cur += down ? -1 : 1;
+        }
+      }
+
+      parseWhile() {
+        this.next('KW', 'while');
+        const cPos = this.pos;
+        let cond = Boolean(this.expr());
+        this.next('KW', 'do');
+        const bPos = this.pos;
+        if (!cond) { this.skipStmt(); return; }
+        while (cond) {
+          if (++this.loops > 2000) throw new Error('Loop safety limit reached');
+          this.pos = bPos;
+          this.stmt();
+          this.pos = cPos;
+          cond = Boolean(this.expr());
+          this.next('KW', 'do');
+        }
+        this.pos = bPos;
+        this.skipStmt();
+      }
+
+      parseRepeat() {
+        this.next('KW', 'repeat');
+        const bPos = this.pos;
+        while (true) {
+          if (++this.loops > 2000) throw new Error('Loop safety limit reached');
+          this.pos = bPos;
+          this.stmtList('until');
+          this.next('KW', 'until');
+          if (Boolean(this.expr())) break;
+        }
+      }
+
+      skipStmt() {
+        if (this.peek().t === 'KW' && this.peek().v === 'begin') {
+          this.next('KW', 'begin');
+          while (this.peek().t !== 'EOF' && !(this.peek().t === 'KW' && this.peek().v === 'end')) {
+            if (this.match('SYM', ';')) continue;
+            this.skipStmt();
+            this.match('SYM', ';');
+          }
+          this.next('KW', 'end');
+          return;
+        }
+        let d = 0;
+        while (this.peek().t !== 'EOF') {
+          const x = this.peek();
+          if (x.t === 'SYM' && x.v === '(') d++;
+          if (x.t === 'SYM' && x.v === ')') d--;
+          if (d === 0 && ((x.t === 'SYM' && x.v === ';') || (x.t === 'KW' && ['else', 'end', 'until'].includes(x.v)))) break;
+          this.pos++;
+        }
+      }
+
+      parseIdentStmt() {
+        const id = this.next('ID');
+        const low = id.v.toLowerCase();
+
+        if (this.match('SYM', '.')) {
+          const comp = this.findComp(id.v);
+          if (!comp) throw new Error(`Undeclared component '${id.v}'`);
+          const prop = this.next('ID').v.toLowerCase();
+
+          if (prop === 'font' && this.match('SYM', '.')) {
+            const sub = this.next('ID').v.toLowerCase();
+            this.next('SYM', ':=');
+            const val = this.expr();
+            if (sub === 'color') comp.fontColor = String(val);
+            if (sub === 'size') comp.fontSize = Math.trunc(Number(val));
+            this.traceLog.push(`${comp.name}.Font.${sub} := ${val}`);
+            return;
+          }
+
+          if ((prop === 'lines' || prop === 'items') && this.match('SYM', '.')) {
+            const m = this.next('ID').v.toLowerCase();
+            if (m === 'add') {
+              this.next('SYM', '(');
+              const val = String(this.expr());
+              this.next('SYM', ')');
+              if (prop === 'lines') { comp.lines.push(val); comp.text = comp.lines.join('\n'); }
+              else comp.items.push(val);
+              this.traceLog.push(`${comp.name}.${prop}.Add('${val}')`);
+              return;
+            }
+            if (m === 'clear') {
+              if (prop === 'lines') { comp.lines = []; comp.text = ''; }
+              else { comp.items = []; comp.itemIndex = -1; }
+              return;
+            }
+          }
+
+          if (prop === 'clear' || prop === 'setfocus') {
+            this.match('SYM', '('); this.match('SYM', ')');
+            if (prop === 'clear') { comp.text = ''; comp.lines = []; }
+            return;
+          }
+
+          this.next('SYM', ':=');
+          const val = this.expr();
+          if (prop === 'caption') {
+            if (typeof val === 'number') throw new Error(`Type mismatch: Cannot assign number (${val}) directly to ${comp.name}.Caption. Wrap with IntToStr(...) or FloatToStr(...)!`);
+            comp.caption = String(val);
+          } else if (prop === 'text') {
+            comp.text = String(val);
+            if (comp.type === 'TMemo' || comp.type === 'TRichEdit') comp.lines = comp.text.split('\n');
+          } else if (prop === 'color') comp.color = String(val);
+          else if (prop === 'value') comp.value = Math.trunc(Number(val));
+          else if (prop === 'checked') comp.checked = Boolean(val);
+          else if (prop === 'itemindex') comp.itemIndex = Math.trunc(Number(val));
+          else if (prop === 'enabled') comp.enabled = Boolean(val);
+          else if (prop === 'visible') comp.visible = Boolean(val);
+          else if (prop === 'position') comp.position = Math.trunc(Number(val));
+          else throw new Error(`Unknown property '${id.v}.${prop}'`);
+
+          this.traceLog.push(`${comp.name}.${prop} := ${JSON.stringify(val)}`);
+          return;
+        }
+
+        if (low === 'showmessage') {
+          this.next('SYM', '(');
+          const msg = this.expr();
+          this.next('SYM', ')');
+          this.traceLog.push(`ShowMessage('${msg}')`);
+          if (!this.rt.headless) openShowMessage(msg);
+          return;
+        }
+
+        if (low === 'randomize') {
+          this.match('SYM', '('); this.match('SYM', ')');
+          return;
+        }
+
+        if (low === 'inc' || low === 'dec') {
+          this.next('SYM', '(');
+          const vn = this.next('ID').v.toLowerCase();
+          let step = 1;
+          if (this.match('SYM', ',')) step = Math.trunc(Number(this.expr()));
+          this.next('SYM', ')');
+          this.vars[vn] = (this.vars[vn] || 0) + (low === 'inc' ? step : -step);
+          this.traceLog.push(`${vn} := ${this.vars[vn]}`);
+          return;
+        }
+
+        this.next('SYM', ':=');
+        const val = this.expr();
+        if (this.vars[low] === undefined) throw new Error(`Undeclared variable '${id.v}'. Declare it under 'var' first.`);
+        const expectedType = this.varTypes[low];
+        if ((expectedType === 'integer' || expectedType === 'real' || expectedType === 'double') && typeof val === 'string') {
+          throw new Error(`Type mismatch: Cannot assign String '${val}' to ${expectedType} variable '${id.v}'. Use StrToInt or StrToFloat!`);
+        }
+        this.vars[low] = expectedType === 'integer' ? Math.trunc(Number(val)) : val;
+        this.traceLog.push(`${id.v} := ${JSON.stringify(this.vars[low])}`);
+      }
+
+      expr() { return this.orExpr(); }
+      orExpr() {
+        let l = this.andExpr();
+        while (this.match('KW', 'or')) l = Boolean(l) || Boolean(this.andExpr());
+        return l;
+      }
+      andExpr() {
+        let l = this.relExpr();
+        while (this.match('KW', 'and')) l = Boolean(l) && Boolean(this.relExpr());
+        return l;
+      }
+      relExpr() {
+        let l = this.addExpr();
+        const tk = this.peek();
+        if (tk.t === 'SYM' && ['=', '<>', '<', '>', '<=', '>='].includes(tk.v)) {
+          const op = this.next().v;
+          const r = this.addExpr();
+          if (op === '=') return l === r;
+          if (op === '<>') return l !== r;
+          if (op === '<') return l < r;
+          if (op === '>') return l > r;
+          if (op === '<=') return l <= r;
+          if (op === '>=') return l >= r;
+        }
+        return l;
+      }
+      addExpr() {
+        let l = this.mulExpr();
+        while (this.peek().t === 'SYM' && ['+', '-'].includes(this.peek().v)) {
+          const op = this.next().v;
+          const r = this.mulExpr();
+          l = op === '+'
+            ? ((typeof l === 'string' || typeof r === 'string') ? String(l) + String(r) : l + r)
+            : (l - r);
+        }
+        return l;
+      }
+      mulExpr() {
+        let l = this.unaryExpr();
+        while (true) {
+          const tk = this.peek();
+          if (tk.t === 'SYM' && ['*', '/'].includes(tk.v)) {
+            const op = this.next().v;
+            const r = this.unaryExpr();
+            l = op === '*' ? l * r : l / r;
+          } else if (tk.t === 'KW' && ['div', 'mod'].includes(tk.v)) {
+            const op = this.next().v;
+            const r = this.unaryExpr();
+            if (r === 0) throw new Error('EDivByZero: Division by zero');
+            l = op === 'div' ? Math.trunc(l / r) : (l % r);
+          } else break;
+        }
+        return l;
+      }
+      unaryExpr() {
+        if (this.match('KW', 'not')) return !Boolean(this.unaryExpr());
+        if (this.match('SYM', '-')) return -Number(this.unaryExpr());
+        return this.primaryExpr();
+      }
+      primaryExpr() {
+        const tk = this.peek();
+        if (tk.t === 'NUM' || tk.t === 'STR') { this.next(); return tk.v; }
+        if (tk.t === 'KW' && (tk.v === 'true' || tk.v === 'false')) { this.next(); return tk.v === 'true'; }
+        if (this.match('SYM', '(')) { const v = this.expr(); this.next('SYM', ')'); return v; }
+
+        if (tk.t === 'ID') {
+          const id = this.next('ID');
+          const low = id.v.toLowerCase();
+
+          if (VCL_COLORS[id.v]) return id.v;
+          if (['ffcurrency', 'fffixed', 'ffgeneral'].includes(low)) return low;
+          if (this.consts[low] !== undefined) return this.consts[low];
+
+          if (this.match('SYM', '.')) {
+            const comp = this.findComp(id.v);
+            if (!comp) throw new Error(`Undeclared component '${id.v}'`);
+            const prop = this.next('ID').v.toLowerCase();
+            if (prop === 'caption') return comp.caption;
+            if (prop === 'text') return comp.text;
+            if (prop === 'value') return comp.value;
+            if (prop === 'checked') return comp.checked;
+            if (prop === 'itemindex') return comp.itemIndex;
+            if (prop === 'color') return comp.color;
+            if (prop === 'items' && this.match('SYM', '[')) {
+              const idx = Math.trunc(Number(this.expr()));
+              this.next('SYM', ']');
+              return comp.items[idx] ?? '';
+            }
+            throw new Error(`Unknown property '${id.v}.${prop}'`);
+          }
+
+          if (this.match('SYM', '(')) {
+            const args = [];
+            if (this.peek().v !== ')') {
+              args.push(this.expr());
+              while (this.match('SYM', ',')) args.push(this.expr());
+            }
+            this.next('SYM', ')');
+            switch (low) {
+              case 'strtoint': {
+                const s = String(args[0] ?? '').trim();
+                if (!/^-?\d+$/.test(s)) throw new Error(`EConvertError: '${s}' is not a valid Integer.`);
+                return parseInt(s, 10);
+              }
+              case 'strtofloat': {
+                const s = String(args[0] ?? '').trim().replace(',', '.');
+                if (s === '' || isNaN(Number(s))) throw new Error(`EConvertError: '${s}' is not a valid Real number.`);
+                return parseFloat(s);
+              }
+              case 'inttostr': return String(Math.trunc(Number(args[0])));
+              case 'floattostr': return String(Number(args[0]));
+              case 'floattostrf': {
+                const n = Number(args[0]);
+                const fmt = String(args[1] || '').toLowerCase();
+                const dec = args[3] !== undefined ? Math.trunc(Number(args[3])) : 2;
+                return fmt === 'ffcurrency' ? 'R' + n.toFixed(dec) : n.toFixed(dec);
+              }
+              case 'booltostr': return Boolean(args[0]) ? 'True' : 'False';
+              case 'uppercase': return String(args[0] ?? '').toUpperCase();
+              case 'lowercase': return String(args[0] ?? '').toLowerCase();
+              case 'upcase': return String(args[0] ?? '').charAt(0).toUpperCase();
+              case 'length': return String(args[0] ?? '').length;
+              case 'copy': return String(args[0] ?? '').substr(Math.max(1, Math.trunc(Number(args[1]))) - 1, Math.max(0, Math.trunc(Number(args[2]))));
+              case 'pos': { const p = String(args[1] ?? '').indexOf(String(args[0] ?? '')); return p === -1 ? 0 : p + 1; }
+              case 'round': return Math.round(Number(args[0]));
+              case 'trunc': return Math.trunc(Number(args[0]));
+              case 'random': return args.length === 0 ? Math.random() : Math.floor(Math.random() * Math.trunc(Number(args[0])));
+              case 'inputbox': return window.prompt(`${args[0]}\n${args[1]}`, String(args[2] ?? '')) ?? String(args[2] ?? '');
+              default: throw new Error(`Unknown function '${id.v}'`);
+            }
+          }
+
+          if (this.vars[low] !== undefined) return this.vars[low];
+          throw new Error(`Undeclared identifier '${id.v}'`);
+        }
+
+        throw new Error(`Syntax error near '${tk.raw || tk.v}'`);
+      }
+    }
+
+    // =========================================================================
+    // 10. RUN / COMPILE & RUNTIME INTERACTION
+    // =========================================================================
+    function syntaxCheckCtrlF9() {
+      clearCompilerMessages();
+      try {
+        const procs = extractProcedures(ide.unitCode);
+        for (const [pName, body] of Object.entries(procs)) {
+          if (body.trim()) {
+            const toks = tokenize(stripComments(body));
+            if (toks.length === 0) throw new Error(`Empty procedure body in ${pName}`);
+          }
+        }
+        logCompiler(`[DCC32 Hint] Success: 0 errors, 0 warnings - Project1.exe compiled (${Object.keys(procs).length} event handler(s)).`, 'ok');
+        return true;
+      } catch (err) {
+        logCompiler(`[DCC32 Error] Unit1.pas: ${err.message}`, 'error');
+        if (ide.centerView === 'design' || ide.centerView === 'dfm') setCenterView('code');
+        return false;
+      }
+    }
+
+    function runProjectF9() {
+      if (!syntaxCheckCtrlF9()) return;
+
+      runtime = {
+        headless: false,
+        form: JSON.parse(JSON.stringify(ide.form)),
+        components: JSON.parse(JSON.stringify(ide.components)),
+        procs: extractProcedures(ide.unitCode)
+      };
+
+      const frame = document.getElementById('rt-window-frame');
+      const client = document.getElementById('rt-form-client');
+      frame.style.width = runtime.form.width + 'px';
+      client.style.width = runtime.form.width + 'px';
+      client.style.height = (runtime.form.height - 26) + 'px';
+
+      document.getElementById('rt-trace-list').innerHTML = `<div style="color:#64748B;">Application started. Click any button on <strong>${esc(runtime.form.caption)}</strong> to trace variables...</div>`;
+      renderRuntimeForm();
+      document.getElementById('runtime-modal').classList.remove('hidden');
+
+      if (runtime.form.events.OnCreate) {
+        invokeRuntimeHandler(runtime.form.events.OnCreate);
+      }
+    }
+
+    function stopRuntimeCtrlF2() {
+      document.getElementById('runtime-modal').classList.add('hidden');
+      runtime = null;
+      logCompiler('[Debugger] Project1.exe terminated.', 'info');
+    }
+
+    function renderRuntimeForm() {
+      if (!runtime) return;
+      document.getElementById('rt-form-caption').textContent = runtime.form.caption;
+      const client = document.getElementById('rt-form-client');
+      client.style.backgroundColor = VCL_COLORS[runtime.form.color] || '#F0F0F0';
+
+      client.innerHTML = runtime.components.map((c, i) => {
+        if (!c.visible) return '';
+        return `<div style="position:absolute; left:${c.left}px; top:${c.top}px; width:${c.width}px; height:${c.height}px; z-index:${10 + i};">
+          ${renderVclWidget(c, true)}
+        </div>`;
+      }).join('');
+    }
+
+    function rtOnTextChange(name, val) {
+      const c = runtime.components.find(x => x.name === name);
+      if (c) c.text = val;
+    }
+    function rtOnMemoChange(name, val) {
+      const c = runtime.components.find(x => x.name === name);
+      if (c) { c.text = val; c.lines = val.split('\n'); }
+    }
+    function rtOnCheck(name, chk) {
+      const c = runtime.components.find(x => x.name === name);
+      if (c) { c.checked = chk; if (c.events.OnClick) invokeRuntimeHandler(c.events.OnClick); }
+    }
+    function rtOnRadio(name, chk) {
+      runtime.components.forEach(x => { if (x.type === 'TRadioButton') x.checked = false; });
+      const c = runtime.components.find(x => x.name === name);
+      if (c) { c.checked = chk; if (c.events.OnClick) invokeRuntimeHandler(c.events.OnClick); }
+      renderRuntimeForm();
+    }
+    function rtOnItemIndex(name, idx) {
+      const c = runtime.components.find(x => x.name === name);
+      if (c) { c.itemIndex = idx; if (c.events.OnClick) invokeRuntimeHandler(c.events.OnClick); }
+    }
+    function rtOnSpinChange(name, val) {
+      const c = runtime.components.find(x => x.name === name);
+      if (c) c.value = val;
+    }
+    function rtFireComponentEvent(name, evName) {
+      const c = runtime.components.find(x => x.name === name);
+      if (c && c.events[evName]) invokeRuntimeHandler(c.events[evName]);
+    }
+
+    function invokeRuntimeHandler(handlerName, customState = null) {
+      const state = customState || runtime;
+      if (!state) return;
+      const body = state.procs[handlerName.toLowerCase()];
+      if (!body) return;
+
+      try {
+        const toks = tokenize(stripComments(body));
+        const interp = new Delphi2010Interpreter(toks, state);
+        interp.execute();
+        if (!state.headless) {
+          renderRuntimeForm();
+          updateRuntimeTracePanel(handlerName, interp);
+        }
+        return interp;
+      } catch (err) {
+        if (!state.headless) {
+          logCompiler(`[Runtime Error in ${handlerName}] ${err.message}`, 'error');
+          openShowMessage(`Runtime Error in ${handlerName}:\n\n${err.message}`);
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    function updateRuntimeTracePanel(handlerName, interp) {
+      const box = document.getElementById('rt-trace-list');
+      const varKeys = Object.keys(interp.vars);
+      let html = `<div style="font-weight:700; color:#1E3A8A; margin-bottom:4px;">Executed: ${esc(handlerName)}</div>`;
+
+      if (varKeys.length > 0) {
+        html += `<div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:5px; margin-bottom:6px;">
+          <div style="font-weight:700; font-size:10px; color:#1D4ED8; margin-bottom:2px;">Local Variables (Memory):</div>
+          ${varKeys.map(k => `<div><strong>${esc(k)}</strong> = <span style="color:#047857;">${esc(JSON.stringify(interp.vars[k]))}</span></div>`).join('')}
+        </div>`;
+      }
+
+      if (interp.traceLog.length > 0) {
+        html += `<div style="font-weight:700; font-size:10px; color:#334155; margin-bottom:2px;">Step-by-Step Execution:</div>`;
+        html += interp.traceLog.map(step => `<div style="border-bottom:1px solid #F1F5F9; padding:2px 0; color:#0F172A;">▸ ${esc(step)}</div>`).join('');
+      }
+      box.innerHTML = html;
+    }
+
+    function openShowMessage(msg) {
+      document.getElementById('showmessage-body').textContent = String(msg);
+      document.getElementById('showmessage-modal').classList.remove('hidden');
+    }
+    function closeShowMessage() {
+      document.getElementById('showmessage-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 11. GRADE 10 CAPS TERM 1 CURRICULUM (10 SCAFFOLDED TASKS: 5 EASY + 5 MEDIUM)
+    // =========================================================================
+    const CAPS_TASKS = [
+      // ---------------------- EASY TIER (1 - 5) ----------------------
+      {
+        tier: 'easy',
+        badge: 'EASY 1',
+        title: 'IDE Map & Form Makeover',
+        spotlightPane: 'pane-oi',
+        spotlightText: 'Select frmMain, then set Caption = "My First Delphi App" and Color = clSkyBlue in the Object Inspector.',
+        desc: 'Practice navigating the Object Inspector: select frmMain and set its Caption to "My First Delphi App" and its Color to clSkyBlue.',
+        hint: 'Click on the blank form (frmMain), look at the Object Inspector on the bottom-left, type My First Delphi App next to Caption, and pick clSkyBlue from the Color dropdown.',
+        starter: () => {
+          loadBlankProject(true);
+        },
+        verify: () => {
+          if (ide.form.caption.trim() !== 'My First Delphi App') {
+            return { ok: false, msg: `Set frmMain.Caption to 'My First Delphi App' (currently '${ide.form.caption}').` };
+          }
+          if (ide.form.color !== 'clSkyBlue') {
+            return { ok: false, msg: `Set frmMain.Color to clSkyBlue (currently ${ide.form.color}).` };
+          }
+          return { ok: true, msg: 'Easy 1 Passed! You mastered setting Form properties in the Object Inspector.' };
+        }
+      },
+      {
+        tier: 'easy',
+        badge: 'EASY 2',
+        title: 'Hungarian Prefix Rename Drill',
+        spotlightPane: 'pane-structure',
+        spotlightText: 'Click Button1, Label1, and Edit1 in Structure/Form and rename them to btnWelcome, lblMessage, and edtName.',
+        desc: 'Rename the 3 poorly named starter components using Grade 10 CAPS prefixes: Button1 → btnWelcome, Label1 → lblMessage, and Edit1 → edtName.',
+        hint: 'Select each component on the form, click the Name row at the top of the Object Inspector, and replace Button1 with btnWelcome, Label1 with lblMessage, and Edit1 with edtName.',
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'CAPS Prefix Drill', left: 12, top: 8, width: 480, height: 320, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TLabel', 32, 32, { name: 'Label1', caption: 'Enter your name:' }),
+            makeComponent('TEdit', 32, 64, { name: 'Edit1', text: '' }),
+            makeComponent('TButton', 32, 104, { name: 'Button1', caption: 'Welcome' })
+          ];
+          ide.selectedId = ide.components[0].id;
+          ide.unitCode = generateDefaultUnitCode();
+        },
+        verify: () => {
+          const hasBtn = ide.components.some(c => c.type === 'TButton' && c.name === 'btnWelcome');
+          const hasLbl = ide.components.some(c => c.type === 'TLabel' && c.name === 'lblMessage');
+          const hasEdt = ide.components.some(c => c.type === 'TEdit' && c.name === 'edtName');
+          if (!hasBtn) return { ok: false, msg: 'Rename the TButton Name property to btnWelcome.' };
+          if (!hasLbl) return { ok: false, msg: 'Rename the TLabel Name property to lblMessage.' };
+          if (!hasEdt) return { ok: false, msg: 'Rename the TEdit Name property to edtName.' };
+          return { ok: true, msg: 'Easy 2 Passed! All 3 components follow CAPS Hungarian notation.' };
+        }
+      },
+      {
+        tier: 'easy',
+        badge: 'EASY 3',
+        title: 'One-Line Welcome Message',
+        spotlightPane: 'pane-design',
+        spotlightText: 'Double-click btnHello on the form to open btnHelloClick, then type: lblGreeting.Caption := \'Welcome to Grade 10 IT!\';',
+        desc: 'Double-click btnHello on the form to open its OnClick event handler and write one Pascal line setting lblGreeting.Caption := \'Welcome to Grade 10 IT!\';',
+        hint: "Double-click the 'Say Hello' button, then between begin and end; type:  lblGreeting.Caption := 'Welcome to Grade 10 IT!';",
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'Welcome App', left: 12, top: 8, width: 480, height: 320, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TButton', 32, 32, { name: 'btnHello', caption: 'Say Hello', width: 112 }),
+            makeComponent('TLabel', 32, 80, { name: 'lblGreeting', caption: '(Waiting for click...)', fontSize: 11, fontBold: true, fontColor: 'clNavy', width: 260, height: 24 })
+          ];
+          ide.selectedId = ide.components[0].id;
+          ide.unitCode = generateDefaultUnitCode();
+        },
+        verify: () => {
+          const btn = ide.components.find(c => c.name === 'btnHello');
+          const lbl = ide.components.find(c => c.name === 'lblGreeting');
+          if (!btn || !lbl) return { ok: false, msg: 'Keep btnHello and lblGreeting on the form (click Load Starter).' };
+          if (!btn.events.OnClick) return { ok: false, msg: 'Double-click btnHello to generate btnHelloClick.' };
+          const sim = makeHeadlessSim();
+          invokeRuntimeHandler(btn.events.OnClick, sim);
+          const out = sim.components.find(c => c.name === 'lblGreeting').caption;
+          if (out !== 'Welcome to Grade 10 IT!') {
+            return { ok: false, msg: `Expected lblGreeting.Caption = 'Welcome to Grade 10 IT!', got '${out}'.` };
+          }
+          return { ok: true, msg: 'Easy 3 Passed! Your first Delphi OnClick event handler works!' };
+        }
+      },
+      {
+        tier: 'easy',
+        badge: 'EASY 4',
+        title: 'Spot-the-Slip Syntax Fix',
+        spotlightPane: 'pane-code',
+        spotlightText: 'Switch to Code view, fix the two Term 1 syntax slips (= instead of :=, and missing single quotes around text), then press F9.',
+        desc: 'The starter code in btnFixClick has 2 deliberate Grade 10 syntax mistakes (= instead of := and missing single quotes around string text). Fix both and verify!',
+        hint: "Change 'lblStatus.Caption = System Ready;' to 'lblStatus.Caption := ''System Ready'';' (with single quotes around System Ready and := for assignment).",
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'Spot the Syntax Slip', left: 12, top: 8, width: 480, height: 320, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TButton', 32, 32, { name: 'btnFix', caption: 'Run Fixed Code', width: 120, events: { OnClick: 'btnFixClick', OnDblClick: '', OnChange: '', OnEnter: '' } }),
+            makeComponent('TLabel', 32, 80, { name: 'lblStatus', caption: 'Broken...', fontSize: 11, fontBold: true, width: 220 })
+          ];
+          ide.selectedId = ide.components[0].id;
+          ide.unitCode = `unit Unit1;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, StdCtrls, ExtCtrls, ComCtrls, Spin, Buttons;
+
+type
+  TfrmMain = class(TForm)
+    btnFix: TButton;
+    lblStatus: TLabel;
+    procedure btnFixClick(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmMain: TfrmMain;
+
+implementation
+
+{$R *.dfm}
+
+procedure TfrmMain.btnFixClick(Sender: TObject);
+begin
+  // Fix the two Term 1 slips on the line below:
+  lblStatus.Caption = System Ready;
+end;
+
+end.`;
+          setCenterView('code');
+        },
+        verify: () => {
+          const btn = ide.components.find(c => c.name === 'btnFix');
+          if (!btn || !btn.events.OnClick) return { ok: false, msg: 'Click Load Starter Form to load the Spot-the-Slip code.' };
+          try {
+            const sim = makeHeadlessSim();
+            invokeRuntimeHandler(btn.events.OnClick, sim);
+            const out = sim.components.find(c => c.name === 'lblStatus').caption;
+            if (out.trim() !== 'System Ready') {
+              return { ok: false, msg: `Expected lblStatus.Caption to become 'System Ready', got '${out}'.` };
+            }
+            return { ok: true, msg: 'Easy 4 Passed! You spotted and fixed := and single quotes!' };
+          } catch (e) {
+            return { ok: false, msg: `Compiler/Runtime error: ${e.message}` };
+          }
+        }
+      },
+      {
+        tier: 'easy',
+        badge: 'EASY 5',
+        title: 'Two-Glass Variable Swap',
+        spotlightPane: 'pane-code',
+        spotlightText: 'Complete line 3 of the swap in btnSwapClick (iB := iTemp;) so iA (10) and iB (25) trade places cleanly.',
+        desc: 'In btnSwapClick, iA starts at 10 and iB starts at 25. Complete the 3rd assignment line using iTemp so iA becomes 25 and iB becomes 10.',
+        hint: 'Line 1 saves iA into iTemp (iTemp := iA;). Line 2 copies iB into iA (iA := iB;). Line 3 must copy iTemp into iB:  iB := iTemp;',
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'Two-Glass Variable Swap', left: 12, top: 8, width: 480, height: 320, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TButton', 32, 32, { name: 'btnSwap', caption: 'Swap iA & iB', width: 112, events: { OnClick: 'btnSwapClick', OnDblClick: '', OnChange: '', OnEnter: '' } }),
+            makeComponent('TLabel', 32, 80, { name: 'lblSwapped', caption: 'iA = 10, iB = 25', fontSize: 11, fontBold: true, width: 240 })
+          ];
+          ide.selectedId = ide.components[0].id;
+          ide.unitCode = `unit Unit1;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, StdCtrls, ExtCtrls, ComCtrls, Spin, Buttons;
+
+type
+  TfrmMain = class(TForm)
+    btnSwap: TButton;
+    lblSwapped: TLabel;
+    procedure btnSwapClick(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  frmMain: TfrmMain;
+
+implementation
+
+{$R *.dfm}
+
+procedure TfrmMain.btnSwapClick(Sender: TObject);
+var
+  iA, iB, iTemp: integer;
+begin
+  iA := 10;
+  iB := 25;
+  iTemp := iA;
+  iA := iB;
+  // Type the 3rd swap line below so iB gets iTemp:
+  
+  lblSwapped.Caption := 'iA = ' + IntToStr(iA) + ', iB = ' + IntToStr(iB);
+end;
+
+end.`;
+          setCenterView('code');
+        },
+        verify: () => {
+          const btn = ide.components.find(c => c.name === 'btnSwap');
+          if (!btn || !btn.events.OnClick) return { ok: false, msg: 'Click Load Starter Form for Easy 5.' };
+          const sim = makeHeadlessSim();
+          const interp = invokeRuntimeHandler(btn.events.OnClick, sim);
+          if (interp.vars.ia !== 25 || interp.vars.ib !== 10) {
+            return { ok: false, msg: `After swap, expected iA = 25 and iB = 10 (got iA=${interp.vars.ia}, iB=${interp.vars.ib}). Add iB := iTemp;` };
+          }
+          return { ok: true, msg: 'Easy 5 Passed! Easy Tier complete — ready for Medium Core CAPS tasks!' };
+        }
+      },
+
+      // ---------------------- MEDIUM TIER (6 - 10) ----------------------
+      {
+        tier: 'medium',
+        badge: 'MEDIUM 1',
+        title: 'Personalized Greeting & String Joiner',
+        spotlightPane: 'pane-palette',
+        spotlightText: 'Ensure edtFirstName (TEdit), btnGreet (TButton), and lblOutput (TLabel) exist, then concatenate \'Sawubona, \' + sName + \'!\'.',
+        desc: 'Place edtFirstName (TEdit), btnGreet (TButton), and lblOutput (TLabel). In btnGreetClick, read edtFirstName.Text into a string variable sName and display \'Sawubona, \' + sName + \'!\' in lblOutput.Caption.',
+        hint: "var sName: string; begin sName := edtFirstName.Text; lblOutput.Caption := 'Sawubona, ' + sName + '!'; end;",
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'Sawubona Greeting App', left: 12, top: 8, width: 480, height: 320, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TLabel', 24, 24, { name: 'lblPrompt', caption: 'First Name:' }),
+            makeComponent('TEdit', 112, 20, { name: 'edtFirstName', text: 'Sipho' }),
+            makeComponent('TButton', 24, 56, { name: 'btnGreet', caption: 'Greet Learner', width: 112 }),
+            makeComponent('TLabel', 24, 104, { name: 'lblOutput', caption: '', fontSize: 11, fontBold: true, fontColor: 'clNavy', width: 280 })
+          ];
+          ide.selectedId = ide.components[2].id;
+          ide.unitCode = generateDefaultUnitCode();
+        },
+        verify: () => {
+          const edt = ide.components.find(c => c.name === 'edtFirstName' && c.type === 'TEdit');
+          const btn = ide.components.find(c => c.name === 'btnGreet' && c.type === 'TButton');
+          const lbl = ide.components.find(c => c.name === 'lblOutput' && c.type === 'TLabel');
+          if (!edt || !btn || !lbl) return { ok: false, msg: 'Ensure edtFirstName (TEdit), btnGreet (TButton), and lblOutput (TLabel) exist on frmMain.' };
+          if (!btn.events.OnClick) return { ok: false, msg: 'Double-click btnGreet to create its OnClick event handler.' };
+          const sim = makeHeadlessSim();
+          sim.components.find(c => c.name === 'edtFirstName').text = 'Amahle';
+          invokeRuntimeHandler(btn.events.OnClick, sim);
+          const out = sim.components.find(c => c.name === 'lblOutput').caption;
+          if (out !== 'Sawubona, Amahle!') {
+            return { ok: false, msg: `When edtFirstName.Text = 'Amahle', expected 'Sawubona, Amahle!', got '${out}'.` };
+          }
+          return { ok: true, msg: 'Medium 1 Passed! String input and concatenation mastered!' };
+        }
+      },
+      {
+        tier: 'medium',
+        badge: 'MEDIUM 2',
+        title: 'Tuckshop Item Total Calculator',
+        spotlightPane: 'pane-code',
+        spotlightText: 'Convert edtPrice.Text with StrToFloat and edtQty.Text with StrToInt, multiply, and format with FloatToStrF(..., ffCurrency, 8, 2).',
+        desc: 'Use edtPrice (Real) and edtQty (Integer) with btnCalc to compute rTotal := rPrice * iQty and display the currency total in lblTotal.Caption.',
+        hint: "rPrice := StrToFloat(edtPrice.Text); iQty := StrToInt(edtQty.Text); rTotal := rPrice * iQty; lblTotal.Caption := FloatToStrF(rTotal, ffCurrency, 8, 2);",
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'Tuckshop Calculator', left: 12, top: 8, width: 480, height: 320, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TLabel', 24, 24, { name: 'lblPrice', caption: 'Item Price (R):' }),
+            makeComponent('TEdit', 128, 20, { name: 'edtPrice', text: '14.50', width: 88 }),
+            makeComponent('TLabel', 24, 56, { name: 'lblQty', caption: 'Quantity:' }),
+            makeComponent('TEdit', 128, 52, { name: 'edtQty', text: '3', width: 88 }),
+            makeComponent('TButton', 24, 88, { name: 'btnCalc', caption: 'Calculate Total', width: 120 }),
+            makeComponent('TLabel', 24, 132, { name: 'lblTotal', caption: 'R0.00', fontSize: 12, fontBold: true, fontColor: 'clGreen', width: 220 })
+          ];
+          ide.selectedId = ide.components[4].id;
+          ide.unitCode = generateDefaultUnitCode();
+        },
+        verify: () => {
+          const btn = ide.components.find(c => c.name === 'btnCalc');
+          const lbl = ide.components.find(c => c.name === 'lblTotal');
+          if (!btn || !lbl || !btn.events.OnClick) return { ok: false, msg: 'Load starter and double-click btnCalc to write the calculation.' };
+          const sim = makeHeadlessSim();
+          sim.components.find(c => c.name === 'edtPrice').text = '12.50';
+          sim.components.find(c => c.name === 'edtQty').text = '4';
+          invokeRuntimeHandler(btn.events.OnClick, sim);
+          const out = sim.components.find(c => c.name === 'lblTotal').caption;
+          if (!out.includes('50.00') && !out.includes('50')) {
+            return { ok: false, msg: `For 12.50 * 4, expected 'R50.00' in lblTotal.Caption, got '${out}'.` };
+          }
+          return { ok: true, msg: 'Medium 2 Passed! StrToFloat, StrToInt, and FloatToStrF work cleanly!' };
+        }
+      },
+      {
+        tier: 'medium',
+        badge: 'MEDIUM 3',
+        title: 'Learner Profile & Data Types',
+        spotlightPane: 'pane-code',
+        spotlightText: 'Read edtLearner.Text (String), spnAge.Value (Integer), and chkPaid.Checked (Boolean) in btnSummaryClick and display a summary in lblProfile.Caption.',
+        desc: 'Wire btnSummary to read edtLearner (String), spnAge (Integer), and chkPaid (Boolean), and display a formatted profile summary in lblProfile.Caption.',
+        hint: "lblProfile.Caption := edtLearner.Text + ' (Age ' + IntToStr(spnAge.Value) + ') - Paid: ' + BoolToStr(chkPaid.Checked);",
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'Grade 10 Learner Profile', left: 12, top: 8, width: 500, height: 340, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TLabel', 24, 24, { name: 'lblL', caption: 'Learner:' }),
+            makeComponent('TEdit', 104, 20, { name: 'edtLearner', text: 'Lerato', width: 140 }),
+            makeComponent('TLabel', 24, 56, { name: 'lblA', caption: 'Age:' }),
+            makeComponent('TSpinEdit', 104, 52, { name: 'spnAge', value: 16 }),
+            makeComponent('TCheckBox', 104, 84, { name: 'chkPaid', caption: 'School Fees Paid', checked: true, width: 140 }),
+            makeComponent('TButton', 24, 116, { name: 'btnSummary', caption: 'Show Profile', width: 112 }),
+            makeComponent('TLabel', 24, 160, { name: 'lblProfile', caption: '(Profile output)', fontSize: 10, fontBold: true, width: 420 })
+          ];
+          ide.selectedId = ide.components[5].id;
+          ide.unitCode = generateDefaultUnitCode();
+        },
+        verify: () => {
+          const btn = ide.components.find(c => c.name === 'btnSummary');
+          if (!btn || !btn.events.OnClick) return { ok: false, msg: 'Load starter and double-click btnSummary.' };
+          const sim = makeHeadlessSim();
+          sim.components.find(c => c.name === 'edtLearner').text = 'Zanele';
+          sim.components.find(c => c.name === 'spnAge').value = 15;
+          invokeRuntimeHandler(btn.events.OnClick, sim);
+          const out = sim.components.find(c => c.name === 'lblProfile').caption;
+          if (!out.includes('Zanele') || !out.includes('15')) {
+            return { ok: false, msg: `Expected lblProfile.Caption to include learner name 'Zanele' and age '15', got '${out}'.` };
+          }
+          return { ok: true, msg: 'Medium 3 Passed! String, Integer (TSpinEdit), and Boolean (TCheckBox) combined!' };
+        }
+      },
+      {
+        tier: 'medium',
+        badge: 'MEDIUM 4',
+        title: 'Airtime & Group Splitter (DIV vs MOD)',
+        spotlightPane: 'pane-code',
+        spotlightText: 'Use DIV for whole bundles (iRands div iCost) and MOD for leftover rands (iRands mod iCost) inside btnSplitClick.',
+        desc: 'Read edtRands (Integer) and edtCost (Integer) in btnSplitClick. Calculate whole bundles using DIV into lblBundles.Caption and leftover rands using MOD into lblChange.Caption.',
+        hint: "iBundles := iRands div iCost; iLeft := iRands mod iCost; lblBundles.Caption := IntToStr(iBundles); lblChange.Caption := 'R' + IntToStr(iLeft);",
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'Airtime Bundle Splitter (DIV & MOD)', left: 12, top: 8, width: 500, height: 340, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TLabel', 24, 24, { name: 'lblR', caption: 'Total Rands:' }),
+            makeComponent('TEdit', 120, 20, { name: 'edtRands', text: '50', width: 80 }),
+            makeComponent('TLabel', 24, 56, { name: 'lblC', caption: 'Bundle Cost:' }),
+            makeComponent('TEdit', 120, 52, { name: 'edtCost', text: '15', width: 80 }),
+            makeComponent('TButton', 24, 88, { name: 'btnSplit', caption: 'Split Airtime', width: 112 }),
+            makeComponent('TLabel', 24, 132, { name: 'lblBundles', caption: 'Bundles: 0', fontBold: true, width: 200 }),
+            makeComponent('TLabel', 24, 160, { name: 'lblChange', caption: 'Change: R0', fontBold: true, width: 200 })
+          ];
+          ide.selectedId = ide.components[4].id;
+          ide.unitCode = generateDefaultUnitCode();
+        },
+        verify: () => {
+          const btn = ide.components.find(c => c.name === 'btnSplit');
+          if (!btn || !btn.events.OnClick) return { ok: false, msg: 'Load starter and double-click btnSplit.' };
+          const sim = makeHeadlessSim();
+          sim.components.find(c => c.name === 'edtRands').text = '47';
+          sim.components.find(c => c.name === 'edtCost').text = '15';
+          invokeRuntimeHandler(btn.events.OnClick, sim);
+          const bOut = sim.components.find(c => c.name === 'lblBundles').caption;
+          const cOut = sim.components.find(c => c.name === 'lblChange').caption;
+          if (!bOut.includes('3') || !cOut.includes('2')) {
+            return { ok: false, msg: `For 47 DIV 15 and 47 MOD 15, expected '3' in lblBundles and '2' in lblChange (got '${bOut}' and '${cOut}').` };
+          }
+          return { ok: true, msg: 'Medium 4 Passed! Integer division (DIV) and remainder (MOD) mastered!' };
+        }
+      },
+      {
+        tier: 'medium',
+        badge: 'MEDIUM 5',
+        title: 'Multi-Control Reset (btnClearClick)',
+        spotlightPane: 'pane-code',
+        spotlightText: 'In btnClearClick, clear edtInput.Text := \'\';, set lblResult.Caption := \'Ready\';, and reset pnlBanner.Color := clBtnFace;.',
+        desc: 'Code btnClearClick so clicking Clear performs three actions: clears edtInput.Text := \'\';, resets lblResult.Caption := \'Ready\';, and resets pnlBanner.Color := clBtnFace;.',
+        hint: "edtInput.Text := '';\nlblResult.Caption := 'Ready';\npnlBanner.Color := clBtnFace;",
+        starter: () => {
+          ide.form = { name: 'frmMain', type: 'TForm', caption: 'Multi-Control Reset Practice', left: 12, top: 8, width: 500, height: 340, color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnCreate: '', OnClick: '' } };
+          ide.components = [
+            makeComponent('TPanel', 24, 20, { name: 'pnlBanner', caption: 'ACTIVE SESSION', color: 'clYellow', fontBold: true, width: 260, height: 40 }),
+            makeComponent('TEdit', 24, 72, { name: 'edtInput', text: 'Old learner data...', width: 180 }),
+            makeComponent('TLabel', 24, 108, { name: 'lblResult', caption: 'Previous Result: 94%', fontBold: true, width: 200 }),
+            makeComponent('TButton', 24, 144, { name: 'btnClear', caption: 'Clear & Reset', width: 112 })
+          ];
+          ide.selectedId = ide.components[3].id;
+          ide.unitCode = generateDefaultUnitCode();
+        },
+        verify: () => {
+          const btn = ide.components.find(c => c.name === 'btnClear');
+          if (!btn || !btn.events.OnClick) return { ok: false, msg: 'Load starter and double-click btnClear.' };
+          const sim = makeHeadlessSim();
+          invokeRuntimeHandler(btn.events.OnClick, sim);
+          const edt = sim.components.find(c => c.name === 'edtInput');
+          const lbl = sim.components.find(c => c.name === 'lblResult');
+          const pnl = sim.components.find(c => c.name === 'pnlBanner');
+          if (edt.text !== '') return { ok: false, msg: `Expected edtInput.Text to be empty '', got '${edt.text}'.` };
+          if (lbl.caption !== 'Ready') return { ok: false, msg: `Expected lblResult.Caption = 'Ready', got '${lbl.caption}'.` };
+          if (pnl.color !== 'clBtnFace') return { ok: false, msg: `Expected pnlBanner.Color = clBtnFace, got ${pnl.color}.` };
+          return { ok: true, msg: 'Medium 5 Passed! All 10 Grade 10 CAPS Term 1 tasks completed!' };
+        }
+      }
+    ];
+
+    function makeHeadlessSim() {
+      return {
+        headless: true,
+        form: JSON.parse(JSON.stringify(ide.form)),
+        components: JSON.parse(JSON.stringify(ide.components)),
+        procs: extractProcedures(ide.unitCode)
+      };
+    }
+
+    function loadBlankProject(silent = false) {
+      ide.form = {
+        name: 'frmMain', type: 'TForm', caption: 'Form1',
+        left: 12, top: 8, width: 500, height: 360,
+        color: 'clBtnFace', fontSize: 9, fontColor: 'clBlack',
+        fontBold: false, fontItalic: false, fontUnderline: false,
+        events: { OnCreate: '', OnClick: '' }
+      };
+      ide.components = [];
+      ide.selectedId = 'frmMain';
+      ide.unitCode = generateDefaultUnitCode();
+      renderAll();
+      if (!silent) logCompiler('[Project] Created new blank VCL Forms Application (frmMain).', 'info');
+    }
+
+    function loadTaskStarter(idx) {
+      ide.currentTaskIdx = idx;
+      const task = CAPS_TASKS[idx];
+      if (!task) return;
+      ide.undoStack = [];
+      task.starter();
+      document.getElementById('atd-hint').classList.add('hidden');
+      renderAll();
+      renderTasksDrawer();
+      updateSpotlightUI();
+      logCompiler(`[CAPS Task] Loaded starter for ${task.badge}: ${task.title}`, 'info');
+    }
+
+    function resetCurrentTask() {
+      loadTaskStarter(ide.currentTaskIdx);
+    }
+
+    function verifyCurrentTask() {
+      clearCompilerMessages();
+      const idx = ide.currentTaskIdx;
+      const task = CAPS_TASKS[idx];
+      try {
+        const res = task.verify();
+        if (res.ok) {
+          if (!ide.completedTasks[idx]) {
+            ide.completedTasks[idx] = true;
+            ide.xp += task.tier === 'easy' ? 100 : 150;
+          }
+          const doneCount = ide.completedTasks.filter(Boolean).length;
+          document.getElementById('xp-badge').textContent = `XP: ${ide.xp} pts • ${doneCount}/10 Tasks`;
+          logCompiler(`[CAPS Grader] ✓ ${res.msg}`, 'ok');
+          openShowMessage(`🎉 ${res.msg}\n\nXP Earned: +${task.tier === 'easy' ? 100 : 150} pts`);
+          renderTasksDrawer();
+        } else {
+          logCompiler(`[CAPS Grader] ✗ ${res.msg}`, 'error');
+          openShowMessage(`Almost there — check this step:\n\n${res.msg}`);
+        }
+      } catch (err) {
+        logCompiler(`[CAPS Grader Error] ${err.message}`, 'error');
+        openShowMessage(`Syntax / Runtime Error:\n\n${err.message}`);
+      }
+    }
+
+    function toggleTasksDrawer() {
+      const dr = document.getElementById('tasks-drawer');
+      dr.classList.toggle('hidden');
+      if (!dr.classList.contains('hidden')) renderTasksDrawer();
+    }
+
+    function setDrawerFilter(f) {
+      ide.drawerFilter = f;
+      ['easy', 'med', 'all'].forEach(k => {
+        const keyMap = k === 'med' ? 'medium' : k;
+        document.getElementById(`filter-${k}-btn`).classList.toggle('active', ide.drawerFilter === keyMap);
+      });
+      renderTasksDrawer();
+    }
+
+    function toggleTaskHint() {
+      document.getElementById('atd-hint').classList.toggle('hidden');
+    }
+
+    function selectTaskCard(idx) {
+      ide.currentTaskIdx = idx;
+      document.getElementById('atd-hint').classList.add('hidden');
+      renderTasksDrawer();
+      updateSpotlightUI();
+    }
+
+    function renderTasksDrawer() {
+      const t = CAPS_TASKS[ide.currentTaskIdx];
+      document.getElementById('active-task-header-name').textContent = `${t.badge}: ${t.title}`;
+      const bEl = document.getElementById('atd-badge');
+      bEl.textContent = t.badge;
+      bEl.style.background = t.tier === 'easy' ? '#DCFCE7' : '#DBEAFE';
+      bEl.style.color = t.tier === 'easy' ? '#166534' : '#1E3A8A';
+      document.getElementById('atd-title').textContent = t.title;
+      document.getElementById('atd-desc').textContent = t.desc;
+      document.getElementById('atd-hint').textContent = `Hint: ${t.hint}`;
+
+      const grid = document.getElementById('tasks-cards-container');
+      grid.innerHTML = CAPS_TASKS.map((item, i) => {
+        if (ide.drawerFilter !== 'all' && item.tier !== ide.drawerFilter) return '';
+        const isAct = i === ide.currentTaskIdx;
+        const isDone = ide.completedTasks[i];
+        return `
+          <div onclick="selectTaskCard(${i})" class="task-card ${isAct ? 'active-task' : ''} ${isDone ? 'done-task' : ''}" style="cursor:pointer;">
+            <div>
+              <div class="flex items-center justify-between">
+                <span style="font-size:10px; font-weight:700; padding:1px 5px; background:${item.tier === 'easy' ? '#DCFCE7' : '#DBEAFE'}; color:${item.tier === 'easy' ? '#166534' : '#1E3A8A'};">${item.badge}</span>
+                <span style="font-weight:700; color:${isDone ? '#16A34A' : '#94A3B8'};">${isDone ? '✓ PASSED' : '○'}</span>
+              </div>
+              <div class="font-bold" style="margin-top:4px; color:#0F172A;">${esc(item.title)}</div>
+              <div style="font-size:10px; color:#475569; margin-top:2px; line-height:1.3;">${esc(item.desc)}</div>
+            </div>
+            <div class="flex items-center gap-1" style="margin-top:4px;">
+              <button onclick="event.stopPropagation(); loadTaskStarter(${i})" class="d-btn flex-1 justify-center" style="background:#F1F5F9; border-color:#94A3B8;">Load Starter</button>
+              <button onclick="event.stopPropagation(); selectTaskCard(${i}); verifyCurrentTask();" class="d-btn font-bold" style="background:#16A34A; color:#FFF;">Grade</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. MENUS, KEYBOARD SHORTCUTS & INITIALIZATION
+    // =========================================================================
+    function toggleTopMenu(id, e) {
+      e.stopPropagation();
+      ['menu-file', 'menu-edit', 'menu-view', 'menu-run'].forEach(m => {
+        if (m !== id) document.getElementById(m).classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    window.addEventListener('click', () => {
+      ['menu-file', 'menu-edit', 'menu-view', 'menu-run'].forEach(m => {
+        document.getElementById(m).classList.add('hidden');
+      });
+    });
+
+    function openPrefixModal() {
+      document.getElementById('prefix-modal').classList.remove('hidden');
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderAll() {
+      renderToolPalette();
+      renderStructureTree();
+      renderObjectInspector();
+      renderFormDesigner();
+      syncCodeEditorDisplay();
+      renderDfmPreview();
+      const t = CAPS_TASKS[ide.currentTaskIdx];
+      if (t) document.getElementById('active-task-header-name').textContent = `${t.badge}: ${t.title}`;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F12') {
+        e.preventDefault();
+        toggleDesignCodeF12();
+      } else if (e.key === 'F9') {
+        e.preventDefault();
+        if (e.ctrlKey) syntaxCheckCtrlF9();
+        else runProjectF9();
+      } else if (e.key === 'F2' && e.ctrlKey) {
+        e.preventDefault();
+        stopRuntimeCtrlF2();
+      } else if (e.key === 'Escape') {
+        if (!document.getElementById('runtime-modal').classList.contains('hidden')) stopRuntimeCtrlF2();
+        else if (ide.pendingTool) {
+          ide.pendingTool = null;
+          document.getElementById('placement-status').classList.add('hidden');
+          renderToolPalette();
+        }
+      } else if ((e.key === 'Delete' || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) && (ide.centerView === 'design' || ide.centerView === 'split')) {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+        if (e.key === 'Delete') {
+          deleteSelectedComponent();
+        } else if (ide.selectedId !== 'frmMain') {
+          e.preventDefault();
+          const c = ide.components.find(x => x.id === ide.selectedId);
+          if (!c) return;
+          const step = e.shiftKey ? 1 : 8;
+          if (e.key === 'ArrowLeft') c.left = Math.max(0, c.left - step);
+          if (e.key === 'ArrowRight') c.left += step;
+          if (e.key === 'ArrowUp') c.top = Math.max(0, c.top - step);
+          if (e.key === 'ArrowDown') c.top += step;
+          setPascalMirror(`${c.name}.Left := ${c.left}; ${c.name}.Top := ${c.top};`);
+          renderFormDesigner();
+          renderObjectInspector();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const ta = document.getElementById('code-textarea');
+      ta.addEventListener('input', () => {
+        ide.unitCode = ta.value;
+        syncCodeEditorDisplay();
+        updateCaretPosition();
+      });
+      ta.addEventListener('click', updateCaretPosition);
+      ta.addEventListener('keyup', updateCaretPosition);
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = ta.selectionStart;
+          const end = ta.selectionEnd;
+          ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
+          ta.selectionStart = ta.selectionEnd = s + 2;
+          ide.unitCode = ta.value;
+          syncCodeEditorDisplay();
+        }
+      });
+
+      // Boot into Easy Task 1 with the Tasks Drawer visible so learners can immediately explore
+      try {
+        const saved = localStorage.getItem('delphi2010_caps_activities_json');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const arr = Array.isArray(parsed) ? parsed : parsed.activities;
+          if (Array.isArray(arr) && arr.length > 0) {
+            teacherActivities = arr;
+            CAPS_TASKS.length = 0;
+            arr.forEach(act => CAPS_TASKS.push(compileJsonActivityToTask(act)));
+            ide.completedTasks = new Array(CAPS_TASKS.length).fill(false);
+          }
+        }
+      } catch (_) {}
+
+      loadTaskStarter(0);
+      toggleIdeMapTrainer(true);
+      document.getElementById('tasks-drawer').classList.remove('hidden');
+      renderTasksDrawer();
+      logCompiler('[DCC32 Hint] Embarcadero RAD Studio 2010 VCL Simulator initialized. Open CAPS Term 1 Tasks (10) above to begin.', 'ok');
+    });
+  </script>
+</body>
+</html>

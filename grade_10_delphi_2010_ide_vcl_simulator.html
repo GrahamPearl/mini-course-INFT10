@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project1.dpr - Embarcadero RAD Studio 2010 [Grade 10 IT VCL Simulator]</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 11px;
+      background-color: #DCE4F2;
+      color: #1E293B;
+    }
+
+    /* Classic Delphi 2010 / Windows 7 Aero Silver-Blue Chrome */
+    .rad-titlebar {
+      background: linear-gradient(180deg, #E3EDFA 0%, #C4D8F2 48%, #B2CBEA 52%, #C9DCF3 100%);
+      border-bottom: 1px solid #8E9BBC;
+    }
+    .rad-menubar {
+      background: linear-gradient(180deg, #F8FAFD 0%, #E5ECF7 100%);
+      border-bottom: 1px solid #9EB0CE;
+    }
+    .rad-toolbar {
+      background: linear-gradient(180deg, #F5F8FD 0%, #DCE5F4 100%);
+      border-bottom: 1px solid #8E9BBC;
+    }
+    .dock-header {
+      background: linear-gradient(180deg, #EBF1FA 0%, #CBD9EE 100%);
+      border-bottom: 1px solid #8E9BBC;
+      color: #1B2A4A;
+      font-weight: 600;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+    .dock-header.active-pane {
+      background: linear-gradient(180deg, #4B85D6 0%, #2B62B3 100%);
+      color: #FFFFFF;
+    }
+    .dock-panel {
+      background: #F4F7FC;
+      border: 1px solid #8E9BBC;
+    }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      cursor: pointer;
+      color: #1E293B;
+      background: transparent;
+      white-space: nowrap;
+    }
+    .tool-btn:hover {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFE7A2 100%);
+      border-color: #D8A838;
+    }
+    .tool-btn:active, .tool-btn.active {
+      background: linear-gradient(180deg, #FFE08A 0%, #FFC84A 100%);
+      border-color: #B8861B;
+    }
+
+    /* Form Designer Dotted Grid */
+    .vcl-design-grid {
+      background-color: #F0F0F0;
+      background-image: radial-gradient(#666666 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+    .vcl-no-grid {
+      background-color: #F0F0F0;
+    }
+
+    /* Classic Windows VCL Titlebar */
+    .win-form-titlebar {
+      background: linear-gradient(180deg, #B8D3F4 0%, #8CB5E8 45%, #75A3DF 50%, #98BEEB 100%);
+      border-bottom: 1px solid #5B82B8;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      color: #0F1E36;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* 8 Resize Handles */
+    .resize-handle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #000000;
+      border: 1px solid #FFFFFF;
+      z-index: 40;
+    }
+
+    /* Delphi 2010 White Code Editor */
+    .pas-editor-wrap {
+      position: relative;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 19px;
+      background: #FFFFFF;
+      color: #000000;
+    }
+    .pas-textarea, .pas-highlight {
+      margin: 0;
+      padding: 8px 12px;
+      border: 0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 19px;
+      tab-size: 2;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+      user-select: text;
+    }
+    .pas-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: #000000;
+      resize: none;
+      outline: none;
+      z-index: 2;
+    }
+    .pas-highlight {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      min-height: 100%;
+    }
+    /* Delphi 2010 Classic Syntax Colors */
+    .d-kw { color: #000080; font-weight: bold; }
+    .d-str { color: #0000FF; }
+    .d-num { color: #800000; }
+    .d-com { color: #008000; font-style: italic; }
+    .d-type { color: #000080; font-weight: bold; }
+
+    /* Object Inspector Grid */
+    .oi-row {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      border-bottom: 1px solid #E2E8F0;
+      min-height: 21px;
+      align-items: center;
+      background: #FFFFFF;
+    }
+    .oi-row:hover {
+      background: #F1F6FD;
+    }
+    .oi-row.selected-row {
+      background: #D9E8FB;
+    }
+    .oi-cell-name {
+      padding: 2px 6px;
+      border-right: 1px solid #CBD5E1;
+      color: #1E293B;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .oi-cell-val {
+      padding: 1px 4px;
+      color: #000080;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .oi-input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-size: 11px;
+      color: #000080;
+      outline: none;
+      user-select: text;
+    }
+    .oi-input:focus {
+      background: #FFFCE6;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #E9EEF7; }
+    ::-webkit-scrollbar-thumb { background: #B8C6DF; border: 1px solid #8E9BBC; }
+    ::-webkit-scrollbar-thumb:hover { background: #9FB2D4; }
+
+    /* Enable text selection inside runtime inputs */
+    .runtime-selectable {
+      user-select: text !important;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- 1. TOP WINDOWS / RAD STUDIO 2010 TITLE BAR -->
+  <div class="rad-titlebar h-7 px-2 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2">
+      <!-- Delphi 2010 Helmet/Gear Emblem -->
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+        <rect x="2" y="2" width="20" height="20" rx="3" fill="#B91C1C" stroke="#7F1D1D" stroke-width="1.5"/>
+        <path d="M7 17V7h5.5c3 0 5 1.8 5 5s-2 5-5 5H7zm3-2.5h2.2c1.5 0 2.3-.9 2.3-2.5s-.8-2.5-2.3-2.5H10v5z" fill="#FFFFFF"/>
+      </svg>
+      <span class="font-semibold text-[#11223E] tracking-tight truncate">
+        Project1.dpr - Embarcadero RAD Studio 2010 <span class="text-[#2B62B3] font-normal">[Grade 10 IT VCL Simulator]</span>
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleGuidedDrawer()" class="px-2.5 py-0.5 rounded bg-[#2B62B3] hover:bg-[#1E4A8F] text-white font-semibold text-[11px] shadow-sm flex items-center gap-1.5 cursor-pointer">
+        <span>CAPS Grade 10 Tasks</span>
+        <span id="task-badge-count" class="px-1.5 rounded bg-emerald-400 text-slate-950 font-bold text-[10px]">0/4</span>
+      </button>
+      <span class="hidden md:inline text-[10px] text-slate-600 font-mono">Win32 • Debug</span>
+    </div>
+  </div>
+
+  <!-- 2. MAIN MENU BAR -->
+  <div class="rad-menubar h-6 px-2 flex items-center justify-between shrink-0 relative z-30">
+    <div class="flex items-center gap-1">
+      <div class="relative">
+        <button onclick="toggleMenu('menu-file')" class="tool-btn px-2 py-0.5"><u>F</u>ile</button>
+        <div id="menu-file" class="ide-dropdown hidden absolute left-0 top-full mt-0.5 w-56 bg-[#F8FAFD] border border-[#8E9BBC] shadow-lg py-1 z-50">
+          <button onclick="loadPreset('blank'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB] flex justify-between"><span>New VCL Forms Application</span><span class="text-slate-400">Blank</span></button>
+          <div class="border-t border-slate-200 my-1"></div>
+          <div class="px-3 py-1 text-[10px] font-bold uppercase text-slate-400">CAPS Grade 10 Sample Projects</div>
+          <button onclick="loadPreset('loadshedding'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">Load-Shedding Stage Checker</button>
+          <button onclick="loadPreset('bmi'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">BMI &amp; Health Tracker</button>
+          <button onclick="loadPreset('tuckshop'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">Tuckshop Order Calculator</button>
+          <div class="border-t border-slate-200 my-1"></div>
+          <button onclick="switchCenterTab('dfm'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">View Form as Text (.DFM)</button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button onclick="toggleMenu('menu-edit')" class="tool-btn px-2 py-0.5"><u>E</u>dit</button>
+        <div id="menu-edit" class="ide-dropdown hidden absolute left-0 top-full mt-0.5 w-48 bg-[#F8FAFD] border border-[#8E9BBC] shadow-lg py-1 z-50">
+          <button onclick="deleteSelectedComponent(); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB] flex justify-between"><span>Delete Component</span><span class="text-slate-400">Del</span></button>
+          <button onclick="bringToFront(); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">Bring to Front</button>
+          <button onclick="sendToBack(); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">Send to Back</button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button onclick="toggleMenu('menu-view')" class="tool-btn px-2 py-0.5"><u>V</u>iew</button>
+        <div id="menu-view" class="ide-dropdown hidden absolute left-0 top-full mt-0.5 w-52 bg-[#F8FAFD] border border-[#8E9BBC] shadow-lg py-1 z-50">
+          <button onclick="toggleDesignCode(); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB] flex justify-between"><span>Toggle Form/Unit</span><span class="text-slate-400">F12</span></button>
+          <button onclick="switchCenterTab('dfm'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">DFM Form Source</button>
+          <button onclick="toggleGrid(); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">Toggle 8x8 Snap Grid</button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button onclick="toggleMenu('menu-run')" class="tool-btn px-2 py-0.5"><u>R</u>un</button>
+        <div id="menu-run" class="ide-dropdown hidden absolute left-0 top-full mt-0.5 w-48 bg-[#F8FAFD] border border-[#8E9BBC] shadow-lg py-1 z-50">
+          <button onclick="runProject(); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB] font-semibold text-emerald-700 flex justify-between"><span>Run Project1.exe</span><span>F9</span></button>
+          <button onclick="stopProject(); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB] flex justify-between"><span>Program Reset</span><span>Ctrl+F2</span></button>
+        </div>
+      </div>
+
+      <button onclick="toggleGuidedDrawer()" class="tool-btn px-2 py-0.5 text-[#2B62B3] font-semibold"><u>C</u>APS Tasks</button>
+      <button onclick="showHelpModal()" class="tool-btn px-2 py-0.5"><u>H</u>elp</button>
+    </div>
+
+    <div class="hidden sm:flex items-center gap-3 text-[11px] text-slate-600">
+      <span>Selected: <strong id="status-selected-comp" class="text-[#000080] font-mono">frmMain: TfrmMain</strong></span>
+      <span id="status-coords" class="font-mono text-slate-500">X: 0, Y: 0 (460 x 340)</span>
+    </div>
+  </div>
+
+  <!-- 3. STANDARD & RUN TOOLBAR -->
+  <div class="rad-toolbar h-8 px-2 flex items-center gap-1 shrink-0 overflow-x-auto">
+    <button onclick="loadPreset('blank')" class="tool-btn" title="New Blank VCL Form">
+      <svg class="w-4 h-4" viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3V1z" fill="#FFF" stroke="#475569"/><path d="M10 1v3h3" fill="none" stroke="#475569"/></svg>
+      <span>New</span>
+    </button>
+
+    <div class="relative">
+      <button onclick="toggleMenu('toolbar-presets')" class="tool-btn" title="Open Grade 10 Sample Project">
+        <svg class="w-4 h-4" viewBox="0 0 16 16"><path d="M1 3h5l2 2h7v8H1V3z" fill="#FBBF24" stroke="#B45309"/></svg>
+        <span>Open Sample ▾</span>
+      </button>
+      <div id="toolbar-presets" class="ide-dropdown hidden fixed mt-1 w-56 bg-[#F8FAFD] border border-[#8E9BBC] shadow-lg py-1 z-50">
+        <button onclick="loadPreset('loadshedding'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">1. Load-Shedding Stage Checker</button>
+        <button onclick="loadPreset('bmi'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">2. BMI &amp; Health Tracker</button>
+        <button onclick="loadPreset('tuckshop'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">3. Tuckshop Order Calculator</button>
+        <button onclick="loadPreset('blank'); closeAllMenus()" class="w-full text-left px-3 py-1.5 hover:bg-[#D9E8FB]">4. Blank VCL Form</button>
+      </div>
+    </div>
+
+    <div class="h-4 w-[1px] bg-[#9EB0CE] mx-1"></div>
+
+    <!-- F9 Run Button -->
+    <button onclick="runProject()" class="tool-btn font-bold text-emerald-800 bg-emerald-500/10 border-emerald-600/30" title="Compile and Run Project1.exe (F9)">
+      <svg class="w-4 h-4" viewBox="0 0 16 16"><polygon points="4,2 14,8 4,14" fill="#16A34A" stroke="#14532D" stroke-width="1"/></svg>
+      <span>Run (F9)</span>
+    </button>
+
+    <!-- Stop Button -->
+    <button id="btn-stop-run" onclick="stopProject()" class="tool-btn text-slate-500" title="Reset / Stop Running Application (Ctrl+F2)">
+      <svg class="w-4 h-4" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" fill="#DC2626" stroke="#7F1D1D"/></svg>
+      <span>Reset</span>
+    </button>
+
+    <div class="h-4 w-[1px] bg-[#9EB0CE] mx-1"></div>
+
+    <!-- F12 Toggle Form / Code -->
+    <button onclick="toggleDesignCode()" class="tool-btn" title="Toggle Form Designer / Code Editor (F12)">
+      <svg class="w-4 h-4" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="11" fill="#DBEAFE" stroke="#1D4ED8"/><path d="M4 6l2 2-2 2M8 10h4" stroke="#1E3A8A" stroke-width="1.3" fill="none"/></svg>
+      <span>Toggle Form/Code (F12)</span>
+    </button>
+
+    <button onclick="toggleGrid()" id="btn-toggle-grid" class="tool-btn active" title="Toggle 8x8 Snap-to-Grid">
+      <svg class="w-4 h-4" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#FFF" stroke="#64748B"/><circle cx="5" cy="5" r="1" fill="#334155"/><circle cx="11" cy="5" r="1" fill="#334155"/><circle cx="5" cy="11" r="1" fill="#334155"/><circle cx="11" cy="11" r="1" fill="#334155"/></svg>
+      <span>Snap Grid</span>
+    </button>
+
+    <div class="h-4 w-[1px] bg-[#9EB0CE] mx-1"></div>
+
+    <button onclick="bringToFront()" class="tool-btn" title="Bring Selected Component to Front">
+      <span>Bring Front</span>
+    </button>
+    <button onclick="sendToBack()" class="tool-btn" title="Send Selected Component to Back">
+      <span>Send Back</span>
+    </button>
+    <button onclick="deleteSelectedComponent()" class="tool-btn text-rose-700" title="Delete Selected Component (Delete)">
+      <span>Delete</span>
+    </button>
+  </div>
+
+  <!-- 4. MAIN DOCKED IDE WORKSPACE (LEFT / CENTER / RIGHT) -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- LEFT DOCKED COLUMN: STRUCTURE PANE + OBJECT INSPECTOR -->
+    <aside class="w-64 lg:w-72 flex flex-col shrink-0 border-r border-[#8E9BBC] bg-[#F4F7FC]">
+      <!-- Structure Pane (Top Left) -->
+      <div class="h-44 flex flex-col border-b border-[#8E9BBC]">
+        <div class="dock-header">
+          <span>Structure</span>
+          <span class="text-[10px] text-slate-500 font-normal">Component Tree</span>
+        </div>
+        <div id="structure-tree" class="flex-1 overflow-auto p-1.5 bg-white font-sans text-[11px] space-y-0.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Object Inspector (Bottom Left) -->
+      <div class="flex-1 flex flex-col min-h-0">
+        <div class="dock-header active-pane">
+          <span>Object Inspector</span>
+          <span class="text-[10px] opacity-90">F11</span>
+        </div>
+
+        <!-- Component Selector Dropdown -->
+        <div class="p-1 bg-[#E8EEF7] border-b border-[#8E9BBC]">
+          <select id="oi-component-select" onchange="selectComponentById(this.value)" class="w-full px-1.5 py-1 bg-white border border-[#8E9BBC] text-[11px] font-semibold text-[#000080] outline-none">
+          </select>
+        </div>
+
+        <!-- Properties | Events Tabs -->
+        <div class="flex bg-[#DCE4F2] border-b border-[#8E9BBC] px-1 pt-1 gap-1">
+          <button onclick="switchOITab('properties')" id="oi-tab-properties" class="px-3 py-1 text-[11px] font-semibold rounded-t border border-b-0 border-[#8E9BBC] bg-white text-[#000080]">
+            Properties
+          </button>
+          <button onclick="switchOITab('events')" id="oi-tab-events" class="px-3 py-1 text-[11px] font-semibold rounded-t border border-b-0 border-transparent text-slate-600 hover:bg-white/60">
+            Events
+          </button>
+        </div>
+
+        <!-- Object Inspector Grid -->
+        <div id="oi-grid-container" class="flex-1 overflow-auto bg-white">
+          <!-- Dynamically rendered Properties or Events rows -->
+        </div>
+
+        <!-- Property Description Footer -->
+        <div id="oi-help-footer" class="h-12 p-1.5 bg-[#F4F7FC] border-t border-[#8E9BBC] text-[10px] text-slate-600 leading-tight overflow-hidden">
+          <strong>Object Inspector:</strong> Edit properties or double-click an event to generate Pascal code.
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE: DESIGN / CODE / DFM + BOTTOM MESSAGES -->
+    <main class="flex-1 flex flex-col min-w-0 bg-[#DCE4F2]">
+      <!-- Editor Tabs -->
+      <div class="h-7 px-2 pt-1 bg-[#DCE4F2] border-b border-[#8E9BBC] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-1">
+          <button onclick="switchCenterTab('design')" id="ctab-design" class="px-3 py-1 rounded-t border border-b-0 border-[#8E9BBC] bg-white font-semibold text-[#000080] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-xs bg-sky-500"></span>
+            <span>Unit1.pas [Design]</span>
+          </button>
+          <button onclick="switchCenterTab('code')" id="ctab-code" class="px-3 py-1 rounded-t border border-b-0 border-transparent bg-[#E6ECF7] text-slate-700 hover:bg-white/70 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-xs bg-emerald-600"></span>
+            <span>Unit1.pas [Code]</span>
+          </button>
+          <button onclick="switchCenterTab('dfm')" id="ctab-dfm" class="px-3 py-1 rounded-t border border-b-0 border-transparent bg-[#E6ECF7] text-slate-700 hover:bg-white/70">
+            Unit1.dfm
+          </button>
+        </div>
+
+        <div id="placement-banner" class="hidden px-2.5 py-0.5 rounded bg-amber-200 border border-amber-500 text-amber-950 font-semibold text-[11px]">
+          Click anywhere on frmMain to place <span id="placement-type-label">TButton</span> (Esc to cancel)
+        </div>
+      </div>
+
+      <!-- Center Content Area -->
+      <div class="flex-1 relative min-h-0 overflow-hidden bg-[#8E9BBC]/30">
+
+        <!-- 1. VCL FORM DESIGNER CANVAS -->
+        <div id="view-design" class="absolute inset-0 overflow-auto p-6 flex items-start justify-start">
+          <!-- Designed VCL Form Window -->
+          <div id="designed-form-window" onmousedown="handleFormBackgroundMouseDown(event)" class="relative shadow-xl border-2 border-[#4A70A8] bg-[#F0F0F0] shrink-0" style="width: 480px; height: 350px;">
+            <!-- Classic Windows 7 / VCL Form Title Bar -->
+            <div class="win-form-titlebar">
+              <div class="flex items-center gap-1.5 truncate">
+                <span class="w-3.5 h-3.5 rounded-xs bg-[#2B62B3] text-white font-mono text-[9px] flex items-center justify-center font-bold">V</span>
+                <span id="form-caption-display" class="truncate">frmMain</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="w-5 h-4 bg-white/70 border border-slate-400 flex items-center justify-center text-[10px]">_</span>
+                <span class="w-5 h-4 bg-white/70 border border-slate-400 flex items-center justify-center text-[10px]">□</span>
+                <span class="w-6 h-4 bg-rose-500/80 text-white border border-rose-700 flex items-center justify-center text-[10px] font-bold">×</span>
+              </div>
+            </div>
+
+            <!-- Form Client Area (Grid Canvas) -->
+            <div id="form-client-area" ondblclick="handleFormDoubleClick(event)" class="relative w-full vcl-design-grid overflow-hidden" style="height: calc(100% - 26px);">
+              <!-- VCL Components rendered here -->
+            </div>
+
+            <!-- Form Resize Handle (Bottom-Right) -->
+            <div onmousedown="startFormResize(event)" title="Drag to resize Form" class="absolute right-0 bottom-0 w-3.5 h-3.5 cursor-nwse-resize bg-[#2B62B3]/40 hover:bg-[#2B62B3] z-50"></div>
+          </div>
+        </div>
+
+        <!-- 2. DELPHI 2010 PASCAL CODE EDITOR -->
+        <div id="view-code" class="hidden absolute inset-0 flex flex-col bg-white">
+          <!-- Grade 10 Pascal Quick-Insert Snippet Bar -->
+          <div class="px-2 py-1 bg-[#F1F5FB] border-b border-[#CBD5E1] flex items-center gap-1 overflow-x-auto shrink-0">
+            <span class="text-[10px] font-bold uppercase text-slate-500 mr-1">Insert Pascal:</span>
+            <button onclick="insertSnippet(`ShowMessage('Hello Grade 10!');`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">ShowMessage</button>
+            <button onclick="insertSnippet(`StrToInt(edtInput.Text)`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">StrToInt</button>
+            <button onclick="insertSnippet(`IntToStr(iNum)`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">IntToStr</button>
+            <button onclick="insertSnippet(`StrToFloat(edtPrice.Text)`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">StrToFloat</button>
+            <button onclick="insertSnippet(`FloatToStrF(rTotal, ffCurrency, 8, 2)`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">FloatToStrF</button>
+            <button onclick="insertSnippet(`InputBox('Input', 'Enter value:', '')`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">InputBox</button>
+            <button onclick="insertSnippet(`redOutput.Lines.Add('');`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">Lines.Add</button>
+            <button onclick="insertSnippet(`if  then\n  begin\n    \n  end\n  else\n  begin\n    \n  end;`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">IF..ELSE</button>
+            <button onclick="insertSnippet(`for i := 1 to 10 do\n  begin\n    \n  end;`)" class="tool-btn bg-white border-slate-300 font-mono text-[10px]">FOR Loop</button>
+          </div>
+
+          <div class="flex-1 flex min-h-0 overflow-auto relative">
+            <div id="code-gutter" class="select-none py-2 px-2.5 text-right font-mono text-[12px] leading-[19px] text-slate-500 bg-[#F4F6FA] border-r border-[#CBD5E1] shrink-0">
+              1
+            </div>
+            <div class="pas-editor-wrap flex-1 min-w-0">
+              <pre id="pas-highlight" class="pas-highlight" aria-hidden="true"></pre>
+              <textarea id="pas-textarea" class="pas-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. DFM SOURCE VIEW -->
+        <div id="view-dfm" class="hidden absolute inset-0 overflow-auto bg-[#F8FAFC] p-4">
+          <div class="mb-2 text-xs text-slate-600">
+            <strong>Unit1.dfm</strong> — Auto-generated Delphi Form Definition file reflecting your visual components and non-default properties:
+          </div>
+          <pre id="dfm-preview-pre" class="p-4 bg-white border border-[#CBD5E1] font-mono text-[12px] leading-relaxed text-[#000080] select-text whitespace-pre"></pre>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM DOCKED PANEL: MESSAGES & CAPS HUNGARIAN NAMING ADVISOR -->
+      <div class="h-32 flex flex-col border-t border-[#8E9BBC] bg-[#F4F7FC] shrink-0">
+        <div class="dock-header">
+          <div class="flex items-center gap-3">
+            <span>Messages</span>
+            <span class="text-[10px] font-normal text-slate-600">Compiler &amp; Grade 10 CAPS Hungarian Naming Advisor</span>
+          </div>
+          <button onclick="runNamingAudit()" class="px-2 py-0.5 rounded bg-white border border-[#8E9BBC] hover:bg-[#D9E8FB] text-[10px] font-semibold text-[#000080]">
+            Check CAPS Prefixes
+          </button>
+        </div>
+        <div id="messages-list" class="flex-1 overflow-auto bg-white p-1.5 font-mono text-[11px] space-y-1">
+          <div class="text-slate-600">[DCC32 Hint] RAD Studio 2010 VCL Designer ready. Select a component from the Tool Palette on the right.</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT DOCKED COLUMN: TOOL PALETTE -->
+    <aside class="w-56 lg:w-64 flex flex-col shrink-0 border-l border-[#8E9BBC] bg-[#F4F7FC]">
+      <div class="dock-header active-pane">
+        <span>Tool Palette</span>
+        <span class="text-[10px] opacity-90">VCL</span>
+      </div>
+
+      <!-- Search Filter -->
+      <div class="p-1.5 bg-[#E8EEF7] border-b border-[#8E9BBC]">
+        <input id="palette-search" type="text" oninput="renderToolPalette()" placeholder="Search Tool Palette..." class="w-full px-2 py-1 bg-white border border-[#8E9BBC] text-[11px] outline-none focus:border-[#2B62B3] runtime-selectable" />
+      </div>
+
+      <!-- Accordion Categories -->
+      <div id="tool-palette-container" class="flex-1 overflow-auto p-1 space-y-1 bg-[#F4F7FC]">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LIVE RUNTIME MODAL WINDOW (Project1.exe - F9 EXECUTION)               -->
+  <!-- ===================================================================== -->
+  <div id="runtime-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="flex flex-col items-center gap-3 max-w-full">
+      <!-- Runtime Control Bar -->
+      <div class="px-4 py-2 rounded-full bg-[#1E293B] text-white shadow-xl border border-slate-600 flex items-center gap-4 text-xs">
+        <span class="flex items-center gap-2 font-semibold text-emerald-400">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          Running: Project1.exe
+        </span>
+        <span class="text-slate-300 hidden sm:inline">Interact with your controls to trigger OnClick / OnChange events!</span>
+        <button onclick="stopProject()" class="px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer">
+          ■ Stop &amp; Return to Design (Ctrl+F2)
+        </button>
+      </div>
+
+      <!-- Running VCL Form Window -->
+      <div id="runtime-form-window" class="relative shadow-2xl border-2 border-[#2B62B3] bg-[#F0F0F0] overflow-hidden" style="width: 480px; height: 350px;">
+        <div class="win-form-titlebar">
+          <div class="flex items-center gap-1.5 truncate">
+            <span class="w-3.5 h-3.5 rounded-xs bg-emerald-600 text-white font-mono text-[9px] flex items-center justify-center font-bold">▶</span>
+            <span id="runtime-form-caption" class="truncate">frmMain</span>
+          </div>
+          <button onclick="stopProject()" title="Close Application" class="w-6 h-4 bg-rose-600 hover:bg-rose-500 text-white border border-rose-800 flex items-center justify-center text-[10px] font-bold cursor-pointer">×</button>
+        </div>
+        <div id="runtime-client-area" class="relative w-full overflow-hidden" style="height: calc(100% - 26px);">
+          <!-- Live Interactive Runtime Controls rendered here -->
+        </div>
+      </div>
+
+      <!-- Runtime Event Log Strip -->
+      <div id="runtime-log-strip" class="w-full max-w-lg px-3 py-1.5 rounded bg-[#0F172A] text-emerald-300 font-mono text-[11px] border border-slate-700 truncate">
+        [Runtime] Application started. Waiting for user interaction...
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- AUTHENTIC DELPHI ShowMessage & InputBox DIALOG MODAL                  -->
+  <!-- ===================================================================== -->
+  <div id="vcl-dialog-overlay" class="hidden fixed inset-0 z-[60] bg-black/30 flex items-center justify-center p-4">
+    <div class="w-80 bg-[#F0F0F0] border-2 border-[#4A70A8] shadow-2xl">
+      <div class="win-form-titlebar">
+        <span id="vcl-dialog-title">Project1</span>
+        <button onclick="closeVclDialog(null)" class="w-5 h-4 bg-rose-500 text-white text-[10px] font-bold">×</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="flex items-start gap-3">
+          <div id="vcl-dialog-icon" class="w-8 h-8 rounded-full bg-[#2B62B3] text-white font-serif font-bold text-lg flex items-center justify-center shrink-0">i</div>
+          <div id="vcl-dialog-msg" class="text-xs text-slate-900 whitespace-pre-wrap pt-1 runtime-selectable">Message</div>
+        </div>
+        <input id="vcl-dialog-input" type="text" class="hidden w-full px-2 py-1 bg-white border border-[#8E9BBC] text-xs font-mono outline-none focus:border-[#2B62B3] runtime-selectable" />
+        <div class="flex justify-end gap-2">
+          <button id="vcl-dialog-cancel" onclick="closeVclDialog(null)" class="hidden px-4 py-1 bg-[#E1E1E1] hover:bg-[#D5E1F2] border border-[#8E9BBC] text-xs">Cancel</button>
+          <button onclick="confirmVclDialog()" class="px-5 py-1 bg-[#E1E1E1] hover:bg-[#D5E1F2] border border-[#2B62B3] text-xs font-semibold">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CAPS GRADE 10 GUIDED PRACTICE TASKS DRAWER                            -->
+  <!-- ===================================================================== -->
+  <div id="guided-drawer" class="hidden fixed right-0 top-7 bottom-0 w-80 sm:w-96 bg-[#F4F7FC] border-l-2 border-[#2B62B3] shadow-2xl z-40 flex flex-col">
+    <div class="dock-header active-pane h-7">
+      <span>CAPS Grade 10 IT Practical Tasks</span>
+      <button onclick="toggleGuidedDrawer()" class="px-1.5 bg-white/20 hover:bg-white/30 rounded text-white font-bold">×</button>
+    </div>
+
+    <div class="p-3 bg-[#E8EEF7] border-b border-[#8E9BBC] space-y-2">
+      <div class="text-[11px] text-slate-700">
+        Practice adding components, naming with <strong>Hungarian prefixes</strong>, setting properties, and coding event handlers!
+      </div>
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="selectGuidedTask(0)" id="gtab-0" class="py-1 rounded font-bold text-[11px] bg-[#2B62B3] text-white">Task 1</button>
+        <button onclick="selectGuidedTask(1)" id="gtab-1" class="py-1 rounded font-bold text-[11px] bg-white border border-[#8E9BBC]">Task 2</button>
+        <button onclick="selectGuidedTask(2)" id="gtab-2" class="py-1 rounded font-bold text-[11px] bg-white border border-[#8E9BBC]">Task 3</button>
+        <button onclick="selectGuidedTask(3)" id="gtab-3" class="py-1 rounded font-bold text-[11px] bg-white border border-[#8E9BBC]">Task 4</button>
+      </div>
+    </div>
+
+    <div id="guided-task-body" class="flex-1 overflow-auto p-3.5 space-y-3 text-xs">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="p-3 bg-[#E8EEF7] border-t border-[#8E9BBC] flex items-center justify-between gap-2">
+      <button onclick="loadGuidedStarter()" class="px-2.5 py-1.5 rounded bg-white border border-[#8E9BBC] hover:bg-[#D9E8FB] font-semibold">
+        Load Starter Form
+      </button>
+      <button onclick="validateGuidedTask()" class="px-3.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow">
+        ✓ Check My Work
+      </button>
+    </div>
+  </div>
+
+  <!-- HELP / SHORTCUTS MODAL -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#F4F7FC] border-2 border-[#2B62B3] shadow-2xl">
+      <div class="dock-header active-pane h-7">
+        <span>Delphi 2010 VCL Simulator — Quick Reference</span>
+        <button onclick="document.getElementById('help-modal').classList.add('hidden')" class="px-1.5 font-bold">×</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs text-slate-800">
+        <p><strong>1. Adding Components:</strong> Click any VCL component in the right-hand <em>Tool Palette</em> and click on <code>frmMain</code> (or double-click a palette item to drop it immediately).</p>
+        <p><strong>2. Setting Properties:</strong> Use the left-hand <em>Object Inspector</em> to rename components using South African CAPS Hungarian prefixes (e.g., <code>lblPrompt</code>, <code>edtName</code>, <code>btnCalc</code>, <code>redOutput</code>).</p>
+        <p><strong>3. Creating Event Handlers:</strong> Double-click a button or component on the Form, or double-click an event (like <code>OnClick</code>) in the Object Inspector's <em>Events</em> tab to generate the Delphi procedure skeleton in <code>Unit1.pas</code>.</p>
+        <p><strong>4. Running Your App (F9):</strong> Press <strong>F9</strong> or click <strong>Run (F9)</strong> to launch <code>Project1.exe</code> and test your live Delphi code!</p>
+        <div class="text-right pt-2">
+          <button onclick="document.getElementById('help-modal').classList.add('hidden')" class="px-4 py-1.5 bg-[#2B62B3] text-white font-semibold rounded">Got It</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VCL COMPONENT CATALOG, HUNGARIAN PREFIXES & DELPHI COLORS
+    // =========================================================================
+    const DELPHI_COLORS = {
+      clBtnFace: '#F0F0F0',
+      clWhite: '#FFFFFF',
+      clBlack: '#000000',
+      clNavy: '#000080',
+      clBlue: '#0000FF',
+      clSkyBlue: '#A6CAF0',
+      clMoneyGreen: '#C0DCC0',
+      clCream: '#FFFBF0',
+      clYellow: '#FFFF00',
+      clRed: '#FF0000',
+      clLime: '#00FF00',
+      clSilver: '#C0C0C0',
+      clGray: '#808080',
+      clMaroon: '#800000',
+      clGreen: '#008000'
+    };
+
+    const VCL_CATALOG = [
+      // Standard
+      { category: 'Standard', type: 'TMainMenu', prefix: 'mm', defaultEvent: 'OnClick', w: 28, h: 28, nonVisual: true, props: {} },
+      { category: 'Standard', type: 'TLabel', prefix: 'lbl', defaultEvent: 'OnClick', w: 88, h: 19, props: { Caption: 'Label1', Color: 'clBtnFace', FontSize: 9, FontColor: 'clBlack', FontBold: false, FontItalic: false, FontUnderline: false, Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TEdit', prefix: 'edt', defaultEvent: 'OnChange', w: 136, h: 23, props: { Text: '', Color: 'clWhite', FontSize: 9, FontColor: 'clBlack', FontBold: false, ReadOnly: false, Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TMemo', prefix: 'mem', defaultEvent: 'OnChange', w: 185, h: 89, props: { Items: 'Memo1', Color: 'clWhite', FontSize: 9, FontColor: 'clBlack', ReadOnly: false, Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TButton', prefix: 'btn', defaultEvent: 'OnClick', w: 89, h: 27, props: { Caption: 'Button1', FontSize: 9, FontColor: 'clBlack', FontBold: false, Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TCheckBox', prefix: 'chk', defaultEvent: 'OnClick', w: 113, h: 21, props: { Caption: 'CheckBox1', Checked: false, FontSize: 9, FontColor: 'clBlack', FontBold: false, Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TRadioButton', prefix: 'rad', defaultEvent: 'OnClick', w: 113, h: 21, props: { Caption: 'RadioButton1', Checked: false, FontSize: 9, FontColor: 'clBlack', FontBold: false, Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TListBox', prefix: 'lst', defaultEvent: 'OnClick', w: 137, h: 89, props: { Items: 'Item 1\nItem 2\nItem 3', ItemIndex: -1, Color: 'clWhite', FontSize: 9, FontColor: 'clBlack', Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TComboBox', prefix: 'cmb', defaultEvent: 'OnChange', w: 145, h: 23, props: { Text: 'Select...', Items: 'Gauteng\nKwaZulu-Natal\nWestern Cape\nEastern Cape', ItemIndex: -1, Color: 'clWhite', FontSize: 9, FontColor: 'clBlack', Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TGroupBox', prefix: 'gbx', defaultEvent: 'OnClick', w: 185, h: 105, isContainer: true, props: { Caption: 'GroupBox1', Color: 'clBtnFace', FontSize: 9, FontColor: 'clBlack', FontBold: false, Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TRadioGroup', prefix: 'rgp', defaultEvent: 'OnClick', w: 161, h: 97, props: { Caption: 'RadioGroup1', Items: 'Option A\nOption B\nOption C', ItemIndex: 0, Color: 'clBtnFace', FontSize: 9, FontColor: 'clBlack', Visible: true, Enabled: true } },
+      { category: 'Standard', type: 'TPanel', prefix: 'pnl', defaultEvent: 'OnClick', w: 177, h: 65, isContainer: true, props: { Caption: 'Panel1', Color: 'clBtnFace', FontSize: 10, FontColor: 'clBlack', FontBold: true, Visible: true, Enabled: true } },
+
+      // Additional
+      { category: 'Additional', type: 'TBitBtn', prefix: 'bmb', defaultEvent: 'OnClick', w: 97, h: 29, props: { Caption: '&OK', Kind: 'bkOK', FontSize: 9, FontColor: 'clBlack', FontBold: false, Visible: true, Enabled: true } },
+      { category: 'Additional', type: 'TImage', prefix: 'img', defaultEvent: 'OnClick', w: 96, h: 80, props: { Picture: 'SA Flag', Visible: true, Enabled: true } },
+      { category: 'Additional', type: 'TShape', prefix: 'shp', defaultEvent: 'OnClick', w: 65, h: 65, props: { Shape: 'stRectangle', Color: 'clWhite', Visible: true } },
+
+      // Win32
+      { category: 'Win32', type: 'TRichEdit', prefix: 'red', defaultEvent: 'OnChange', w: 201, h: 105, props: { Items: '', Color: 'clWhite', FontSize: 9, FontColor: 'clBlack', ReadOnly: false, Visible: true, Enabled: true } },
+      { category: 'Win32', type: 'TProgressBar', prefix: 'pgb', defaultEvent: 'OnClick', w: 161, h: 21, props: { Min: 0, Max: 100, Position: 40, Visible: true } },
+      { category: 'Win32', type: 'TDateTimePicker', prefix: 'dtp', defaultEvent: 'OnChange', w: 137, h: 23, props: { Date: '2026-12-11', Visible: true, Enabled: true } },
+
+      // Samples
+      { category: 'Samples', type: 'TSpinEdit', prefix: 'sed', defaultEvent: 'OnChange', w: 81, h: 23, props: { Value: 1, MinValue: 0, MaxValue: 100, Color: 'clWhite', FontSize: 9, Visible: true, Enabled: true } },
+      { category: 'Samples', type: 'TStringGrid', prefix: 'stg', defaultEvent: 'OnClick', w: 209, h: 105, props: { ColCount: 3, RowCount: 4, Visible: true, Enabled: true } },
+
+      // Dialogs
+      { category: 'Dialogs', type: 'TOpenDialog', prefix: 'dlg', defaultEvent: 'OnClick', w: 28, h: 28, nonVisual: true, props: { Filter: 'Text Files (*.txt)|*.txt' } }
+    ];
+
+    // =========================================================================
+    // 2. IDE PROJECT STATE
+    // =========================================================================
+    let projectState = {
+      form: {
+        id: 'form_main',
+        name: 'frmMain',
+        type: 'TfrmMain',
+        Caption: 'frmMain',
+        Width: 480,
+        Height: 350,
+        Color: 'clBtnFace',
+        FontSize: 9,
+        FontColor: 'clBlack',
+        events: { OnCreate: '' }
+      },
+      components: [],
+      selectedId: 'form_main',
+      pendingToolType: null,
+      snapToGrid: true,
+      oiTab: 'properties',
+      centerTab: 'design',
+      userPascalBody: '' // Holds implementation procedures
+    };
+
+    let runtimeState = {
+      isRunning: false,
+      components: [],
+      form: null,
+      dialogResolve: null
+    };
+
+    // =========================================================================
+    // 3. CUSTOM VCL SVG ICONS & TImage PICTURES
+    // =========================================================================
+    function getVclComponentIconSvg(type) {
+      const icons = {
+        TLabel: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><text x="3" y="13" font-family="Times New Roman, serif" font-weight="bold" font-size="14" fill="#000080">A</text></svg>`,
+        TEdit: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" fill="#FFF" stroke="#475569"/><text x="3" y="11" font-family="monospace" font-size="9" fill="#000">ab|</text></svg>`,
+        TMemo: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="2" y="1" width="12" height="14" fill="#FFF" stroke="#475569"/><path d="M4 4h8M4 7h8M4 10h5" stroke="#1E293B" stroke-width="1.2"/></svg>`,
+        TButton: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1.5" fill="#E2E8F0" stroke="#334155"/><text x="3.5" y="10.5" font-size="7" font-weight="bold" fill="#0F172A">OK</text></svg>`,
+        TCheckBox: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#FFF" stroke="#334155"/><path d="M4 8l3 3 5-6" stroke="#16A34A" stroke-width="1.8" fill="none"/></svg>`,
+        TRadioButton: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#FFF" stroke="#334155"/><circle cx="8" cy="8" r="3" fill="#000080"/></svg>`,
+        TListBox: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="2" y="1" width="12" height="14" fill="#FFF" stroke="#475569"/><rect x="3" y="5" width="10" height="3" fill="#3B82F6"/><path d="M4 3h6M4 11h7" stroke="#334155" stroke-width="1"/></svg>`,
+        TComboBox: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" fill="#FFF" stroke="#475569"/><rect x="10" y="3" width="5" height="10" fill="#CBD5E1" stroke="#475569"/><path d="M11.5 7l1.5 2 1.5-2" fill="#0F172A"/></svg>`,
+        TGroupBox: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" fill="none" stroke="#475569"/><rect x="4" y="1" width="6" height="4" fill="#F4F7FC"/></svg>`,
+        TRadioGroup: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="#475569"/><circle cx="5" cy="6" r="1.5" fill="#000080"/><circle cx="5" cy="10" r="1.5" fill="none" stroke="#475569"/><path d="M8 6h4M8 10h4" stroke="#334155" stroke-width="1"/></svg>`,
+        TPanel: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" fill="#E2E8F0" stroke="#64748B"/><path d="M2 13h12V3" fill="none" stroke="#94A3B8"/></svg>`,
+        TBitBtn: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1.5" fill="#DCFCE7" stroke="#15803D"/><path d="M3.5 8l2 2 3.5-4" stroke="#16A34A" stroke-width="1.6" fill="none"/></svg>`,
+        TImage: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" fill="#BAE6FD" stroke="#0284C7"/><circle cx="5" cy="5.5" r="1.5" fill="#FACC15"/><path d="M2 13l4-4 3 3 2-2 3 3H2z" fill="#16A34A"/></svg>`,
+        TShape: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="2" y="2" width="8" height="8" fill="#FDE047" stroke="#CA8A04"/><circle cx="10.5" cy="10.5" r="4" fill="#38BDF8" stroke="#0369A1"/></svg>`,
+        TRichEdit: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="2" y="1" width="12" height="14" fill="#FFF" stroke="#475569"/><path d="M4 4h8" stroke="#DC2626" stroke-width="1.4"/><path d="M4 7h8" stroke="#2563EB" stroke-width="1.4"/><path d="M4 10h6" stroke="#16A34A" stroke-width="1.4"/></svg>`,
+        TProgressBar: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="8" fill="#FFF" stroke="#475569"/><rect x="2" y="5" width="8" height="6" fill="#16A34A"/></svg>`,
+        TDateTimePicker: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" fill="#FFF" stroke="#475569"/><rect x="1" y="2" width="14" height="3" fill="#DC2626"/><text x="4" y="12" font-size="7" font-weight="bold" fill="#0F172A">11</text></svg>`,
+        TSpinEdit: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="3" width="10" height="10" fill="#FFF" stroke="#475569"/><rect x="11" y="3" width="4" height="5" fill="#E2E8F0" stroke="#475569"/><rect x="11" y="8" width="4" height="5" fill="#E2E8F0" stroke="#475569"/><text x="3" y="11" font-size="8" fill="#000">1</text></svg>`,
+        TStringGrid: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" fill="#FFF" stroke="#475569"/><path d="M1 6h14M1 10h14M5 2v12M10 2v12" stroke="#64748B" stroke-width="1"/></svg>`,
+        TMainMenu: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" fill="#E2E8F0" stroke="#475569"/><rect x="2" y="4" width="12" height="3" fill="#2563EB"/></svg>`,
+        TOpenDialog: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16"><path d="M1 4h5l2 2h7v7H1V4z" fill="#FACC15" stroke="#A16207"/></svg>`
+      };
+      return icons[type] || icons.TPanel;
+    }
+
+    function getPictureSvg(picName) {
+      switch (picName) {
+        case 'SA Flag':
+          return `<svg viewBox="0 0 120 80" class="w-full h-full preserve-3d">
+            <rect width="120" height="40" fill="#DE3831"/>
+            <rect y="40" width="120" height="40" fill="#002395"/>
+            <polygon points="0,0 52,40 0,80" fill="#000000"/>
+            <path d="M0,0 L52,40 L120,40 M0,80 L52,40" fill="none" stroke="#FFFFFF" stroke-width="18"/>
+            <path d="M0,0 L52,40 L120,40 M0,80 L52,40" fill="none" stroke="#007A4D" stroke-width="11"/>
+            <polygon points="0,12 36,40 0,68" fill="none" stroke="#FFB612" stroke-width="5"/>
+          </svg>`;
+        case 'Trophy':
+          return `<svg viewBox="0 0 100 100" class="w-full h-full bg-amber-50">
+            <path d="M30 20h40v25c0 12-9 20-20 20s-20-8-20-20V20z" fill="#F59E0B" stroke="#B45309" stroke-width="3"/>
+            <path d="M30 26H18c0 12 6 18 12 18M70 26h12c0 12-6 18-12 18" fill="none" stroke="#D97706" stroke-width="3"/>
+            <rect x="45" y="65" width="10" height="14" fill="#B45309"/>
+            <rect x="33" y="79" width="34" height="8" rx="2" fill="#78350F"/>
+          </svg>`;
+        case 'Calculator':
+          return `<svg viewBox="0 0 100 100" class="w-full h-full bg-slate-100">
+            <rect x="22" y="12" width="56" height="76" rx="6" fill="#334155"/>
+            <rect x="30" y="20" width="40" height="16" fill="#A7F3D0"/>
+            <g fill="#94A3B8">
+              <rect x="30" y="42" width="10" height="8"/><rect x="45" y="42" width="10" height="8"/><rect x="60" y="42" width="10" height="8"/>
+              <rect x="30" y="54" width="10" height="8"/><rect x="45" y="54" width="10" height="8"/><rect x="60" y="54" width="10" height="8"/>
+              <rect x="30" y="66" width="10" height="8"/><rect x="45" y="66" width="10" height="8"/><rect x="60" y="66" width="10" height="18" fill="#F59E0B"/>
+            </g>
+          </svg>`;
+        default: // School Crest
+          return `<svg viewBox="0 0 100 100" class="w-full h-full bg-sky-50">
+            <path d="M20 15h60v35c0 22-30 36-30 36S20 72 20 50V15z" fill="#1E3A8A" stroke="#F59E0B" stroke-width="4"/>
+            <text x="50" y="52" text-anchor="middle" fill="#FDE047" font-family="serif" font-weight="bold" font-size="22">IT 10</text>
+          </svg>`;
+      }
+    }
+
+    function getBitBtnGlyph(kind) {
+      switch (kind) {
+        case 'bkCancel': return `<span class="text-rose-600 font-bold mr-1">✖</span>`;
+        case 'bkClose': return `<span class="text-rose-700 font-bold mr-1">🚪</span>`;
+        case 'bkRetry': return `<span class="text-amber-600 font-bold mr-1">↻</span>`;
+        case 'bkHelp': return `<span class="text-blue-600 font-bold mr-1">?</span>`;
+        default: return `<span class="text-emerald-600 font-bold mr-1">✔</span>`; // bkOK
+      }
+    }
+
+    // =========================================================================
+    // 4. TOOL PALETTE RENDERING & COMPONENT CREATION
+    // =========================================================================
+    const PALETTE_CATEGORIES = ['Standard', 'Additional', 'Win32', 'Samples', 'Dialogs'];
+    const collapsedCategories = {};
+
+    function renderToolPalette() {
+      const query = document.getElementById('palette-search').value.trim().toLowerCase();
+      const container = document.getElementById('tool-palette-container');
+      container.innerHTML = '';
+
+      PALETTE_CATEGORIES.forEach(cat => {
+        const items = VCL_CATALOG.filter(c => c.category === cat && (!query || c.type.toLowerCase().includes(query)));
+        if (items.length === 0) return;
+
+        const isCollapsed = Boolean(collapsedCategories[cat]) && !query;
+        const sec = document.createElement('div');
+        sec.className = 'border border-[#B8C6DF] bg-white';
+
+        const header = document.createElement('button');
+        header.className = 'w-full px-2 py-1 bg-gradient-to-b from-[#EDF2FA] to-[#D6E1F3] border-b border-[#B8C6DF] flex items-center justify-between font-bold text-[#1B2A4A] text-[11px] cursor-pointer';
+        header.innerHTML = `<span>${isCollapsed ? '▸' : '▾'} ${cat}</span><span class="text-[10px] text-slate-500 font-normal">${items.length}</span>`;
+        header.onclick = () => {
+          collapsedCategories[cat] = !collapsedCategories[cat];
+          renderToolPalette();
+        };
+        sec.appendChild(header);
+
+        if (!isCollapsed) {
+          const list = document.createElement('div');
+          list.className = 'p-1 space-y-0.5';
+          items.forEach(item => {
+            const btn = document.createElement('button');
+            const isSelectedTool = projectState.pendingToolType === item.type;
+            btn.className = `w-full px-2 py-1 flex items-center gap-2 text-left rounded-xs border text-[11px] cursor-pointer ${
+              isSelectedTool
+                ? 'bg-[#FFE599] border-[#D8A838] font-bold text-[#000080]'
+                : 'border-transparent hover:bg-[#E8F1FC] hover:border-[#A5C2EB]'
+            }`;
+            btn.innerHTML = `${getVclComponentIconSvg(item.type)}<span>${item.type}</span>`;
+            btn.title = `Click then click on Form, OR Double-Click to drop ${item.type} (prefix: ${item.prefix})`;
+            btn.onclick = () => armToolPlacement(item.type);
+            btn.ondblclick = () => {
+              addComponentToForm(item.type, 24 + (projectState.components.length * 16) % 180, 24 + (projectState.components.length * 16) % 160);
+              cancelToolPlacement();
+            };
+            list.appendChild(btn);
+          });
+          sec.appendChild(list);
+        }
+        container.appendChild(sec);
+      });
+    }
+
+    function armToolPlacement(type) {
+      if (projectState.centerTab !== 'design') switchCenterTab('design');
+      projectState.pendingToolType = type;
+      document.getElementById('placement-type-label').textContent = type;
+      document.getElementById('placement-banner').classList.remove('hidden');
+      document.getElementById('form-client-area').style.cursor = 'crosshair';
+      renderToolPalette();
+    }
+
+    function cancelToolPlacement() {
+      projectState.pendingToolType = null;
+      document.getElementById('placement-banner').classList.add('hidden');
+      document.getElementById('form-client-area').style.cursor = 'default';
+      renderToolPalette();
+    }
+
+    function generateUniqueName(type) {
+      const spec = VCL_CATALOG.find(c => c.type === type);
+      const base = type.slice(1); // e.g. 'Button' from 'TButton'
+      let idx = 1;
+      while (projectState.components.some(c => c.name.toLowerCase() === `${base}${idx}`.toLowerCase())) {
+        idx++;
+      }
+      return `${base}${idx}`;
+    }
+
+    function addComponentToForm(type, left = 32, top = 32, customOverrides = null) {
+      const spec = VCL_CATALOG.find(c => c.type === type);
+      if (!spec) return null;
+
+      if (projectState.snapToGrid) {
+        left = Math.round(left / 8) * 8;
+        top = Math.round(top / 8) * 8;
+      }
+
+      const name = (customOverrides && customOverrides.name) ? customOverrides.name : generateUniqueName(type);
+      const id = 'comp_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const clonedProps = JSON.parse(JSON.stringify(spec.props));
+
+      if ('Caption' in clonedProps && clonedProps.Caption === `${type.slice(1)}1`) {
+        clonedProps.Caption = name;
+      }
+      if ('Items' in clonedProps && clonedProps.Items === 'Memo1') {
+        clonedProps.Items = name;
+      }
+
+      const comp = {
+        id,
+        name,
+        type: spec.type,
+        prefix: spec.prefix,
+        nonVisual: Boolean(spec.nonVisual),
+        defaultEvent: spec.defaultEvent,
+        Left: Math.max(0, left),
+        Top: Math.max(0, top),
+        Width: spec.w,
+        Height: spec.h,
+        props: clonedProps,
+        events: {
+          OnClick: '',
+          OnChange: ''
+        }
+      };
+
+      if (customOverrides) {
+        if (customOverrides.Left !== undefined) comp.Left = customOverrides.Left;
+        if (customOverrides.Top !== undefined) comp.Top = customOverrides.Top;
+        if (customOverrides.Width !== undefined) comp.Width = customOverrides.Width;
+        if (customOverrides.Height !== undefined) comp.Height = customOverrides.Height;
+        if (customOverrides.props) Object.assign(comp.props, customOverrides.props);
+        if (customOverrides.events) Object.assign(comp.events, customOverrides.events);
+      }
+
+      projectState.components.push(comp);
+      projectState.selectedId = comp.id;
+
+      syncUnitDeclarations();
+      renderAllViews();
+      logIdeMessage(`[Designer] Added ${comp.name}: ${comp.type} at (${comp.Left}, ${comp.Top}). Tip: Rename with '${comp.prefix}' prefix in Object Inspector.`);
+      return comp;
+    }
+
+    // =========================================================================
+    // 5. FORM DESIGNER RENDERING, DRAG-TO-MOVE & 8-HANDLE RESIZING
+    // =========================================================================
+    function renderFormDesigner() {
+      const formWin = document.getElementById('designed-form-window');
+      const clientArea = document.getElementById('form-client-area');
+      const f = projectState.form;
+
+      formWin.style.width = `${f.Width}px`;
+      formWin.style.height = `${f.Height}px`;
+      document.getElementById('form-caption-display').textContent = f.Caption;
+
+      clientArea.style.backgroundColor = DELPHI_COLORS[f.Color] || '#F0F0F0';
+      clientArea.className = `relative w-full overflow-hidden ${projectState.snapToGrid ? 'vcl-design-grid' : 'vcl-no-grid'}`;
+
+      clientArea.innerHTML = '';
+
+      projectState.components.forEach(comp => {
+        const isSelected = projectState.selectedId === comp.id;
+        const el = document.createElement('div');
+        el.dataset.compId = comp.id;
+        el.style.position = 'absolute';
+        el.style.left = `${comp.Left}px`;
+        el.style.top = `${comp.Top}px`;
+        el.style.width = `${comp.Width}px`;
+        el.style.height = `${comp.Height}px`;
+        el.style.cursor = 'move';
+        el.style.zIndex = isSelected ? 20 : 10;
+
+        el.innerHTML = renderVclControlVisual(comp, false);
+
+        if (isSelected) {
+          const outline = document.createElement('div');
+          outline.className = 'absolute inset-0 border border-dashed border-[#000080] pointer-events-none';
+          el.appendChild(outline);
+
+          if (!comp.nonVisual) {
+            const handles = [
+              { dir: 'nw', cls: '-left-1 -top-1 cursor-nwse-resize' },
+              { dir: 'n',  cls: 'left-1/2 -translate-x-1/2 -top-1 cursor-ns-resize' },
+              { dir: 'ne', cls: '-right-1 -top-1 cursor-nesw-resize' },
+              { dir: 'e',  cls: '-right-1 top-1/2 -translate-y-1/2 cursor-ew-resize' },
+              { dir: 'se', cls: '-right-1 -bottom-1 cursor-nwse-resize' },
+              { dir: 's',  cls: 'left-1/2 -translate-x-1/2 -bottom-1 cursor-ns-resize' },
+              { dir: 'sw', cls: '-left-1 -bottom-1 cursor-nesw-resize' },
+              { dir: 'w',  cls: '-left-1 top-1/2 -translate-y-1/2 cursor-ew-resize' }
+            ];
+            handles.forEach(h => {
+              const dot = document.createElement('div');
+              dot.className = `resize-handle ${h.cls}`;
+              dot.onmousedown = (e) => {
+                e.stopPropagation();
+                startComponentResize(e, comp, h.dir);
+              };
+              el.appendChild(dot);
+            });
+          }
+        }
+
+        el.onmousedown = (e) => {
+          e.stopPropagation();
+          if (projectState.pendingToolType) {
+            const rect = clientArea.getBoundingClientRect();
+            addComponentToForm(projectState.pendingToolType, e.clientX - rect.left, e.clientY - rect.top);
+            cancelToolPlacement();
+            return;
+          }
+          selectComponentById(comp.id);
+          startComponentDrag(e, comp);
+        };
+
+        el.ondblclick = (e) => {
+          e.stopPropagation();
+          triggerDefaultEventForComponent(comp);
+        };
+
+        clientArea.appendChild(el);
+      });
+
+      updateStatusBar();
+    }
+
+    function renderVclControlVisual(comp, isRuntime = false) {
+      const p = comp.props;
+      const bg = DELPHI_COLORS[p.Color] || '#F0F0F0';
+      const fg = DELPHI_COLORS[p.FontColor] || '#000000';
+      const fontSize = `${(p.FontSize || 9) + 2}px`;
+      const fontWeight = p.FontBold ? 'bold' : 'normal';
+      const fontStyle = p.FontItalic ? 'italic' : 'normal';
+      const textDec = p.FontUnderline ? 'underline' : 'none';
+      const baseStyle = `font-family: 'Segoe UI', Tahoma, sans-serif; font-size: ${fontSize}; color: ${fg}; font-weight: ${fontWeight}; font-style: ${fontStyle}; text-decoration: ${textDec};`;
+
+      if (comp.nonVisual) {
+        return `<div class="w-full h-full bg-[#E8EEF7] border border-[#64748B] shadow-xs flex flex-col items-center justify-center" title="${comp.name}: ${comp.type}">
+          ${getVclComponentIconSvg(comp.type)}
+        </div>`;
+      }
+
+      switch (comp.type) {
+        case 'TLabel':
+          return `<div style="${baseStyle} background: ${p.Color === 'clBtnFace' ? 'transparent' : bg};" class="w-full h-full flex items-center whitespace-nowrap overflow-hidden">${escapeHtml(p.Caption)}</div>`;
+
+        case 'TEdit':
+          if (isRuntime) {
+            return `<input data-rt-id="${comp.id}" type="text" value="${escapeHtml(p.Text)}" ${p.ReadOnly ? 'readonly' : ''} ${p.Enabled === false ? 'disabled' : ''}
+              oninput="handleRuntimeInput('${comp.id}', this.value)"
+              style="${baseStyle} background: ${bg};"
+              class="w-full h-full px-1.5 border border-[#7F9DB9] focus:border-[#2B62B3] outline-none runtime-selectable" />`;
+          }
+          return `<div style="${baseStyle} background: ${bg};" class="w-full h-full px-1.5 border border-[#7F9DB9] flex items-center overflow-hidden whitespace-nowrap">${escapeHtml(p.Text)}</div>`;
+
+        case 'TButton':
+          if (isRuntime) {
+            return `<button data-rt-id="${comp.id}" ${p.Enabled === false ? 'disabled' : ''}
+              onclick="fireRuntimeEvent('${comp.id}', 'OnClick')"
+              style="${baseStyle}"
+              class="w-full h-full bg-gradient-to-b from-[#F9F9F9] to-[#E1E1E1] hover:from-[#EAF3FC] hover:to-[#CFE4FA] active:from-[#C4DDF8] active:to-[#DCEBFC] border border-[#707070] hover:border-[#3C7FB1] rounded-[2px] flex items-center justify-center cursor-pointer disabled:opacity-50">${escapeHtml(p.Caption)}</button>`;
+          }
+          return `<div style="${baseStyle}" class="w-full h-full bg-gradient-to-b from-[#F9F9F9] to-[#E1E1E1] border border-[#707070] rounded-[2px] flex items-center justify-center">${escapeHtml(p.Caption)}</div>`;
+
+        case 'TBitBtn': {
+          const cleanCap = String(p.Caption || '').replace(/^&/, '');
+          const glyph = getBitBtnGlyph(p.Kind);
+          if (isRuntime) {
+            return `<button data-rt-id="${comp.id}" ${p.Enabled === false ? 'disabled' : ''}
+              onclick="fireRuntimeEvent('${comp.id}', 'OnClick')"
+              style="${baseStyle}"
+              class="w-full h-full bg-gradient-to-b from-[#F9F9F9] to-[#E1E1E1] hover:from-[#EAF3FC] hover:to-[#CFE4FA] border border-[#707070] rounded-[2px] flex items-center justify-center cursor-pointer disabled:opacity-50">${glyph}<span>${escapeHtml(cleanCap)}</span></button>`;
+          }
+          return `<div style="${baseStyle}" class="w-full h-full bg-gradient-to-b from-[#F9F9F9] to-[#E1E1E1] border border-[#707070] rounded-[2px] flex items-center justify-center">${glyph}<span>${escapeHtml(cleanCap)}</span></div>`;
+        }
+
+        case 'TCheckBox':
+          if (isRuntime) {
+            return `<label style="${baseStyle}" class="w-full h-full flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" ${p.Checked ? 'checked' : ''} ${p.Enabled === false ? 'disabled' : ''}
+                onchange="handleRuntimeCheck('${comp.id}', this.checked)" />
+              <span class="truncate">${escapeHtml(p.Caption)}</span>
+            </label>`;
+          }
+          return `<div style="${baseStyle}" class="w-full h-full flex items-center gap-1.5">
+            <input type="checkbox" ${p.Checked ? 'checked' : ''} tabindex="-1" class="pointer-events-none" />
+            <span class="truncate">${escapeHtml(p.Caption)}</span>
+          </div>`;
+
+        case 'TRadioButton':
+          if (isRuntime) {
+            return `<label style="${baseStyle}" class="w-full h-full flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="vcl_radio_group" ${p.Checked ? 'checked' : ''} ${p.Enabled === false ? 'disabled' : ''}
+                onchange="handleRuntimeRadio('${comp.id}')" />
+              <span class="truncate">${escapeHtml(p.Caption)}</span>
+            </label>`;
+          }
+          return `<div style="${baseStyle}" class="w-full h-full flex items-center gap-1.5">
+            <input type="radio" ${p.Checked ? 'checked' : ''} tabindex="-1" class="pointer-events-none" />
+            <span class="truncate">${escapeHtml(p.Caption)}</span>
+          </div>`;
+
+        case 'TRadioGroup': {
+          const lines = String(p.Items || '').split('\n').filter(Boolean);
+          return `<fieldset style="${baseStyle} background: ${bg};" class="w-full h-full border border-[#B0B0B0] px-2 pb-1 pt-0.5 overflow-hidden">
+            <legend class="px-1 text-[11px] text-[#0046D5]">${escapeHtml(p.Caption)}</legend>
+            <div class="space-y-0.5">
+              ${lines.map((item, idx) => `
+                <label class="flex items-center gap-1.5 text-[11px] ${isRuntime ? 'cursor-pointer' : 'pointer-events-none'}">
+                  <input type="radio" name="rgp_${comp.id}_${isRuntime ? 'rt' : 'ds'}" ${Number(p.ItemIndex) === idx ? 'checked' : ''}
+                    ${isRuntime ? `onchange="handleRuntimeRadioGroup('${comp.id}', ${idx})"` : 'tabindex="-1"'} />
+                  <span class="truncate">${escapeHtml(item)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </fieldset>`;
+        }
+
+        case 'TGroupBox':
+          return `<fieldset style="${baseStyle} background: ${bg};" class="w-full h-full border border-[#B0B0B0] px-2 pt-0.5">
+            <legend class="px-1 text-[11px] text-[#0046D5]">${escapeHtml(p.Caption)}</legend>
+          </fieldset>`;
+
+        case 'TPanel':
+          if (isRuntime) {
+            return `<div onclick="fireRuntimeEvent('${comp.id}', 'OnClick')" style="${baseStyle} background: ${bg};" class="w-full h-full border-t border-l border-white border-r border-b border-r-[#808080] border-b-[#808080] shadow-inner flex items-center justify-center px-2 text-center">${escapeHtml(p.Caption)}</div>`;
+          }
+          return `<div style="${baseStyle} background: ${bg};" class="w-full h-full border-t border-l border-white border-r border-b border-r-[#808080] border-b-[#808080] flex items-center justify-center px-2 text-center">${escapeHtml(p.Caption)}</div>`;
+
+        case 'TMemo':
+        case 'TRichEdit':
+          if (isRuntime) {
+            return `<textarea data-rt-id="${comp.id}" ${p.ReadOnly ? 'readonly' : ''} ${p.Enabled === false ? 'disabled' : ''}
+              oninput="handleRuntimeMemo('${comp.id}', this.value)"
+              style="${baseStyle} background: ${bg};"
+              class="w-full h-full p-1.5 border border-[#7F9DB9] resize-none outline-none font-mono text-[11px] runtime-selectable">${escapeHtml(p.Items)}</textarea>`;
+          }
+          return `<div style="${baseStyle} background: ${bg};" class="w-full h-full p-1.5 border border-[#7F9DB9] font-mono text-[11px] whitespace-pre overflow-hidden">${escapeHtml(p.Items)}</div>`;
+
+        case 'TListBox': {
+          const items = String(p.Items || '').split('\n').filter(x => x !== '');
+          if (isRuntime) {
+            return `<select size="4" onchange="handleRuntimeSelect('${comp.id}', this.selectedIndex)" style="${baseStyle} background: ${bg};" class="w-full h-full border border-[#7F9DB9] outline-none">
+              ${items.map((it, idx) => `<option value="${idx}" ${Number(p.ItemIndex) === idx ? 'selected' : ''}>${escapeHtml(it)}</option>`).join('')}
+            </select>`;
+          }
+          return `<div style="${baseStyle} background: ${bg};" class="w-full h-full border border-[#7F9DB9] overflow-hidden">
+            ${items.map((it, idx) => `<div class="px-1.5 py-0.5 ${Number(p.ItemIndex) === idx ? 'bg-[#316AC5] text-white' : ''}">${escapeHtml(it)}</div>`).join('')}
+          </div>`;
+        }
+
+        case 'TComboBox': {
+          const items = String(p.Items || '').split('\n').filter(x => x !== '');
+          if (isRuntime) {
+            return `<select onchange="handleRuntimeCombo('${comp.id}', this.selectedIndex, this.value)" style="${baseStyle} background: ${bg};" class="w-full h-full px-1 border border-[#7F9DB9] outline-none">
+              ${items.map((it, idx) => `<option value="${escapeHtml(it)}" ${Number(p.ItemIndex) === idx ? 'selected' : ''}>${escapeHtml(it)}</option>`).join('')}
+            </select>`;
+          }
+          return `<div style="${baseStyle} background: ${bg};" class="w-full h-full pl-1.5 border border-[#7F9DB9] flex items-center justify-between">
+            <span class="truncate">${escapeHtml(p.Text)}</span>
+            <span class="w-4 h-full bg-[#E1E8F5] border-l border-[#7F9DB9] flex items-center justify-center text-[9px]">▼</span>
+          </div>`;
+        }
+
+        case 'TSpinEdit':
+          if (isRuntime) {
+            return `<input data-rt-id="${comp.id}" type="number" value="${p.Value}" min="${p.MinValue}" max="${p.MaxValue}" ${p.Enabled === false ? 'disabled' : ''}
+              oninput="handleRuntimeSpin('${comp.id}', this.value)"
+              style="${baseStyle} background: ${bg};"
+              class="w-full h-full px-1.5 border border-[#7F9DB9] outline-none runtime-selectable" />`;
+          }
+          return `<div style="${baseStyle} background: ${bg};" class="w-full h-full pl-1.5 border border-[#7F9DB9] flex items-center justify-between">
+            <span>${p.Value}</span>
+            <div class="w-4 h-full flex flex-col border-l border-[#7F9DB9] text-[7px] leading-none">
+              <div class="flex-1 bg-[#E1E8F5] border-b border-[#7F9DB9] flex items-center justify-center">▲</div>
+              <div class="flex-1 bg-[#E1E8F5] flex items-center justify-center">▼</div>
+            </div>
+          </div>`;
+
+        case 'TProgressBar': {
+          const pct = Math.max(0, Math.min(100, ((Number(p.Position) - Number(p.Min)) / Math.max(1, Number(p.Max) - Number(p.Min))) * 100));
+          return `<div class="w-full h-full bg-[#E6E6E6] border border-[#8E9BBC] p-0.5">
+            <div class="h-full bg-gradient-to-b from-[#34D399] to-[#059669] transition-all" style="width: ${pct}%;"></div>
+          </div>`;
+        }
+
+        case 'TDateTimePicker':
+          if (isRuntime) {
+            return `<input type="date" value="${escapeHtml(p.Date)}" onchange="handleRuntimeDate('${comp.id}', this.value)" class="w-full h-full px-1.5 bg-white border border-[#7F9DB9] text-[11px] runtime-selectable" />`;
+          }
+          return `<div class="w-full h-full pl-1.5 bg-white border border-[#7F9DB9] flex items-center justify-between text-[11px]">
+            <span>${escapeHtml(p.Date)}</span>
+            <span class="w-4 h-full bg-[#E1E8F5] border-l border-[#7F9DB9] flex items-center justify-center text-[9px]">▼</span>
+          </div>`;
+
+        case 'TImage':
+          return `<div ${isRuntime ? `onclick="fireRuntimeEvent('${comp.id}', 'OnClick')"` : ''} class="w-full h-full border border-dashed border-slate-400 overflow-hidden">
+            ${getPictureSvg(p.Picture)}
+          </div>`;
+
+        case 'TShape': {
+          const rad = p.Shape === 'stCircle' || p.Shape === 'stEllipse' ? '9999px' : (p.Shape === 'stRoundRect' ? '12px' : '0px');
+          return `<div ${isRuntime ? `onclick="fireRuntimeEvent('${comp.id}', 'OnClick')"` : ''} style="background: ${bg}; border-radius: ${rad};" class="w-full h-full border border-black"></div>`;
+        }
+
+        case 'TStringGrid': {
+          const cols = Math.max(1, Math.min(8, Number(p.ColCount) || 3));
+          const rows = Math.max(1, Math.min(8, Number(p.RowCount) || 4));
+          let html = `<table class="w-full h-full border-collapse bg-white text-[10px]">`;
+          for (let r = 0; r < rows; r++) {
+            html += `<tr>`;
+            for (let c = 0; c < cols; c++) {
+              const isHeader = r === 0 || c === 0;
+              html += `<td class="border border-[#CBD5E1] px-1 ${isHeader ? 'bg-[#E8EEF7] font-semibold text-slate-600' : ''}">${r === 0 && c > 0 ? 'Col ' + c : ''}</td>`;
+            }
+            html += `</tr>`;
+          }
+          html += `</table>`;
+          return html;
+        }
+
+        default:
+          return `<div class="w-full h-full bg-white border border-slate-400 flex items-center justify-center">${comp.name}</div>`;
+      }
+    }
+
+    function handleFormBackgroundMouseDown(e) {
+      if (e.target.id === 'form-client-area') {
+        if (projectState.pendingToolType) {
+          const rect = e.target.getBoundingClientRect();
+          addComponentToForm(projectState.pendingToolType, e.clientX - rect.left, e.clientY - rect.top);
+          cancelToolPlacement();
+        } else {
+          selectComponentById('form_main');
+        }
+      }
+    }
+
+    function handleFormDoubleClick(e) {
+      if (e.target.id === 'form-client-area') {
+        generateOrJumpToEvent(projectState.form, 'OnCreate');
+      }
+    }
+
+    function startComponentDrag(e, comp) {
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origLeft = comp.Left;
+      const origTop = comp.Top;
+
+      function onMove(ev) {
+        let nx = origLeft + (ev.clientX - startX);
+        let ny = origTop + (ev.clientY - startY);
+        if (projectState.snapToGrid) {
+          nx = Math.round(nx / 8) * 8;
+          ny = Math.round(ny / 8) * 8;
+        }
+        comp.Left = Math.max(0, Math.min(projectState.form.Width - 16, nx));
+        comp.Top = Math.max(0, Math.min(projectState.form.Height - 40, ny));
+        renderFormDesigner();
+        if (projectState.oiTab === 'properties') renderObjectInspector();
+      }
+      function onUp() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        updateDfmPreview();
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+
+    function startComponentResize(e, comp, dir) {
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const oL = comp.Left, oT = comp.Top, oW = comp.Width, oH = comp.Height;
+
+      function onMove(ev) {
+        let dx = ev.clientX - startX;
+        let dy = ev.clientY - startY;
+        if (projectState.snapToGrid) {
+          dx = Math.round(dx / 8) * 8;
+          dy = Math.round(dy / 8) * 8;
+        }
+        if (dir.includes('e')) comp.Width = Math.max(16, oW + dx);
+        if (dir.includes('s')) comp.Height = Math.max(16, oH + dy);
+        if (dir.includes('w')) {
+          const nw = Math.max(16, oW - dx);
+          comp.Left = oL + (oW - nw);
+          comp.Width = nw;
+        }
+        if (dir.includes('n')) {
+          const nh = Math.max(16, oH - dy);
+          comp.Top = oT + (oH - nh);
+          comp.Height = nh;
+        }
+        renderFormDesigner();
+        if (projectState.oiTab === 'properties') renderObjectInspector();
+      }
+      function onUp() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        updateDfmPreview();
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+
+    function startFormResize(e) {
+      e.stopPropagation();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const oW = projectState.form.Width;
+      const oH = projectState.form.Height;
+
+      function onMove(ev) {
+        let nw = oW + (ev.clientX - startX);
+        let nh = oH + (ev.clientY - startY);
+        if (projectState.snapToGrid) {
+          nw = Math.round(nw / 8) * 8;
+          nh = Math.round(nh / 8) * 8;
+        }
+        projectState.form.Width = Math.max(260, Math.min(820, nw));
+        projectState.form.Height = Math.max(200, Math.min(620, nh));
+        renderFormDesigner();
+        if (projectState.oiTab === 'properties' && projectState.selectedId === 'form_main') {
+          renderObjectInspector();
+        }
+      }
+      function onUp() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        updateDfmPreview();
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+
+    // =========================================================================
+    // 6. STRUCTURE PANE & OBJECT INSPECTOR (PROPERTIES + EVENTS)
+    // =========================================================================
+    function getSelectedObject() {
+      if (projectState.selectedId === 'form_main') return projectState.form;
+      return projectState.components.find(c => c.id === projectState.selectedId) || projectState.form;
+    }
+
+    function selectComponentById(id) {
+      projectState.selectedId = id;
+      renderStructureTree();
+      renderObjectInspector();
+      renderFormDesigner();
+    }
+
+    function renderStructureTree() {
+      const tree = document.getElementById('structure-tree');
+      const selDrop = document.getElementById('oi-component-select');
+      const f = projectState.form;
+
+      let treeHtml = `
+        <div onclick="selectComponentById('form_main')" class="px-1.5 py-0.5 rounded-xs cursor-pointer flex items-center gap-1.5 ${projectState.selectedId === 'form_main' ? 'bg-[#316AC5] text-white font-semibold' : 'hover:bg-[#E8F1FC]'}">
+          <span>▾</span>
+          <span class="font-bold">${escapeHtml(f.name)}: ${escapeHtml(f.type)}</span>
+        </div>
+      `;
+
+      let dropHtml = `<option value="form_main" ${projectState.selectedId === 'form_main' ? 'selected' : ''}>${escapeHtml(f.name)}: ${escapeHtml(f.type)}</option>`;
+
+      projectState.components.forEach(c => {
+        const isSel = projectState.selectedId === c.id;
+        treeHtml += `
+          <div onclick="selectComponentById('${c.id}')" class="pl-5 pr-1.5 py-0.5 rounded-xs cursor-pointer flex items-center gap-1.5 ${isSel ? 'bg-[#316AC5] text-white font-semibold' : 'hover:bg-[#E8F1FC]'}">
+            ${getVclComponentIconSvg(c.type)}
+            <span class="truncate">${escapeHtml(c.name)}: ${c.type}</span>
+          </div>
+        `;
+        dropHtml += `<option value="${c.id}" ${isSel ? 'selected' : ''}>${escapeHtml(c.name)}: ${c.type}</option>`;
+      });
+
+      tree.innerHTML = treeHtml;
+      selDrop.innerHTML = dropHtml;
+    }
+
+    function switchOITab(tab) {
+      projectState.oiTab = tab;
+      const pTab = document.getElementById('oi-tab-properties');
+      const eTab = document.getElementById('oi-tab-events');
+      if (tab === 'properties') {
+        pTab.className = 'px-3 py-1 text-[11px] font-semibold rounded-t border border-b-0 border-[#8E9BBC] bg-white text-[#000080]';
+        eTab.className = 'px-3 py-1 text-[11px] font-semibold rounded-t border border-b-0 border-transparent text-slate-600 hover:bg-white/60';
+      } else {
+        eTab.className = 'px-3 py-1 text-[11px] font-semibold rounded-t border border-b-0 border-[#8E9BBC] bg-white text-[#000080]';
+        pTab.className = 'px-3 py-1 text-[11px] font-semibold rounded-t border border-b-0 border-transparent text-slate-600 hover:bg-white/60';
+      }
+      renderObjectInspector();
+    }
+
+    function renderObjectInspector() {
+      const container = document.getElementById('oi-grid-container');
+      const obj = getSelectedObject();
+      const isForm = obj.id === 'form_main';
+
+      if (projectState.oiTab === 'events') {
+        const eventNames = isForm ? ['OnCreate'] : ['OnClick', 'OnChange'];
+        container.innerHTML = eventNames.map(evName => {
+          const handlerName = obj.events[evName] || '';
+          return `
+            <div class="oi-row" ondblclick="generateOrJumpToEvent(getSelectedObject(), '${evName}')">
+              <div class="oi-cell-name font-semibold text-[#1E293B]">${evName}</div>
+              <div class="oi-cell-val justify-between pr-1">
+                <span class="truncate text-[#000080] font-mono text-[11px]">${escapeHtml(handlerName)}</span>
+                <button onclick="generateOrJumpToEvent(getSelectedObject(), '${evName}')" title="Generate / Jump to Event Handler" class="px-1.5 bg-[#E8EEF7] hover:bg-[#CBD9EE] border border-[#8E9BBC] text-[10px] font-bold">...</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('oi-help-footer').innerHTML = `<strong>Events Tab:</strong> Double-click any event (or click <code>...</code>) to auto-generate the Delphi procedure in <code>Unit1.pas</code>.`;
+        return;
+      }
+
+      // Properties Tab
+      const rows = [];
+      rows.push(makeOIRow('Name', `<input class="oi-input font-bold" value="${escapeHtml(obj.name)}" onchange="renameSelectedObject(this.value)" />`, 'Component identifier used in Pascal code (use Hungarian prefix, e.g., edtName, btnCalc).'));
+
+      if (isForm) {
+        rows.push(makeOIRow('Caption', `<input class="oi-input" value="${escapeHtml(obj.Caption)}" oninput="updateFormProp('Caption', this.value)" />`, 'Window title text displayed on the Form title bar.'));
+        rows.push(makeOIRow('Color', makeColorSelect(obj.Color, `updateFormProp('Color', this.value)`), 'Background color of the Form client area.'));
+        rows.push(makeOIRow('Width', `<input type="number" class="oi-input" value="${obj.Width}" onchange="updateFormProp('Width', Number(this.value))" />`, 'Form width in pixels.'));
+        rows.push(makeOIRow('Height', `<input type="number" class="oi-input" value="${obj.Height}" onchange="updateFormProp('Height', Number(this.value))" />`, 'Form height in pixels.'));
+      } else {
+        const p = obj.props;
+        if ('Caption' in p) rows.push(makeOIRow('Caption', `<input class="oi-input" value="${escapeHtml(p.Caption)}" oninput="updateCompProp('Caption', this.value)" />`, 'Text displayed on the component label or button.'));
+        if ('Text' in p) rows.push(makeOIRow('Text', `<input class="oi-input" value="${escapeHtml(p.Text)}" oninput="updateCompProp('Text', this.value)" />`, 'Initial text string inside the edit control.'));
+        if ('Items' in p) {
+          rows.push(makeOIRow('Items (Lines)', `<textarea rows="2" class="oi-input font-mono text-[10px] resize-y" oninput="updateCompProp('Items', this.value)">${escapeHtml(p.Items)}</textarea>`, 'One item/line per row for ListBox, ComboBox, RadioGroup, Memo, or RichEdit.'));
+        }
+        if ('ItemIndex' in p) rows.push(makeOIRow('ItemIndex', `<input type="number" class="oi-input" value="${p.ItemIndex}" onchange="updateCompProp('ItemIndex', Number(this.value))" />`, '0-based index of the currently selected item (-1 = none selected).'));
+        if ('Checked' in p) rows.push(makeOIRow('Checked', makeBoolSelect(p.Checked, `updateCompProp('Checked', this.value === 'True')`), 'Boolean state (True or False) of CheckBox or RadioButton.'));
+        if ('Value' in p) rows.push(makeOIRow('Value', `<input type="number" class="oi-input" value="${p.Value}" onchange="updateCompProp('Value', Number(this.value))" />`, 'Current integer value of the TSpinEdit control.'));
+        if ('MinValue' in p) rows.push(makeOIRow('MinValue', `<input type="number" class="oi-input" value="${p.MinValue}" onchange="updateCompProp('MinValue', Number(this.value))" />`, 'Minimum allowed integer in TSpinEdit.'));
+        if ('MaxValue' in p) rows.push(makeOIRow('MaxValue', `<input type="number" class="oi-input" value="${p.MaxValue}" onchange="updateCompProp('MaxValue', Number(this.value))" />`, 'Maximum allowed integer in TSpinEdit.'));
+        if ('Position' in p) rows.push(makeOIRow('Position', `<input type="number" class="oi-input" value="${p.Position}" onchange="updateCompProp('Position', Number(this.value))" />`, 'Current progress bar position between Min and Max.'));
+        if ('Kind' in p) {
+          const kinds = ['bkOK', 'bkCancel', 'bkClose', 'bkRetry', 'bkHelp'];
+          rows.push(makeOIRow('Kind', `<select class="oi-input" onchange="updateCompProp('Kind', this.value)">${kinds.map(k => `<option value="${k}" ${p.Kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select>`, 'Built-in glyph icon style for TBitBtn.'));
+        }
+        if ('Picture' in p) {
+          const pics = ['SA Flag', 'School Crest', 'Trophy', 'Calculator'];
+          rows.push(makeOIRow('Picture', `<select class="oi-input" onchange="updateCompProp('Picture', this.value)">${pics.map(k => `<option value="${k}" ${p.Picture === k ? 'selected' : ''}>${k}</option>`).join('')}</select>`, 'Graphic displayed inside TImage.'));
+        }
+        if ('Shape' in p) {
+          const shapes = ['stRectangle', 'stCircle', 'stEllipse', 'stRoundRect'];
+          rows.push(makeOIRow('Shape', `<select class="oi-input" onchange="updateCompProp('Shape', this.value)">${shapes.map(s => `<option value="${s}" ${p.Shape === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`, 'Geometric shape style for TShape.'));
+        }
+        if ('ColCount' in p) rows.push(makeOIRow('ColCount', `<input type="number" min="1" max="8" class="oi-input" value="${p.ColCount}" onchange="updateCompProp('ColCount', Number(this.value))" />`, 'Number of columns in TStringGrid.'));
+        if ('RowCount' in p) rows.push(makeOIRow('RowCount', `<input type="number" min="1" max="8" class="oi-input" value="${p.RowCount}" onchange="updateCompProp('RowCount', Number(this.value))" />`, 'Number of rows in TStringGrid.'));
+        if ('Color' in p) rows.push(makeOIRow('Color', makeColorSelect(p.Color, `updateCompProp('Color', this.value)`), 'Background color of the component.'));
+        if ('FontSize' in p) rows.push(makeOIRow('Font.Size', `<input type="number" min="6" max="36" class="oi-input" value="${p.FontSize}" onchange="updateCompProp('FontSize', Number(this.value))" />`, 'Font point size.'));
+        if ('FontColor' in p) rows.push(makeOIRow('Font.Color', makeColorSelect(p.FontColor, `updateCompProp('FontColor', this.value)`), 'Text foreground color.'));
+        if ('FontBold' in p) {
+          rows.push(makeOIRow('Font.Style', `
+            <div class="flex items-center gap-2 text-[10px]">
+              <label class="flex items-center gap-0.5"><input type="checkbox" ${p.FontBold ? 'checked' : ''} onchange="updateCompProp('FontBold', this.checked)" /><b>B</b></label>
+              <label class="flex items-center gap-0.5"><input type="checkbox" ${p.FontItalic ? 'checked' : ''} onchange="updateCompProp('FontItalic', this.checked)" /><i>I</i></label>
+              <label class="flex items-center gap-0.5"><input type="checkbox" ${p.FontUnderline ? 'checked' : ''} onchange="updateCompProp('FontUnderline', this.checked)" /><u>U</u></label>
+            </div>
+          `, 'Font style flags: fsBold, fsItalic, fsUnderline.'));
+        }
+        if ('ReadOnly' in p) rows.push(makeOIRow('ReadOnly', makeBoolSelect(p.ReadOnly, `updateCompProp('ReadOnly', this.value === 'True')`), 'Prevents user typing when True (commonly set to True on output TRichEdit).'));
+        if ('Enabled' in p) rows.push(makeOIRow('Enabled', makeBoolSelect(p.Enabled, `updateCompProp('Enabled', this.value === 'True')`), 'Controls whether the component responds to user input.'));
+        if ('Visible' in p) rows.push(makeOIRow('Visible', makeBoolSelect(p.Visible, `updateCompProp('Visible', this.value === 'True')`), 'Controls whether the component is visible at runtime.'));
+
+        rows.push(makeOIRow('Left', `<input type="number" class="oi-input" value="${obj.Left}" onchange="updateCompGeom('Left', Number(this.value))" />`, 'Horizontal X coordinate in pixels from left edge of Form.'));
+        rows.push(makeOIRow('Top', `<input type="number" class="oi-input" value="${obj.Top}" onchange="updateCompGeom('Top', Number(this.value))" />`, 'Vertical Y coordinate in pixels from top edge of Form.'));
+        rows.push(makeOIRow('Width', `<input type="number" class="oi-input" value="${obj.Width}" onchange="updateCompGeom('Width', Number(this.value))" />`, 'Component width in pixels.'));
+        rows.push(makeOIRow('Height', `<input type="number" class="oi-input" value="${obj.Height}" onchange="updateCompGeom('Height', Number(this.value))" />`, 'Component height in pixels.'));
+      }
+
+      container.innerHTML = rows.join('');
+    }
+
+    function makeOIRow(label, controlHtml, helpText) {
+      return `
+        <div class="oi-row" onmousedown="setOIHelp('${escapeHtml(helpText)}')">
+          <div class="oi-cell-name">${escapeHtml(label)}</div>
+          <div class="oi-cell-val">${controlHtml}</div>
+        </div>
+      `;
+    }
+
+    function setOIHelp(txt) {
+      document.getElementById('oi-help-footer').innerHTML = `<strong>Property:</strong> ${escapeHtml(txt)}`;
+    }
+
+    function makeColorSelect(val, handlerAttr) {
+      return `<select class="oi-input" onchange="${handlerAttr}">${Object.keys(DELPHI_COLORS).map(c => `<option value="${c}" ${val === c ? 'selected' : ''}>${c}</option>`).join('')}</select>`;
+    }
+
+    function makeBoolSelect(val, handlerAttr) {
+      return `<select class="oi-input" onchange="${handlerAttr}"><option value="True" ${val ? 'selected' : ''}>True</option><option value="False" ${!val ? 'selected' : ''}>False</option></select>`;
+    }
+
+    function renameSelectedObject(newName) {
+      const clean = newName.trim().replace(/[^a-zA-Z0-9_]/g, '');
+      if (!clean || !/^[a-zA-Z_]/.test(clean)) {
+        logIdeMessage(`[DCC32 Error] Invalid Pascal identifier '${newName}'. Identifiers must start with a letter.`, 'error');
+        renderObjectInspector();
+        return;
+      }
+      const obj = getSelectedObject();
+      const oldName = obj.name;
+      if (oldName === clean) return;
+
+      if (obj.id !== 'form_main' && projectState.components.some(c => c.id !== obj.id && c.name.toLowerCase() === clean.toLowerCase())) {
+        logIdeMessage(`[DCC32 Error] Duplicate component name '${clean}'.`, 'error');
+        renderObjectInspector();
+        return;
+      }
+
+      obj.name = clean;
+      if (obj.id === 'form_main') {
+        obj.type = 'T' + clean;
+      } else {
+        // Rename any existing event handlers from oldNameClick -> newNameClick
+        Object.keys(obj.events).forEach(ev => {
+          const oldHandler = obj.events[ev];
+          if (oldHandler && oldHandler.startsWith(oldName)) {
+            const newHandler = clean + oldHandler.slice(oldName.length);
+            obj.events[ev] = newHandler;
+            projectState.userPascalBody = projectState.userPascalBody.replace(
+              new RegExp(`\\b${oldHandler}\\b`, 'g'),
+              newHandler
+            );
+          }
+        });
+        // Also replace component references in user Pascal code
+        projectState.userPascalBody = projectState.userPascalBody.replace(
+          new RegExp(`\\b${oldName}\\b`, 'g'),
+          clean
+        );
+      }
+
+      syncUnitDeclarations();
+      renderAllViews();
+
+      // Check Hungarian prefix convention
+      if (obj.id !== 'form_main' && !clean.toLowerCase().startsWith(obj.prefix)) {
+        logIdeMessage(`[CAPS Naming Advisor] Renamed to '${clean}'. Standard Grade 10 prefix for ${obj.type} is '${obj.prefix}' (e.g., ${obj.prefix}Example).`, 'warn');
+      } else {
+        logIdeMessage(`[Designer] Renamed '${oldName}' -> '${clean}' (auto-updated Unit1.pas).`);
+      }
+    }
+
+    function updateFormProp(prop, val) {
+      projectState.form[prop] = val;
+      renderFormDesigner();
+      updateDfmPreview();
+    }
+
+    function updateCompProp(prop, val) {
+      const obj = getSelectedObject();
+      if (obj.id === 'form_main') return;
+      obj.props[prop] = val;
+      renderFormDesigner();
+      updateDfmPreview();
+    }
+
+    function updateCompGeom(prop, val) {
+      const obj = getSelectedObject();
+      if (obj.id === 'form_main') return;
+      obj[prop] = Math.max(0, val);
+      renderFormDesigner();
+      updateDfmPreview();
+    }
+
+    // =========================================================================
+    // 7. EVENT HANDLER GENERATION & UNIT1.PAS SYNCHRONIZATION
+    // =========================================================================
+    function triggerDefaultEventForComponent(comp) {
+      const evName = comp.defaultEvent || 'OnClick';
+      generateOrJumpToEvent(comp, evName);
+    }
+
+    function generateOrJumpToEvent(obj, evName) {
+      const suffix = evName.replace(/^On/, ''); // Click, Change, Create
+      const procName = obj.events[evName] || `${obj.name}${suffix}`;
+      obj.events[evName] = procName;
+
+      const sig = `procedure ${projectState.form.type}.${procName}(Sender: TObject);`;
+      if (!projectState.userPascalBody.includes(procName)) {
+        const block = `\n${sig}\nbegin\n  // Write your Delphi code for ${obj.name}.${evName} here:\n  \nend;\n`;
+        projectState.userPascalBody = (projectState.userPascalBody.trimEnd() + '\n' + block).trimStart();
+        logIdeMessage(`[Code Generator] Created event handler ${procName}(Sender: TObject).`);
+      }
+
+      syncUnitDeclarations();
+      renderObjectInspector();
+      switchCenterTab('code');
+
+      // Focus cursor inside the procedure's begin ... end
+      const ta = document.getElementById('pas-textarea');
+      const idx = ta.value.indexOf(`// Write your Delphi code for ${obj.name}.${evName}`);
+      if (idx !== -1) {
+        const lineEnd = ta.value.indexOf('\n', idx);
+        ta.focus();
+        ta.selectionStart = ta.selectionEnd = lineEnd + 3;
+      }
+    }
+
+    function buildFullUnitPascal() {
+      const f = projectState.form;
+      const compLines = projectState.components.map(c => `    ${c.name}: ${c.type};`);
+      const methodLines = [];
+
+      if (f.events.OnCreate) {
+        methodLines.push(`    procedure ${f.events.OnCreate}(Sender: TObject);`);
+      }
+      projectState.components.forEach(c => {
+        Object.keys(c.events).forEach(ev => {
+          if (c.events[ev]) {
+            methodLines.push(`    procedure ${c.events[ev]}(Sender: TObject);`);
+          }
+        });
+      });
+
+      const header = [
+        `unit Unit1;`,
+        ``,
+        `interface`,
+        ``,
+        `uses`,
+        `  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,`,
+        `  Dialogs, StdCtrls, ExtCtrls, ComCtrls, Spin, Buttons, Grids;`,
+        ``,
+        `type`,
+        `  ${f.type} = class(TForm)`,
+        ...compLines,
+        ...methodLines,
+        `  private`,
+        `    { Private declarations }`,
+        `  public`,
+        `    { Public declarations }`,
+        `  end;`,
+        ``,
+        `var`,
+        `  ${f.name}: ${f.type};`,
+        ``,
+        `implementation`,
+        ``,
+        `{$R *.dfm}`,
+        ``
+      ].join('\n');
+
+      return header + (projectState.userPascalBody || '');
+    }
+
+    function syncUnitDeclarations() {
+      const ta = document.getElementById('pas-textarea');
+      ta.value = buildFullUnitPascal();
+      syncCodeHighlight();
+      updateDfmPreview();
+    }
+
+    // Extract implementation procedures back into userPascalBody when user edits code manually
+    function captureUserCodeEdits() {
+      const full = document.getElementById('pas-textarea').value;
+      const marker = '{$R *.dfm}';
+      const idx = full.indexOf(marker);
+      if (idx !== -1) {
+        projectState.userPascalBody = full.slice(idx + marker.length).replace(/^\r?\n+/, '');
+      }
+      syncCodeHighlight();
+    }
+
+    function syncCodeHighlight() {
+      const ta = document.getElementById('pas-textarea');
+      const hl = document.getElementById('pas-highlight');
+      const gutter = document.getElementById('code-gutter');
+      const code = ta.value;
+
+      const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const pattern = /(\/\/[^\n]*|\{[\s\S]*?\}|'(?:''|[^'])*'|\b(?:unit|interface|uses|type|class|private|public|var|const|procedure|function|begin|end|if|then|else|case|of|for|to|downto|do|while|repeat|until|and|or|not|div|mod|True|False)\b|\b(?:TForm|TfrmMain|TLabel|TEdit|TMemo|TButton|TBitBtn|TCheckBox|TRadioButton|TListBox|TComboBox|TGroupBox|TRadioGroup|TPanel|TImage|TShape|TRichEdit|TProgressBar|TDateTimePicker|TSpinEdit|TStringGrid|TOpenDialog|TMainMenu|TObject|Integer|Real|Double|String|Char|Boolean)\b|\b\d+(?:\.\d+)?\b)/gi;
+
+      hl.innerHTML = escaped.replace(pattern, (m) => {
+        if (m.startsWith('//') || m.startsWith('{')) return `<span class="d-com">${m}</span>`;
+        if (m.startsWith("'")) return `<span class="d-str">${m}</span>`;
+        if (/^(unit|interface|uses|type|class|private|public|var|const|procedure|function|begin|end|if|then|else|case|of|for|to|downto|do|while|repeat|until|and|or|not|div|mod|true|false)$/i.test(m)) {
+          return `<span class="d-kw">${m}</span>`;
+        }
+        if (/^T[A-Z]|^(Integer|Real|Double|String|Char|Boolean)$/i.test(m)) {
+          return `<span class="d-type">${m}</span>`;
+        }
+        if (/^\d/.test(m)) return `<span class="d-num">${m}</span>`;
+        return m;
+      }) + (code.endsWith('\n') ? ' ' : '');
+
+      const lines = code.split('\n').length;
+      gutter.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+    }
+
+    function insertSnippet(snippet) {
+      const ta = document.getElementById('pas-textarea');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, start) + snippet + ta.value.substring(end);
+      ta.selectionStart = ta.selectionEnd = start + snippet.length;
+      captureUserCodeEdits();
+      ta.focus();
+    }
+
+    function updateDfmPreview() {
+      const f = projectState.form;
+      const lines = [
+        `object ${f.name}: ${f.type}`,
+        `  Left = 0`,
+        `  Top = 0`,
+        `  Caption = '${f.Caption}'`,
+        `  ClientHeight = ${f.Height - 26}`,
+        `  ClientWidth = ${f.Width}`,
+        `  Color = ${f.Color}`,
+        `  Font.Height = -${Math.round(f.FontSize * 1.3)}`,
+        `  Font.Name = 'Tahoma'`
+      ];
+      if (f.events.OnCreate) lines.push(`  OnCreate = ${f.events.OnCreate}`);
+
+      projectState.components.forEach(c => {
+        lines.push(`  object ${c.name}: ${c.type}`);
+        lines.push(`    Left = ${c.Left}`);
+        lines.push(`    Top = ${c.Top}`);
+        lines.push(`    Width = ${c.Width}`);
+        lines.push(`    Height = ${c.Height}`);
+        Object.entries(c.props).forEach(([k, v]) => {
+          if (typeof v === 'string') {
+            lines.push(`    ${k} = '${v.replace(/\n/g, "'#13#10'")}'`);
+          } else {
+            lines.push(`    ${k} = ${typeof v === 'boolean' ? (v ? 'True' : 'False') : v}`);
+          }
+        });
+        Object.entries(c.events).forEach(([ev, fn]) => {
+          if (fn) lines.push(`    ${ev} = ${fn}`);
+        });
+        lines.push(`  end`);
+      });
+
+      lines.push(`end`);
+      document.getElementById('dfm-preview-pre').textContent = lines.join('\n');
+    }
+
+    // =========================================================================
+    // 8. LIVE RUNTIME EXECUTION ENGINE (F9) & OBJECT PASCAL INTERPRETER
+    // =========================================================================
+    function runProject() {
+      captureUserCodeEdits();
+      const warnings = runNamingAudit(true);
+
+      // Clone form & components for isolated runtime session
+      runtimeState.isRunning = true;
+      runtimeState.form = JSON.parse(JSON.stringify(projectState.form));
+      runtimeState.components = JSON.parse(JSON.stringify(projectState.components));
+
+      const rtWin = document.getElementById('runtime-form-window');
+      const rtArea = document.getElementById('runtime-client-area');
+      rtWin.style.width = `${runtimeState.form.Width}px`;
+      rtWin.style.height = `${runtimeState.form.Height}px`;
+      document.getElementById('runtime-form-caption').textContent = runtimeState.form.Caption;
+      rtArea.style.backgroundColor = DELPHI_COLORS[runtimeState.form.Color] || '#F0F0F0';
+
+      renderRuntimeControls();
+      document.getElementById('runtime-overlay').classList.remove('hidden');
+      document.getElementById('runtime-log-strip').textContent = `[Project1.exe] Compiled in 0.14s (${warnings} naming hint(s)). Running...`;
+      logIdeMessage(`[DCC32] Success: Project1.exe compiled in 0.14 sec.`, 'ok');
+
+      // Fire Form.OnCreate if defined
+      if (runtimeState.form.events.OnCreate) {
+        executePascalProcedure(runtimeState.form.events.OnCreate);
+      }
+    }
+
+    function stopProject() {
+      runtimeState.isRunning = false;
+      document.getElementById('runtime-overlay').classList.add('hidden');
+      document.getElementById('vcl-dialog-overlay').classList.add('hidden');
+      logIdeMessage(`[Debugger] Process Project1.exe terminated. Returned to Form Designer.`);
+    }
+
+    function renderRuntimeControls() {
+      const rtArea = document.getElementById('runtime-client-area');
+      rtArea.style.backgroundColor = DELPHI_COLORS[runtimeState.form.Color] || '#F0F0F0';
+      document.getElementById('runtime-form-caption').textContent = runtimeState.form.Caption;
+
+      rtArea.innerHTML = '';
+      runtimeState.components.forEach(comp => {
+        if (comp.nonVisual || comp.props.Visible === false) return;
+        const el = document.createElement('div');
+        el.style.position = 'absolute';
+        el.style.left = `${comp.Left}px`;
+        el.style.top = `${comp.Top}px`;
+        el.style.width = `${comp.Width}px`;
+        el.style.height = `${comp.Height}px`;
+        el.innerHTML = renderVclControlVisual(comp, true);
+        rtArea.appendChild(el);
+      });
+    }
+
+    // Runtime UI Input Handlers
+    function handleRuntimeInput(compId, val) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      c.props.Text = val;
+      if (c.events.OnChange) executePascalProcedure(c.events.OnChange);
+    }
+
+    function handleRuntimeMemo(compId, val) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      c.props.Items = val;
+      if (c.events.OnChange) executePascalProcedure(c.events.OnChange);
+    }
+
+    function handleRuntimeSpin(compId, val) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      c.props.Value = parseInt(val, 10) || 0;
+      if (c.events.OnChange) executePascalProcedure(c.events.OnChange);
+    }
+
+    function handleRuntimeCheck(compId, checked) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      c.props.Checked = checked;
+      if (c.events.OnClick) executePascalProcedure(c.events.OnClick);
+    }
+
+    function handleRuntimeRadio(compId) {
+      runtimeState.components.forEach(x => {
+        if (x.type === 'TRadioButton') x.props.Checked = (x.id === compId);
+      });
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (c && c.events.OnClick) executePascalProcedure(c.events.OnClick);
+    }
+
+    function handleRuntimeRadioGroup(compId, idx) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      c.props.ItemIndex = idx;
+      if (c.events.OnClick) executePascalProcedure(c.events.OnClick);
+    }
+
+    function handleRuntimeSelect(compId, idx) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      c.props.ItemIndex = idx;
+      if (c.events.OnClick) executePascalProcedure(c.events.OnClick);
+    }
+
+    function handleRuntimeCombo(compId, idx, textVal) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      c.props.ItemIndex = idx;
+      c.props.Text = textVal;
+      if (c.events.OnChange) executePascalProcedure(c.events.OnChange);
+    }
+
+    function handleRuntimeDate(compId, val) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      c.props.Date = val;
+      if (c.events.OnChange) executePascalProcedure(c.events.OnChange);
+    }
+
+    function fireRuntimeEvent(compId, evName) {
+      const c = runtimeState.components.find(x => x.id === compId);
+      if (!c) return;
+      if (!c.events[evName]) {
+        document.getElementById('runtime-log-strip').textContent = `[Runtime] ${c.name}.${evName} fired (no code assigned yet).`;
+        return;
+      }
+      document.getElementById('runtime-log-strip').textContent = `[Runtime] Executing ${runtimeState.form.type}.${c.events[evName]}...`;
+      executePascalProcedure(c.events[evName]);
+    }
+
+    // ShowMessage / InputBox Authentic VCL Dialog
+    function showVclDialog(title, msg, isInput = false, defaultVal = '') {
+      return new Promise(resolve => {
+        runtimeState.dialogResolve = resolve;
+        document.getElementById('vcl-dialog-title').textContent = title || 'Project1';
+        document.getElementById('vcl-dialog-msg').textContent = msg;
+        const inp = document.getElementById('vcl-dialog-input');
+        const cancelBtn = document.getElementById('vcl-dialog-cancel');
+        const icon = document.getElementById('vcl-dialog-icon');
+
+        if (isInput) {
+          icon.textContent = '?';
+          inp.value = defaultVal;
+          inp.classList.remove('hidden');
+          cancelBtn.classList.remove('hidden');
+          setTimeout(() => inp.focus(), 30);
+        } else {
+          icon.textContent = 'i';
+          inp.classList.add('hidden');
+          cancelBtn.classList.add('hidden');
+        }
+        document.getElementById('vcl-dialog-overlay').classList.remove('hidden');
+      });
+    }
+
+    function confirmVclDialog() {
+      const inp = document.getElementById('vcl-dialog-input');
+      const val = inp.classList.contains('hidden') ? true : inp.value;
+      closeVclDialog(val);
+    }
+
+    function closeVclDialog(val) {
+      document.getElementById('vcl-dialog-overlay').classList.add('hidden');
+      if (runtimeState.dialogResolve) {
+        const fn = runtimeState.dialogResolve;
+        runtimeState.dialogResolve = null;
+        fn(val);
+      }
+    }
+
+    // Async Object Pascal Interpreter for Event Procedures
+    async function executePascalProcedure(procName) {
+      const code = projectState.userPascalBody;
+      const clean = stripPascalComments(code);
+      const procRegex = new RegExp(`procedure\\s+${projectState.form.type}\\.${procName}\\s*\\([^)]*\\)\\s*;`, 'i');
+      const match = procRegex.exec(clean);
+      if (!match) {
+        document.getElementById('runtime-log-strip').textContent = `[Runtime Error] Procedure '${procName}' not found in implementation!`;
+        return;
+      }
+
+      const subCode = clean.slice(match.index + match[0].length);
+      try {
+        const tokens = tokenizePascal(subCode);
+        const runner = new VclPascalRunner(tokens);
+        await runner.runProcedure();
+        renderRuntimeControls();
+        document.getElementById('runtime-log-strip').textContent = `[Runtime] ${procName} completed cleanly.`;
+      } catch (err) {
+        document.getElementById('runtime-log-strip').textContent = `[Runtime Error in ${procName}] ${err.message || err}`;
+        logIdeMessage(`[Runtime Exception] ${err.message || err}`, 'error');
+      }
+    }
+
+    function stripPascalComments(code) {
+      let out = '', i = 0, inStr = false;
+      while (i < code.length) {
+        const ch = code[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "'" && code[i + 1] === "'") { out += "'"; i += 2; continue; }
+          if (ch === "'") inStr = false;
+          i++;
+        } else {
+          if (ch === "'") { inStr = true; out += ch; i++; }
+          else if (ch === '/' && code[i + 1] === '/') { while (i < code.length && code[i] !== '\n') i++; }
+          else if (ch === '{') { while (i < code.length && code[i] !== '}') i++; i++; }
+          else { out += ch; i++; }
+        }
+      }
+      return out;
+    }
+
+    function tokenizePascal(code) {
+      const tokens = [];
+      let i = 0;
+      const kws = new Set(['const', 'var', 'begin', 'end', 'if', 'then', 'else', 'case', 'of', 'for', 'to', 'downto', 'do', 'while', 'repeat', 'until', 'and', 'or', 'not', 'div', 'mod', 'true', 'false', 'integer', 'real', 'double', 'string', 'char', 'boolean', 'procedure']);
+      while (i < code.length) {
+        const ch = code[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (ch === "'") {
+          let s = '';
+          i++;
+          while (i < code.length) {
+            if (code[i] === "'" && code[i + 1] === "'") { s += "'"; i += 2; }
+            else if (code[i] === "'") { i++; break; }
+            else s += code[i++];
+          }
+          tokens.push({ type: 'STR', value: s });
+          continue;
+        }
+        if (/[0-9]/.test(ch)) {
+          let n = '';
+          while (i < code.length && /[0-9]/.test(code[i])) n += code[i++];
+          if (code[i] === '.' && /[0-9]/.test(code[i + 1])) {
+            n += '.';
+            i++;
+            while (i < code.length && /[0-9]/.test(code[i])) n += code[i++];
+            tokens.push({ type: 'NUM', value: parseFloat(n) });
+          } else {
+            tokens.push({ type: 'NUM', value: parseInt(n, 10) });
+          }
+          continue;
+        }
+        if (/[a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) id += code[i++];
+          const low = id.toLowerCase();
+          if (kws.has(low)) tokens.push({ type: 'KW', value: low, raw: id });
+          else tokens.push({ type: 'ID', value: id });
+          continue;
+        }
+        const two = code.slice(i, i + 2);
+        if ([':=', '<>', '<=', '>=', '..'].includes(two)) {
+          tokens.push({ type: 'SYM', value: two });
+          i += 2;
+          continue;
+        }
+        tokens.push({ type: 'SYM', value: ch });
+        i++;
+      }
+      tokens.push({ type: 'EOF', value: 'EOF' });
+      return tokens;
+    }
+
+    class VclPascalRunner {
+      constructor(tokens) {
+        this.tokens = tokens;
+        this.pos = 0;
+        this.consts = {};
+        this.vars = {};
+        this.loops = 0;
+      }
+      peek(o = 0) { return this.tokens[this.pos + o] || { type: 'EOF', value: 'EOF' }; }
+      consume(t = null, v = null) {
+        const tok = this.peek();
+        if (t && tok.type !== t) throw new Error(`Expected ${v || t}, found '${tok.raw || tok.value}'`);
+        if (v !== null && tok.value !== v) throw new Error(`Expected '${v}', found '${tok.raw || tok.value}'`);
+        this.pos++;
+        return tok;
+      }
+      match(t, v = null) {
+        const tok = this.peek();
+        if (tok.type !== t) return false;
+        if (v !== null && tok.value !== v) return false;
+        this.pos++;
+        return true;
+      }
+      async runProcedure() {
+        while (this.peek().type === 'KW' && (this.peek().value === 'const' || this.peek().value === 'var')) {
+          if (this.match('KW', 'const')) {
+            while (this.peek().type === 'ID') {
+              const id = this.consume('ID').value.toLowerCase();
+              this.consume('SYM', '=');
+              this.consts[id] = await this.evalExpr();
+              this.consume('SYM', ';');
+            }
+          } else if (this.match('KW', 'var')) {
+            while (this.peek().type === 'ID') {
+              const names = [this.consume('ID').value.toLowerCase()];
+              while (this.match('SYM', ',')) names.push(this.consume('ID').value.toLowerCase());
+              this.consume('SYM', ':');
+              const dt = this.consume('KW').value;
+              this.consume('SYM', ';');
+              names.forEach(n => {
+                this.vars[n] = (dt === 'string' || dt === 'char') ? '' : (dt === 'boolean' ? false : 0);
+              });
+            }
+          }
+        }
+        this.consume('KW', 'begin');
+        await this.execBlock('end');
+        this.consume('KW', 'end');
+        this.match('SYM', ';');
+      }
+
+      async execBlock(stopKw) {
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && this.peek().value === stopKw) break;
+          if (this.match('SYM', ';')) continue;
+          await this.execStmt();
+          this.match('SYM', ';');
+        }
+      }
+
+      async execStmt() {
+        const tok = this.peek();
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume('KW', 'begin');
+          await this.execBlock('end');
+          this.consume('KW', 'end');
+          return;
+        }
+        if (tok.type === 'KW' && tok.value === 'if') {
+          this.consume('KW', 'if');
+          const cond = Boolean(await this.evalExpr());
+          this.consume('KW', 'then');
+          if (cond) {
+            await this.execStmt();
+            if (this.match('KW', 'else')) this.skipStmt();
+          } else {
+            this.skipStmt();
+            if (this.match('KW', 'else')) await this.execStmt();
+          }
+          return;
+        }
+        if (tok.type === 'KW' && tok.value === 'for') {
+          this.consume('KW', 'for');
+          const vName = this.consume('ID').value.toLowerCase();
+          this.consume('SYM', ':=');
+          const sVal = Math.trunc(Number(await this.evalExpr()));
+          const down = this.match('KW', 'downto') ? true : (this.consume('KW', 'to'), false);
+          const eVal = Math.trunc(Number(await this.evalExpr()));
+          this.consume('KW', 'do');
+          const bodyPos = this.pos;
+          let cur = sVal;
+          const ok = (v) => down ? v >= eVal : v <= eVal;
+          if (!ok(cur)) { this.skipStmt(); return; }
+          while (ok(cur)) {
+            if (++this.loops > 2000) throw new Error('Infinite loop protection triggered!');
+            this.vars[vName] = cur;
+            this.pos = bodyPos;
+            await this.execStmt();
+            cur += down ? -1 : 1;
+          }
+          return;
+        }
+        if (tok.type === 'KW' && tok.value === 'while') {
+          this.consume('KW', 'while');
+          const cPos = this.pos;
+          let cond = Boolean(await this.evalExpr());
+          this.consume('KW', 'do');
+          const bPos = this.pos;
+          if (!cond) { this.skipStmt(); return; }
+          while (cond) {
+            if (++this.loops > 2000) throw new Error('Infinite loop protection triggered!');
+            this.pos = bPos;
+            await this.execStmt();
+            this.pos = cPos;
+            cond = Boolean(await this.evalExpr());
+            this.consume('KW', 'do');
+          }
+          this.pos = bPos;
+          this.skipStmt();
+          return;
+        }
+        if (tok.type === 'ID') {
+          await this.execIdentStmt();
+          return;
+        }
+        throw new Error(`Unexpected token '${tok.raw || tok.value}'`);
+      }
+
+      skipStmt() {
+        const tok = this.peek();
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume();
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'end')) {
+            if (this.match('SYM', ';')) continue;
+            this.skipStmt();
+            this.match('SYM', ';');
+          }
+          this.consume('KW', 'end');
+          return;
+        }
+        if (tok.type === 'KW' && tok.value === 'if') {
+          this.consume();
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'then')) this.pos++;
+          this.consume('KW', 'then');
+          this.skipStmt();
+          if (this.match('KW', 'else')) this.skipStmt();
+          return;
+        }
+        let d = 0;
+        while (this.peek().type !== 'EOF') {
+          const t = this.peek();
+          if (t.type === 'SYM' && t.value === '(') d++;
+          if (t.type === 'SYM' && t.value === ')') d--;
+          if (d === 0 && ((t.type === 'SYM' && t.value === ';') || (t.type === 'KW' && (t.value === 'else' || t.value === 'end')))) break;
+          this.pos++;
+        }
+      }
+
+      findRuntimeObj(nameLower) {
+        if (runtimeState.form.name.toLowerCase() === nameLower) return runtimeState.form;
+        return runtimeState.components.find(c => c.name.toLowerCase() === nameLower) || null;
+      }
+
+      async execIdentStmt() {
+        const idTok = this.consume('ID');
+        const low = idTok.value.toLowerCase();
+
+        if (low === 'showmessage') {
+          this.consume('SYM', '(');
+          const msg = await this.evalExpr();
+          this.consume('SYM', ')');
+          renderRuntimeControls();
+          await showVclDialog(runtimeState.form.Caption, String(msg), false);
+          return;
+        }
+
+        if (low === 'inc' || low === 'dec') {
+          this.consume('SYM', '(');
+          const v = this.consume('ID').value.toLowerCase();
+          let step = 1;
+          if (this.match('SYM', ',')) step = Math.trunc(Number(await this.evalExpr()));
+          this.consume('SYM', ')');
+          this.vars[v] = (Number(this.vars[v]) || 0) + (low === 'inc' ? step : -step);
+          return;
+        }
+
+        // VCL Component Property / Method Access: obj.Prop := val or obj.Lines.Add(val)
+        if (this.match('SYM', '.')) {
+          const targetObj = this.findRuntimeObj(low);
+          if (!targetObj) throw new Error(`Undeclared component '${idTok.value}'`);
+          const prop1 = this.consume('ID').value;
+          const pLow = prop1.toLowerCase();
+
+          if (pLow === 'setfocus') {
+            this.match('SYM', '('); this.match('SYM', ')');
+            setTimeout(() => {
+              const el = document.querySelector(`[data-rt-id="${targetObj.id}"]`);
+              if (el) el.focus();
+            }, 20);
+            return;
+          }
+
+          if (pLow === 'clear') {
+            this.match('SYM', '('); this.match('SYM', ')');
+            if ('Items' in targetObj.props) targetObj.props.Items = '';
+            if ('Text' in targetObj.props) targetObj.props.Text = '';
+            return;
+          }
+
+          // Nested property: Font.Color, Font.Size, Lines.Add, Items.Add, Brush.Color
+          if (this.match('SYM', '.')) {
+            const sub = this.consume('ID').value.toLowerCase();
+            if ((pLow === 'lines' || pLow === 'items') && sub === 'add') {
+              this.consume('SYM', '(');
+              const lineTxt = String(await this.evalExpr());
+              this.consume('SYM', ')');
+              const cur = targetObj.props.Items || '';
+              targetObj.props.Items = cur === '' ? lineTxt : cur + '\n' + lineTxt;
+              return;
+            }
+            if ((pLow === 'lines' || pLow === 'items') && sub === 'clear') {
+              this.match('SYM', '('); this.match('SYM', ')');
+              targetObj.props.Items = '';
+              return;
+            }
+            if (pLow === 'font' && sub === 'color') {
+              this.consume('SYM', ':=');
+              targetObj.props.FontColor = await this.evalExpr();
+              return;
+            }
+            if (pLow === 'font' && sub === 'size') {
+              this.consume('SYM', ':=');
+              targetObj.props.FontSize = Number(await this.evalExpr());
+              return;
+            }
+            if (pLow === 'brush' && sub === 'color') {
+              this.consume('SYM', ':=');
+              targetObj.props.Color = await this.evalExpr();
+              return;
+            }
+            throw new Error(`Unsupported nested property '${idTok.value}.${prop1}.${sub}'`);
+          }
+
+          // Direct property assignment
+          this.consume('SYM', ':=');
+          const val = await this.evalExpr();
+          if (targetObj.id === 'form_main') {
+            if (pLow === 'caption') targetObj.Caption = String(val);
+            else if (pLow === 'color') targetObj.Color = String(val);
+            return;
+          }
+          if (['left', 'top', 'width', 'height'].includes(pLow)) {
+            targetObj[prop1.charAt(0).toUpperCase() + prop1.slice(1).toLowerCase()] = Number(val);
+            return;
+          }
+          // Match case-insensitive property key on targetObj.props
+          const realKey = Object.keys(targetObj.props).find(k => k.toLowerCase() === pLow);
+          if (realKey) {
+            targetObj.props[realKey] = val;
+          } else {
+            targetObj.props[prop1] = val;
+          }
+          return;
+        }
+
+        // Variable Assignment
+        if (this.match('SYM', ':=')) {
+          if (!(low in this.vars)) throw new Error(`Undeclared variable '${idTok.value}'`);
+          this.vars[low] = await this.evalExpr();
+          return;
+        }
+
+        throw new Error(`Invalid statement near '${idTok.value}'`);
+      }
+
+      async evalExpr() { return await this.evalOr(); }
+      async evalOr() {
+        let l = await this.evalAnd();
+        while (this.peek().type === 'KW' && this.peek().value === 'or') { this.consume(); l = Boolean(l) || Boolean(await this.evalAnd()); }
+        return l;
+      }
+      async evalAnd() {
+        let l = await this.evalRel();
+        while (this.peek().type === 'KW' && this.peek().value === 'and') { this.consume(); l = Boolean(l) && Boolean(await this.evalRel()); }
+        return l;
+      }
+      async evalRel() {
+        let l = await this.evalAdd();
+        const t = this.peek();
+        if (t.type === 'SYM' && ['=', '<>', '<', '>', '<=', '>='].includes(t.value)) {
+          const op = this.consume().value;
+          const r = await this.evalAdd();
+          if (op === '=') return l === r;
+          if (op === '<>') return l !== r;
+          if (op === '<') return l < r;
+          if (op === '>') return l > r;
+          if (op === '<=') return l <= r;
+          if (op === '>=') return l >= r;
+        }
+        return l;
+      }
+      async evalAdd() {
+        let l = await this.evalMul();
+        while (this.peek().type === 'SYM' && (this.peek().value === '+' || this.peek().value === '-')) {
+          const op = this.consume().value;
+          const r = await this.evalMul();
+          if (op === '+') l = (typeof l === 'string' || typeof r === 'string') ? String(l) + String(r) : l + r;
+          else l = l - r;
+        }
+        return l;
+      }
+      async evalMul() {
+        let l = await this.evalUnary();
+        while (true) {
+          const t = this.peek();
+          if (t.type === 'SYM' && (t.value === '*' || t.value === '/')) {
+            const op = this.consume().value;
+            const r = await this.evalUnary();
+            if (op === '*') l = l * r;
+            else { if (r === 0) throw new Error('Division by zero!'); l = l / r; }
+          } else if (t.type === 'KW' && (t.value === 'div' || t.value === 'mod')) {
+            const op = this.consume().value;
+            const r = await this.evalUnary();
+            if (r === 0) throw new Error('Division by zero!');
+            l = op === 'div' ? Math.trunc(l / r) : (l % r);
+          } else break;
+        }
+        return l;
+      }
+      async evalUnary() {
+        if (this.match('KW', 'not')) return !Boolean(await this.evalUnary());
+        if (this.match('SYM', '-')) return -Number(await this.evalUnary());
+        return await this.evalPrimary();
+      }
+      async evalPrimary() {
+        const tok = this.peek();
+        if (tok.type === 'NUM') { this.consume(); return tok.value; }
+        if (tok.type === 'STR') { this.consume(); return tok.value; }
+        if (tok.type === 'KW' && (tok.value === 'true' || tok.value === 'false')) { this.consume(); return tok.value === 'true'; }
+        if (this.match('SYM', '(')) {
+          const v = await this.evalExpr();
+          this.consume('SYM', ')');
+          return v;
+        }
+        if (tok.type === 'ID') {
+          const id = this.consume('ID');
+          const low = id.value.toLowerCase();
+
+          if (DELPHI_COLORS[id.value] !== undefined) return id.value;
+          if (['fffixed', 'ffcurrency', 'ffgeneral'].includes(low)) return low;
+
+          // Component Property Read
+          if (this.match('SYM', '.')) {
+            const targetObj = this.findRuntimeObj(low);
+            if (!targetObj) throw new Error(`Undeclared component '${id.value}'`);
+            const prop = this.consume('ID').value.toLowerCase();
+            if (targetObj.id === 'form_main') return targetObj.Caption;
+            const realKey = Object.keys(targetObj.props).find(k => k.toLowerCase() === prop);
+            if (realKey) return targetObj.props[realKey];
+            if (['left', 'top', 'width', 'height'].includes(prop)) return targetObj[prop.charAt(0).toUpperCase() + prop.slice(1)];
+            throw new Error(`Unknown property '${id.value}.${prop}'`);
+          }
+
+          // Built-in Functions
+          if (this.match('SYM', '(')) {
+            const args = [];
+            if (this.peek().value !== ')') {
+              args.push(await this.evalExpr());
+              while (this.match('SYM', ',')) args.push(await this.evalExpr());
+            }
+            this.consume('SYM', ')');
+            return await this.callBuiltin(low, args);
+          }
+
+          if (low in this.consts) return this.consts[low];
+          if (low in this.vars) return this.vars[low];
+          throw new Error(`Undeclared identifier '${id.value}'`);
+        }
+        throw new Error(`Unexpected expression token '${tok.raw || tok.value}'`);
+      }
+
+      async callBuiltin(fn, args) {
+        switch (fn) {
+          case 'strtoint': {
+            const s = String(args[0] ?? '').trim();
+            if (!/^-?\d+$/.test(s)) throw new Error(`EConvertError: '${s}' is not a valid Integer!`);
+            return parseInt(s, 10);
+          }
+          case 'strtofloat': {
+            const s = String(args[0] ?? '').trim();
+            if (s === '' || isNaN(Number(s))) throw new Error(`EConvertError: '${s}' is not a valid Real number!`);
+            return parseFloat(s);
+          }
+          case 'inttostr': return String(Math.trunc(Number(args[0])));
+          case 'floattostr': return String(Number(args[0]));
+          case 'floattostrf': {
+            const v = Number(args[0]);
+            const fmt = String(args[1] || '').toLowerCase();
+            const dec = args[3] !== undefined ? Math.trunc(Number(args[3])) : 2;
+            return fmt === 'ffcurrency' ? 'R' + v.toFixed(dec) : v.toFixed(dec);
+          }
+          case 'inputbox': {
+            renderRuntimeControls();
+            const ans = await showVclDialog(String(args[0] ?? 'Input'), String(args[1] ?? ''), true, String(args[2] ?? ''));
+            return ans === null ? String(args[2] ?? '') : String(ans);
+          }
+          case 'uppercase': return String(args[0] ?? '').toUpperCase();
+          case 'lowercase': return String(args[0] ?? '').toLowerCase();
+          case 'upcase': return String(args[0] ?? '').charAt(0).toUpperCase();
+          case 'length': return String(args[0] ?? '').length;
+          case 'copy': return String(args[0] ?? '').substr(Math.max(1, Math.trunc(Number(args[1]))) - 1, Math.max(0, Math.trunc(Number(args[2]))));
+          case 'pos': {
+            const idx = String(args[1] ?? '').indexOf(String(args[0] ?? ''));
+            return idx === -1 ? 0 : idx + 1;
+          }
+          case 'round': return Math.round(Number(args[0]));
+          case 'trunc': return Math.trunc(Number(args[0]));
+          case 'sqr': return Number(args[0]) * Number(args[0]);
+          case 'sqrt': return Math.sqrt(Number(args[0]));
+          case 'abs': return Math.abs(Number(args[0]));
+          case 'random': return args.length === 0 ? Math.random() : Math.floor(Math.random() * Math.trunc(Number(args[0])));
+          case 'randomrange': {
+            const mn = Math.trunc(Number(args[0])), mx = Math.trunc(Number(args[1]));
+            return Math.floor(Math.random() * (mx - mn)) + mn;
+          }
+          default: throw new Error(`Unknown Delphi function '${fn}'`);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. GRADE 10 CAPS SAMPLE PROJECTS & 4 GUIDED PRACTICE TASKS
+    // =========================================================================
+    const PRESET_PROJECTS = {
+      blank: {
+        form: { Caption: 'frmMain', Width: 480, Height: 350, Color: 'clBtnFace', events: { OnCreate: '' } },
+        components: [],
+        pascalBody: ''
+      },
+      loadshedding: {
+        form: { Caption: 'Eskom Load-Shedding Stage Checker', Width: 480, Height: 340, Color: 'clCream', events: { OnCreate: '' } },
+        components: [
+          { type: 'TLabel', name: 'lblTitle', Left: 24, Top: 16, Width: 290, Height: 24, props: { Caption: 'Load-Shedding Stage Advisory', FontSize: 12, FontBold: true, FontColor: 'clNavy' } },
+          { type: 'TLabel', name: 'lblPrompt', Left: 24, Top: 56, Width: 150, Height: 19, props: { Caption: 'Select Current Stage (0-6):' } },
+          { type: 'TSpinEdit', name: 'sedStage', Left: 192, Top: 52, Width: 72, Height: 24, props: { Value: 2, MinValue: 0, MaxValue: 6 } },
+          { type: 'TButton', name: 'btnCheck', Left: 280, Top: 50, Width: 112, Height: 28, props: { Caption: 'Check Schedule', FontBold: true }, events: { OnClick: 'btnCheckClick' } },
+          { type: 'TPanel', name: 'pnlStatus', Left: 24, Top: 96, Width: 416, Height: 44, props: { Caption: 'Stage Status Panel', Color: 'clSkyBlue', FontBold: true } },
+          { type: 'TRichEdit', name: 'redAdvice', Left: 24, Top: 152, Width: 416, Height: 120, props: { Items: 'Click "Check Schedule" to inspect outage advice.', ReadOnly: true } }
+        ],
+        pascalBody: `procedure TfrmMain.btnCheckClick(Sender: TObject);
+var
+  iStage : Integer;
+begin
+  iStage := sedStage.Value;
+  redAdvice.Lines.Clear;
+  redAdvice.Lines.Add('=== LOAD-SHEDDING REPORT (STAGE ' + IntToStr(iStage) + ') ===');
+
+  if iStage = 0 then
+  begin
+    pnlStatus.Caption := 'STAGE 0: NO LOAD-SHEDDING';
+    pnlStatus.Color := clMoneyGreen;
+    redAdvice.Lines.Add('Grid stable. Normal electricity supply.');
+  end
+  else if iStage <= 2 then
+  begin
+    pnlStatus.Caption := 'STAGE ' + IntToStr(iStage) + ': LOW IMPACT';
+    pnlStatus.Color := clYellow;
+    redAdvice.Lines.Add('Expect 1 x 2.5-hour slot today. Charge devices.');
+  end
+  else
+  begin
+    pnlStatus.Caption := 'STAGE ' + IntToStr(iStage) + ': HIGH IMPACT OUTAGES';
+    pnlStatus.Color := clRed;
+    redAdvice.Lines.Add('Multiple 2.5h / 4h outage blocks scheduled!');
+    redAdvice.Lines.Add('Switch off geysers and pool pumps.');
+  end;
+end;\n`
+      },
+      bmi: {
+        form: { Caption: 'Grade 10 Life Orientation BMI Tracker', Width: 480, Height: 340, Color: 'clBtnFace', events: { OnCreate: '' } },
+        components: [
+          { type: 'TLabel', name: 'lblHeading', Left: 24, Top: 16, Width: 260, Height: 22, props: { Caption: 'Body Mass Index (BMI) Calculator', FontSize: 12, FontBold: true, FontColor: 'clNavy' } },
+          { type: 'TLabel', name: 'lblMass', Left: 24, Top: 56, Width: 110, Height: 19, props: { Caption: 'Mass (kg):' } },
+          { type: 'TEdit', name: 'edtMass', Left: 144, Top: 52, Width: 100, Height: 23, props: { Text: '68.5' } },
+          { type: 'TLabel', name: 'lblHeight', Left: 24, Top: 88, Width: 110, Height: 19, props: { Caption: 'Height (m):' } },
+          { type: 'TEdit', name: 'edtHeight', Left: 144, Top: 84, Width: 100, Height: 23, props: { Text: '1.72' } },
+          { type: 'TBitBtn', name: 'bmbCalc', Left: 264, Top: 52, Width: 120, Height: 32, props: { Caption: '&Calculate BMI', Kind: 'bkOK', FontBold: true }, events: { OnClick: 'bmbCalcClick' } },
+          { type: 'TPanel', name: 'pnlResult', Left: 24, Top: 128, Width: 360, Height: 56, props: { Caption: 'BMI Result will appear here', Color: 'clWhite', FontSize: 11, FontBold: true } }
+        ],
+        pascalBody: `procedure TfrmMain.bmbCalcClick(Sender: TObject);
+var
+  rMass, rHeight, rBMI : Real;
+begin
+  rMass := StrToFloat(edtMass.Text);
+  rHeight := StrToFloat(edtHeight.Text);
+  rBMI := rMass / Sqr(rHeight);
+
+  if rBMI < 18.5 then
+  begin
+    pnlResult.Color := clSkyBlue;
+    pnlResult.Caption := 'BMI: ' + FloatToStrF(rBMI, ffFixed, 8, 1) + ' (Underweight)';
+  end
+  else if rBMI < 25.0 then
+  begin
+    pnlResult.Color := clMoneyGreen;
+    pnlResult.Caption := 'BMI: ' + FloatToStrF(rBMI, ffFixed, 8, 1) + ' (Healthy Weight)';
+  end
+  else
+  begin
+    pnlResult.Color := clYellow;
+    pnlResult.Caption := 'BMI: ' + FloatToStrF(rBMI, ffFixed, 8, 1) + ' (Overweight)';
+  end;
+end;\n`
+      },
+      tuckshop: {
+        form: { Caption: 'School Tuckshop Till System', Width: 480, Height: 340, Color: 'clBtnFace', events: { OnCreate: '' } },
+        components: [
+          { type: 'TLabel', name: 'lblBanner', Left: 24, Top: 16, Width: 260, Height: 22, props: { Caption: 'Mzansi High Tuckshop Till', FontSize: 12, FontBold: true, FontColor: 'clNavy' } },
+          { type: 'TLabel', name: 'lblPies', Left: 24, Top: 56, Width: 130, Height: 19, props: { Caption: 'Steak Pies (R22.50 ea):' } },
+          { type: 'TSpinEdit', name: 'sedPieQty', Left: 168, Top: 52, Width: 72, Height: 24, props: { Value: 2, MinValue: 0, MaxValue: 20 } },
+          { type: 'TCheckBox', name: 'chkDrink', Left: 24, Top: 88, Width: 200, Height: 21, props: { Caption: 'Add Cold Drink (+ R14.00)', Checked: true } },
+          { type: 'TBitBtn', name: 'bmbCalc', Left: 24, Top: 120, Width: 120, Height: 30, props: { Caption: '&Total Due', Kind: 'bkOK', FontBold: true }, events: { OnClick: 'bmbCalcClick' } },
+          { type: 'TLabel', name: 'lblTotal', Left: 168, Top: 124, Width: 220, Height: 24, props: { Caption: 'Total: R0.00', FontSize: 12, FontBold: true, FontColor: 'clGreen' } }
+        ],
+        pascalBody: `procedure TfrmMain.bmbCalcClick(Sender: TObject);
+const
+  PIE_PRICE = 22.50;
+  DRINK_PRICE = 14.00;
+var
+  rTotal : Real;
+begin
+  rTotal := sedPieQty.Value * PIE_PRICE;
+  if chkDrink.Checked then
+    rTotal := rTotal + DRINK_PRICE;
+
+  lblTotal.Caption := 'Total: ' + FloatToStrF(rTotal, ffCurrency, 8, 2);
+end;\n`
+      }
+    };
+
+    function loadPreset(presetKey) {
+      const p = PRESET_PROJECTS[presetKey];
+      if (!p) return;
+
+      projectState.form.name = 'frmMain';
+      projectState.form.type = 'TfrmMain';
+      projectState.form.Caption = p.form.Caption;
+      projectState.form.Width = p.form.Width;
+      projectState.form.Height = p.form.Height;
+      projectState.form.Color = p.form.Color;
+      projectState.form.events = { ...(p.form.events || { OnCreate: '' }) };
+      projectState.components = [];
+      projectState.selectedId = 'form_main';
+      projectState.userPascalBody = p.pascalBody || '';
+
+      p.components.forEach(c => addComponentToForm(c.type, c.Left, c.Top, c));
+
+      projectState.selectedId = 'form_main';
+      syncUnitDeclarations();
+      renderAllViews();
+      logIdeMessage(`[Project Manager] Loaded preset project '${p.form.Caption}'. Press F9 to run!`);
+    }
+
+    // 4 Guided CAPS Grade 10 Tasks
+    const GUIDED_TASKS = [
+      {
+        title: 'Task 1: Greeting App (First Delphi GUI)',
+        goal: 'Build your first Grade 10 VCL form with a prompt label, edit box, greet button, and greeting output label.',
+        steps: [
+          'Add a TLabel named <code>lblPrompt</code> (Caption: "Enter your name:")',
+          'Add a TEdit named <code>edtName</code>',
+          'Add a TButton named <code>btnGreet</code> (Caption: "Greet")',
+          'Add a TLabel named <code>lblGreeting</code>',
+          'Double-click <code>btnGreet</code> and write code assigning <code>\'Hello \' + edtName.Text</code> to <code>lblGreeting.Caption</code> (or <code>ShowMessage</code>).'
+        ],
+        starter: 'blank',
+        validate: () => {
+          const hasPrompt = projectState.components.some(c => c.type === 'TLabel' && c.name.toLowerCase() === 'lblprompt');
+          const hasEdit = projectState.components.some(c => c.type === 'TEdit' && c.name.toLowerCase() === 'edtname');
+          const btn = projectState.components.find(c => c.type === 'TButton' && c.name.toLowerCase() === 'btngreet');
+          const hasOut = projectState.components.some(c => c.type === 'TLabel' && c.name.toLowerCase() === 'lblgreeting');
+          const hasCode = btn && btn.events.OnClick && /edtName\.Text/i.test(projectState.userPascalBody);
+          return [
+            { ok: hasPrompt, text: 'TLabel named lblPrompt placed on Form' },
+            { ok: hasEdit, text: 'TEdit named edtName placed on Form' },
+            { ok: Boolean(btn), text: 'TButton named btnGreet placed on Form' },
+            { ok: hasOut, text: 'TLabel named lblGreeting placed on Form' },
+            { ok: Boolean(hasCode), text: 'btnGreet OnClick handler reads edtName.Text' }
+          ];
+        }
+      },
+      {
+        title: 'Task 2: Tuckshop Total Calculator',
+        goal: 'Use TSpinEdit, TCheckBox, TBitBtn, and TLabel to compute a South African Tuckshop bill in Rands.',
+        steps: [
+          'Place a TSpinEdit named <code>sedPieQty</code>',
+          'Place a TCheckBox named <code>chkDrink</code>',
+          'Place a TBitBtn named <code>bmbCalc</code>',
+          'Place a TLabel named <code>lblTotal</code>',
+          'Code <code>bmbCalc.OnClick</code> using <code>sedPieQty.Value</code>, <code>chkDrink.Checked</code>, and <code>FloatToStrF</code>.'
+        ],
+        starter: 'blank',
+        validate: () => {
+          const sed = projectState.components.find(c => c.type === 'TSpinEdit' && c.name.toLowerCase() === 'sedpieqty');
+          const chk = projectState.components.find(c => c.type === 'TCheckBox' && c.name.toLowerCase() === 'chkdrink');
+          const bmb = projectState.components.find(c => c.type === 'TBitBtn' && c.name.toLowerCase() === 'bmbcalc');
+          const lbl = projectState.components.find(c => c.type === 'TLabel' && c.name.toLowerCase() === 'lbltotal');
+          const hasCode = bmb && bmb.events.OnClick && /sedPieQty\.Value/i.test(projectState.userPascalBody) && /FloatToStrF/i.test(projectState.userPascalBody);
+          return [
+            { ok: Boolean(sed), text: 'TSpinEdit named sedPieQty placed' },
+            { ok: Boolean(chk), text: 'TCheckBox named chkDrink placed' },
+            { ok: Boolean(bmb), text: 'TBitBtn named bmbCalc placed' },
+            { ok: Boolean(lbl), text: 'TLabel named lblTotal placed' },
+            { ok: Boolean(hasCode), text: 'bmbCalc OnClick calculates total with FloatToStrF' }
+          ];
+        }
+      },
+      {
+        title: 'Task 3: NSC Pass / Achievement Checker',
+        goal: 'Evaluate a learner\'s IT mark using IF..THEN..ELSE and change a TPanel\'s Color (clMoneyGreen vs clRed).',
+        steps: [
+          'Place a TEdit named <code>edtMark</code>',
+          'Place a TButton named <code>btnCheck</code>',
+          'Place a TPanel named <code>pnlResult</code>',
+          'In <code>btnCheck.OnClick</code>, convert <code>edtMark.Text</code> with <code>StrToInt</code> and set <code>pnlResult.Color</code> to <code>clMoneyGreen</code> (>=50) or <code>clRed</code> (<50).'
+        ],
+        starter: 'blank',
+        validate: () => {
+          const edt = projectState.components.find(c => c.type === 'TEdit' && c.name.toLowerCase() === 'edtmark');
+          const btn = projectState.components.find(c => c.type === 'TButton' && c.name.toLowerCase() === 'btncheck');
+          const pnl = projectState.components.find(c => c.type === 'TPanel' && c.name.toLowerCase() === 'pnlresult');
+          const hasCode = btn && btn.events.OnClick && /StrToInt\s*\(\s*edtMark\.Text\s*\)/i.test(projectState.userPascalBody) && /pnlResult\.Color/i.test(projectState.userPascalBody);
+          return [
+            { ok: Boolean(edt), text: 'TEdit named edtMark placed' },
+            { ok: Boolean(btn), text: 'TButton named btnCheck placed' },
+            { ok: Boolean(pnl), text: 'TPanel named pnlResult placed' },
+            { ok: Boolean(hasCode), text: 'btnCheck OnClick checks StrToInt(edtMark.Text) & sets pnlResult.Color' }
+          ];
+        }
+      },
+      {
+        title: 'Task 4: Multiplication Table Generator',
+        goal: 'Use TSpinEdit, TButton, and TRichEdit with a FOR loop to display a 1..12 multiplication table.',
+        steps: [
+          'Place a TSpinEdit named <code>sedNumber</code>',
+          'Place a TButton named <code>btnGenerate</code>',
+          'Place a TRichEdit named <code>redOutput</code> (set ReadOnly = True)',
+          'In <code>btnGenerate.OnClick</code>, use a <code>for</code> loop with <code>redOutput.Lines.Add(...)</code>.'
+        ],
+        starter: 'blank',
+        validate: () => {
+          const sed = projectState.components.find(c => c.type === 'TSpinEdit' && c.name.toLowerCase() === 'sednumber');
+          const btn = projectState.components.find(c => c.type === 'TButton' && c.name.toLowerCase() === 'btngenerate');
+          const red = projectState.components.find(c => c.type === 'TRichEdit' && c.name.toLowerCase() === 'redoutput');
+          const hasCode = btn && btn.events.OnClick && /\bfor\b/i.test(projectState.userPascalBody) && /redOutput\.Lines\.Add/i.test(projectState.userPascalBody);
+          return [
+            { ok: Boolean(sed), text: 'TSpinEdit named sedNumber placed' },
+            { ok: Boolean(btn), text: 'TButton named btnGenerate placed' },
+            { ok: Boolean(red), text: 'TRichEdit named redOutput placed' },
+            { ok: Boolean(hasCode), text: 'btnGenerate OnClick uses FOR loop and redOutput.Lines.Add' }
+          ];
+        }
+      }
+    ];
+
+    let currentGuidedIdx = 0;
+    const completedGuided = [false, false, false, false];
+
+    function toggleGuidedDrawer() {
+      const dr = document.getElementById('guided-drawer');
+      dr.classList.toggle('hidden');
+      if (!dr.classList.contains('hidden')) selectGuidedTask(currentGuidedIdx);
+    }
+
+    function selectGuidedTask(idx) {
+      currentGuidedIdx = idx;
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`gtab-${i}`);
+        b.className = i === idx
+          ? 'py-1 rounded font-bold text-[11px] bg-[#2B62B3] text-white'
+          : 'py-1 rounded font-bold text-[11px] bg-white border border-[#8E9BBC] text-slate-700';
+      }
+      const t = GUIDED_TASKS[idx];
+      document.getElementById('guided-task-body').innerHTML = `
+        <div class="p-3 rounded bg-white border border-[#CBD5E1] space-y-2">
+          <div class="font-bold text-[#000080] text-sm">${t.title}</div>
+          <p class="text-slate-600 leading-relaxed">${t.goal}</p>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-bold text-slate-700 uppercase text-[10px]">Step-by-Step Requirements:</div>
+          <ol class="list-decimal list-inside space-y-1.5 bg-white p-3 rounded border border-[#CBD5E1] text-slate-700">
+            ${t.steps.map(s => `<li>${s}</li>`).join('')}
+          </ol>
+        </div>
+        <div id="guided-checklist-results" class="space-y-1"></div>
+      `;
+    }
+
+    function loadGuidedStarter() {
+      loadPreset('blank');
+      logIdeMessage(`[CAPS Tasks] Loaded blank form for ${GUIDED_TASKS[currentGuidedIdx].title}.`);
+    }
+
+    function validateGuidedTask() {
+      captureUserCodeEdits();
+      const checks = GUIDED_TASKS[currentGuidedIdx].validate();
+      const allPass = checks.every(c => c.ok);
+      if (allPass) {
+        completedGuided[currentGuidedIdx] = true;
+        const doneCount = completedGuided.filter(Boolean).length;
+        document.getElementById('task-badge-count').textContent = `${doneCount}/4`;
+      }
+
+      document.getElementById('guided-checklist-results').innerHTML = `
+        <div class="font-bold uppercase text-[10px] text-slate-500 mt-2">Validation Results:</div>
+        ${checks.map(c => `
+          <div class="p-2 rounded border ${c.ok ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}">
+            ${c.ok ? '✔' : '✖'} ${c.text}
+          </div>
+        `).join('')}
+        ${allPass ? `<div class="p-2.5 rounded bg-emerald-600 text-white font-bold text-center mt-2">🎉 Task Completed! Press F9 to test it live!</div>` : ''}
+      `;
+    }
+
+    // =========================================================================
+    // 10. IDE NAVIGATION, MESSAGES & HELPERS
+    // =========================================================================
+    function switchCenterTab(tab) {
+      if (projectState.centerTab === 'code' && tab !== 'code') captureUserCodeEdits();
+      projectState.centerTab = tab;
+
+      ['design', 'code', 'dfm'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`ctab-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          btn.className = 'px-3 py-1 rounded-t border border-b-0 border-[#8E9BBC] bg-white font-semibold text-[#000080] flex items-center gap-1.5';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'px-3 py-1 rounded-t border border-b-0 border-transparent bg-[#E6ECF7] text-slate-700 hover:bg-white/70 flex items-center gap-1.5';
+        }
+      });
+
+      if (tab === 'code') {
+        syncUnitDeclarations();
+        setTimeout(() => document.getElementById('pas-textarea').focus(), 20);
+      } else if (tab === 'dfm') {
+        updateDfmPreview();
+      }
+    }
+
+    function toggleDesignCode() {
+      switchCenterTab(projectState.centerTab === 'design' ? 'code' : 'design');
+    }
+
+    function toggleGrid() {
+      projectState.snapToGrid = !projectState.snapToGrid;
+      document.getElementById('btn-toggle-grid').classList.toggle('active', projectState.snapToGrid);
+      renderFormDesigner();
+    }
+
+    function deleteSelectedComponent() {
+      if (projectState.selectedId === 'form_main') return;
+      const idx = projectState.components.findIndex(c => c.id === projectState.selectedId);
+      if (idx !== -1) {
+        const removed = projectState.components.splice(idx, 1)[0];
+        projectState.selectedId = 'form_main';
+        syncUnitDeclarations();
+        renderAllViews();
+        logIdeMessage(`[Designer] Deleted ${removed.name}: ${removed.type}.`);
+      }
+    }
+
+    function bringToFront() {
+      if (projectState.selectedId === 'form_main') return;
+      const idx = projectState.components.findIndex(c => c.id === projectState.selectedId);
+      if (idx !== -1) {
+        const [comp] = projectState.components.splice(idx, 1);
+        projectState.components.push(comp);
+        renderAllViews();
+      }
+    }
+
+    function sendToBack() {
+      if (projectState.selectedId === 'form_main') return;
+      const idx = projectState.components.findIndex(c => c.id === projectState.selectedId);
+      if (idx !== -1) {
+        const [comp] = projectState.components.splice(idx, 1);
+        projectState.components.unshift(comp);
+        renderAllViews();
+      }
+    }
+
+    function runNamingAudit(silent = false) {
+      let hints = 0;
+      projectState.components.forEach(c => {
+        if (!c.name.toLowerCase().startsWith(c.prefix)) {
+          hints++;
+          if (!silent) {
+            logIdeMessage(`[CAPS Naming Hint] '${c.name}' (${c.type}) should start with prefix '${c.prefix}' (e.g., ${c.prefix}${c.type.slice(1)}).`, 'warn');
+          }
+        }
+      });
+      if (!silent && hints === 0) {
+        logIdeMessage(`[CAPS Naming Check] All ${projectState.components.length} component(s) follow Grade 10 Hungarian prefix conventions!`, 'ok');
+      }
+      return hints;
+    }
+
+    function logIdeMessage(msg, level = 'info') {
+      const list = document.getElementById('messages-list');
+      const div = document.createElement('div');
+      div.className = level === 'error' ? 'text-rose-700 font-semibold'
+        : level === 'warn' ? 'text-amber-700'
+        : level === 'ok' ? 'text-emerald-700 font-semibold'
+        : 'text-slate-700';
+      div.textContent = msg;
+      list.appendChild(div);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function updateStatusBar() {
+      const obj = getSelectedObject();
+      document.getElementById('status-selected-comp').textContent = `${obj.name}: ${obj.type}`;
+      if (obj.id === 'form_main') {
+        document.getElementById('status-coords').textContent = `Form Size: ${obj.Width} x ${obj.Height}`;
+      } else {
+        document.getElementById('status-coords').textContent = `X: ${obj.Left}, Y: ${obj.Top} (${obj.Width} x ${obj.Height})`;
+      }
+    }
+
+    function renderAllViews() {
+      renderStructureTree();
+      renderObjectInspector();
+      renderFormDesigner();
+      updateDfmPreview();
+    }
+
+    function toggleMenu(id) {
+      const el = document.getElementById(id);
+      const wasHidden = el.classList.contains('hidden');
+      closeAllMenus();
+      if (wasHidden) el.classList.remove('hidden');
+    }
+
+    function closeAllMenus() {
+      document.querySelectorAll('.ide-dropdown').forEach(m => m.classList.add('hidden'));
+    }
+
+    function showHelpModal() {
+      document.getElementById('help-modal').classList.remove('hidden');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Global Keyboard Shortcuts (F9 Run, Ctrl+F2 Reset, F12 Toggle Design/Code, Delete, Esc)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F9') {
+        e.preventDefault();
+        runProject();
+      } else if (e.key === 'F2' && e.ctrlKey) {
+        e.preventDefault();
+        stopProject();
+      } else if (e.key === 'F12') {
+        e.preventDefault();
+        toggleDesignCode();
+      } else if (e.key === 'Escape') {
+        cancelToolPlacement();
+        closeAllMenus();
+      } else if (e.key === 'Delete' && projectState.centerTab === 'design' && !runtimeState.isRunning) {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) {
+          e.preventDefault();
+          deleteSelectedComponent();
+        }
+      }
+    });
+
+    window.addEventListener('click', (e) => {
+      if (!e.target.closest('.relative')) closeAllMenus();
+    });
+
+    // Boot IDE
+    window.addEventListener('DOMContentLoaded', () => {
+      const ta = document.getElementById('pas-textarea');
+      const hl = document.getElementById('pas-highlight');
+      const gutter = document.getElementById('code-gutter');
+
+      ta.addEventListener('input', captureUserCodeEdits);
+      ta.addEventListener('scroll', () => {
+        hl.scrollTop = ta.scrollTop;
+        hl.scrollLeft = ta.scrollLeft;
+        gutter.scrollTop = ta.scrollTop;
+      });
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = ta.selectionStart, end = ta.selectionEnd;
+          ta.value = ta.value.substring(0, s) + '  ' + ta.value.substring(end);
+          ta.selectionStart = ta.selectionEnd = s + 2;
+          captureUserCodeEdits();
+        }
+      });
+
+      renderToolPalette();
+      loadPreset('loadshedding');
+    });
+  </script>
+</body>
+</html>

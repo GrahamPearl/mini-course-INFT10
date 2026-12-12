@@ -1,0 +1,2969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Embarcadero Delphi 2010 — VCL Component Editor &amp; Code Simulator (Grade 10 IT)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 11px;
+      background-color: #D4D8E0;
+      color: #1A2230;
+    }
+
+    /* Delphi 2010 Docking Chrome */
+    .d2010-titlebar {
+      background: linear-gradient(180deg, #3A4961 0%, #2B3445 100%);
+      color: #FFFFFF;
+      border-bottom: 1px solid #1B2230;
+    }
+
+    .d2010-menubar {
+      background: linear-gradient(180deg, #F1F3F7 0%, #DFE4EC 100%);
+      border-bottom: 1px solid #A8B1C2;
+    }
+
+    .d2010-toolbar {
+      background: linear-gradient(180deg, #E9ECF2 0%, #D4D8E0 100%);
+      border-bottom: 1px solid #9DA6B8;
+    }
+
+    .d2010-dock-header {
+      background: linear-gradient(180deg, #566885 0%, #3F4E66 100%);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-bottom: 1px solid #2B3445;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .d2010-subbar {
+      background: #E9ECF2;
+      border-bottom: 1px solid #A8B1C2;
+      color: #1A2230;
+    }
+
+    .d2010-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      padding: 2px 6px;
+      font-size: 11px;
+      color: #1A2230;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .d2010-btn:hover {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FDE6A8 100%);
+      border-color: #C99B32;
+    }
+
+    .d2010-btn:active, .d2010-btn.active {
+      background: linear-gradient(180deg, #FCE092 0%, #F3C554 100%);
+      border-color: #A87B18;
+    }
+
+    /* 8px Delphi Form Designer Grid */
+    .vcl-grid-8 {
+      background-color: #F0F0F0;
+      background-image: radial-gradient(#3B4659 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+
+    .vcl-grid-off {
+      background-color: #F0F0F0;
+    }
+
+    /* Windows VCL Titlebar */
+    .vcl-win-caption {
+      background: linear-gradient(180deg, #5B92D6 0%, #2C67B5 50%, #22559C 52%, #3976C7 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+      border-bottom: 1px solid #193D70;
+    }
+
+    /* 8 Selection Handles */
+    .resize-handle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #000000;
+      border: 1px solid #FFFFFF;
+      z-index: 35;
+    }
+    .resize-handle.nw { top: -3px; left: -3px; cursor: nwse-resize; }
+    .resize-handle.n  { top: -3px; left: calc(50% - 3px); cursor: ns-resize; }
+    .resize-handle.ne { top: -3px; right: -3px; cursor: nesw-resize; }
+    .resize-handle.e  { top: calc(50% - 3px); right: -3px; cursor: ew-resize; }
+    .resize-handle.se { bottom: -3px; right: -3px; cursor: nwse-resize; }
+    .resize-handle.s  { bottom: -3px; left: calc(50% - 3px); cursor: ns-resize; }
+    .resize-handle.sw { bottom: -3px; left: -3px; cursor: nesw-resize; }
+    .resize-handle.w  { top: calc(50% - 3px); left: -3px; cursor: ew-resize; }
+
+    /* Object Inspector Grid */
+    .oi-row {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      border-bottom: 1px solid #E2E6ED;
+      min-height: 22px;
+      align-items: center;
+    }
+    .oi-row:hover {
+      background: #F4F6FA;
+    }
+    .oi-key {
+      padding: 2px 6px;
+      border-right: 1px solid #CBD2DE;
+      color: #1E293B;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .oi-val {
+      padding: 1px 4px;
+      color: #000080;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .oi-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-size: 11px;
+      color: #000080;
+      padding: 1px 2px;
+      outline: none;
+    }
+    .oi-input:focus {
+      background: #FFFFFF;
+      box-shadow: inset 0 0 0 1px #3F4E66;
+    }
+
+    /* Freely Editable Code Editor with Line Numbers & Optional Syntax Overlay */
+    .editor-stack {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .code-layer-common {
+      margin: 0;
+      padding: 8px 12px;
+      font-family: 'Courier New', Consolas, monospace;
+      font-size: 13px;
+      line-height: 20px;
+      tab-size: 2;
+      white-space: pre;
+      word-wrap: normal;
+      overflow-wrap: normal;
+      border: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .code-highlight-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      color: #000000;
+      background: #FFFFFF;
+    }
+
+    .code-textarea-layer {
+      position: relative;
+      z-index: 2;
+      background: transparent !important;
+      color: rgba(0, 0, 0, 0.01);
+      caret-color: #000000;
+      resize: none;
+      outline: none;
+      overflow: auto;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .code-plain-layer {
+      position: relative;
+      z-index: 2;
+      background: #FFFFFF;
+      color: #000000;
+      -webkit-text-fill-color: #000000;
+      caret-color: #000000;
+      resize: none;
+      outline: none;
+      overflow: auto;
+    }
+
+    /* Delphi 2010 Classic Syntax Colors */
+    .syn-kw  { color: #000080; font-weight: bold; }
+    .syn-str { color: #0000FF; }
+    .syn-num { color: #800000; }
+    .syn-com { color: #008000; font-style: italic; }
+    .syn-dir { color: #008080; }
+
+    /* Bottom Editor Tabs */
+    .ed-tab {
+      padding: 3px 14px;
+      font-size: 11px;
+      background: #DFE4EC;
+      color: #334155;
+      border-right: 1px solid #9DA6B8;
+      border-top: 2px solid transparent;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ed-tab.active {
+      background: #FFFFFF;
+      color: #000000;
+      font-weight: 700;
+      border-top-color: #3F4E66;
+    }
+
+    ::-webkit-scrollbar { width: 11px; height: 11px; }
+    ::-webkit-scrollbar-track { background: #E9ECF2; border-left: 1px solid #CBD2DE; }
+    ::-webkit-scrollbar-thumb { background: #B5BDCC; border: 2px solid #E9ECF2; }
+    ::-webkit-scrollbar-thumb:hover { background: #8E99AD; }
+  </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- TOP TITLEBAR, MENU BAR & STANDARD/RUN TOOLBAR                        -->
+  <!-- ===================================================================== -->
+  <div class="d2010-titlebar px-2.5 py-1 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="w-4 h-4 rounded-sm bg-rose-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">D</span>
+      <span id="window-title-text" class="font-semibold text-[11px] truncate">Project1.dpr - Embarcadero Delphi 2010 - Unit1 [Design]</span>
+    </div>
+    <div class="flex items-center gap-2 text-[10px] shrink-0">
+      <span class="px-2 py-0.5 rounded-sm bg-white/10 text-slate-100">CAPS Grade 10 IT (Term 1)</span>
+      <span id="progress-badge" class="px-2 py-0.5 rounded-sm bg-emerald-400 text-slate-950 font-bold">Solved: 0/10</span>
+    </div>
+  </div>
+
+  <div class="d2010-menubar px-2 py-0.5 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-0.5 overflow-x-auto">
+      <button class="d2010-btn" onclick="resetToBlankProject()">New Application</button>
+      <button class="d2010-btn" onclick="deleteSelectedControl()">Delete (Del)</button>
+      <button class="d2010-btn" onclick="switchEditorTab(ide.activeTab === 'design' ? 'code' : 'design')">Toggle Form/Code (F12)</button>
+      <button class="d2010-btn font-bold text-emerald-800" onclick="runProjectF9()">Run (F9)</button>
+      <button class="d2010-btn" onclick="toggleCheatSheet(true)">Pascal Cheat Sheet</button>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span class="text-[10px] text-slate-600 hidden md:inline">Mode:</span>
+      <select id="mode-select" onchange="setActivityMode(this.value)" class="bg-white border border-[#9DA6B8] px-1.5 py-0.5 text-[11px] text-slate-900 outline-none">
+        <option value="easy">Easy (Foundational)</option>
+        <option value="medium">Medium (Core CAPS)</option>
+        <option value="sandbox">Free Sandbox</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Classic Delphi 2010 Toolbar -->
+  <div class="d2010-toolbar px-2 py-1 flex items-center justify-between gap-2 shrink-0 overflow-x-auto">
+    <div class="flex items-center gap-1">
+      <button class="d2010-btn font-bold text-emerald-800" onclick="runProjectF9()" title="Compile & Run Project (F9)">
+        <span class="text-emerald-600 text-xs leading-none">▶</span>
+        <span>Run (F9)</span>
+      </button>
+      <button class="d2010-btn text-rose-800" onclick="resetRuntimeAndLog()" title="Reset / Stop Running Form">
+        <span class="text-rose-600 text-xs leading-none">■</span>
+        <span>Reset</span>
+      </button>
+      <button class="d2010-btn" onclick="compileOnly()" title="Syntax & Type Check">
+        <span class="text-amber-700 font-bold">✓</span>
+        <span>Compile</span>
+      </button>
+
+      <div class="h-4 w-[1px] bg-[#9DA6B8] mx-0.5"></div>
+
+      <button class="d2010-btn" onclick="switchEditorTab(ide.activeTab === 'design' ? 'code' : 'design')" title="Toggle Form / Unit Code (F12)">
+        <span>Form / Code (F12)</span>
+      </button>
+      <button id="btn-snap-grid" class="d2010-btn active" onclick="toggleSnapGrid()" title="Snap to 8px Grid">
+        <span>Snap Grid: ON</span>
+      </button>
+      <button class="d2010-btn" onclick="alignSelectedCenter()" title="Center Horizontally on Form">
+        <span>Align Center</span>
+      </button>
+      <button class="d2010-btn" onclick="bringSelectedToFront()" title="Bring Control to Front">
+        <span>Bring Front</span>
+      </button>
+      <button class="d2010-btn" onclick="sendSelectedToBack()" title="Send Control to Back">
+        <span>Send Back</span>
+      </button>
+      <button class="d2010-btn text-rose-700" onclick="deleteSelectedControl()" title="Delete Selected Component">
+        <span>Delete</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button class="d2010-btn border border-[#9DA6B8] bg-white/70" onclick="toggleCheatSheet(true)">
+        <span>Syntax Cheat Sheet</span>
+      </button>
+      <button class="d2010-btn border border-amber-600 bg-amber-200 font-bold text-slate-950" onclick="toggleActivitiesBar()">
+        <span id="activities-bar-toggle-label">Hide Tasks ▲</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GUIDED GRADE 10 ACTIVITIES BAR (EASY / MEDIUM / SANDBOX)              -->
+  <!-- ===================================================================== -->
+  <section id="activities-section" class="bg-[#E9ECF2] border-b border-[#9DA6B8] px-2.5 py-1.5 shrink-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+      <div class="flex items-center gap-1 flex-wrap" id="task-pills-row"></div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="loadCurrentTaskStarter()" class="px-2 py-0.5 bg-white border border-[#9DA6B8] hover:bg-slate-100 text-[10px] font-semibold">
+          Load Starter Form &amp; Code
+        </button>
+        <button onclick="showNextHint()" class="px-2 py-0.5 bg-amber-100 border border-amber-500 hover:bg-amber-200 text-amber-950 text-[10px] font-semibold">
+          Hint
+        </button>
+        <button onclick="verifyCurrentTask()" class="px-2.5 py-0.5 bg-[#3F4E66] hover:bg-[#2B3445] text-white text-[10px] font-bold">
+          Check Task
+        </button>
+      </div>
+    </div>
+
+    <div id="active-task-banner" class="bg-white border border-[#B5BDCC] px-2.5 py-1.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span id="task-code-badge" class="px-1.5 py-0.2 bg-[#2B3445] text-white font-mono text-[10px] font-bold">E1</span>
+          <span id="task-title-text" class="font-bold text-[#1A2230] text-[11px]">IDE Basics — Rename &amp; Caption</span>
+          <span id="task-status-text" class="text-[10px] font-bold text-slate-500"></span>
+        </div>
+        <p id="task-goal-text" class="text-[11px] text-slate-700 mt-0.5"></p>
+      </div>
+      <div id="task-hint-box" class="hidden lg:max-w-md bg-amber-50 border border-amber-400 px-2 py-1 text-[10px] text-amber-950 shrink-0"></div>
+    </div>
+  </section>
+
+  <!-- Visual -> Code Mirror Strip -->
+  <div class="bg-[#F4F6FA] border-b border-[#C5CCD9] px-2.5 py-1 flex items-center justify-between gap-2 shrink-0 text-[10px]">
+    <div class="flex items-center gap-1.5 min-w-0">
+      <span class="font-bold text-[#3F4E66] shrink-0">Visual → Code Mirror:</span>
+      <span id="visual-code-mirror-text" class="font-mono text-[#000080] truncate">Select or edit a component to see how its property or event maps to Delphi code.</span>
+    </div>
+    <span class="text-slate-500 hidden sm:inline shrink-0">Double-click a button/control to jump to OnClick</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN 3-PANE DELPHI 2010 WORKSPACE                                     -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- LEFT PANE: STRUCTURE VIEW + OBJECT INSPECTOR -->
+    <aside class="w-64 lg:w-72 bg-[#E9ECF2] border-r border-[#9DA6B8] flex flex-col shrink-0 min-h-0">
+      <!-- Structure Tree -->
+      <div class="h-36 flex flex-col border-b border-[#9DA6B8] shrink-0">
+        <div class="d2010-dock-header">
+          <span>Structure</span>
+          <span id="structure-count" class="text-[10px] font-normal text-slate-200">1 item</span>
+        </div>
+        <div id="structure-tree-body" class="flex-1 bg-white overflow-y-auto p-1.5 text-[11px]"></div>
+      </div>
+
+      <!-- Object Inspector -->
+      <div class="flex-1 flex flex-col min-h-0 bg-white">
+        <div class="d2010-dock-header">
+          <span>Object Inspector</span>
+          <span id="oi-target-name" class="font-mono text-[10px] text-amber-200">Form1</span>
+        </div>
+
+        <div class="p-1 bg-[#E9ECF2] border-b border-[#A8B1C2]">
+          <select id="oi-object-dropdown" onchange="selectObjectById(this.value)" class="w-full bg-white border border-[#9DA6B8] px-1.5 py-0.5 text-[11px] font-semibold text-slate-900 outline-none"></select>
+        </div>
+
+        <div class="flex bg-[#DFE4EC] border-b border-[#9DA6B8] shrink-0">
+          <button id="oi-tab-properties" onclick="switchOiTab('properties')" class="flex-1 py-1 text-[11px] font-bold bg-white text-slate-900 border-r border-[#9DA6B8] cursor-pointer">
+            Properties
+          </button>
+          <button id="oi-tab-events" onclick="switchOiTab('events')" class="flex-1 py-1 text-[11px] font-semibold text-slate-600 hover:text-black cursor-pointer">
+            Events
+          </button>
+        </div>
+
+        <div id="oi-rows-container" class="flex-1 overflow-y-auto bg-white"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE: DESIGN / CODE / DFM + BOTTOM MESSAGES & LIVE FORM -->
+    <main class="flex-1 flex flex-col min-w-0 bg-[#C8CFD9]">
+      <!-- Top File Tab -->
+      <div class="d2010-subbar px-2 pt-1 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="px-3 py-0.5 bg-white border-t-2 border-t-[#3F4E66] border-x border-[#9DA6B8] font-bold text-[11px] text-slate-900">
+            Unit1.pas
+          </div>
+          <span id="place-mode-indicator" class="hidden px-2 py-0.5 bg-amber-200 border border-amber-500 text-amber-950 font-semibold text-[10px]">
+            Click on the Form to place component (Esc to cancel)
+          </span>
+        </div>
+        <div id="syntax-overlay-toggle-wrap" class="hidden items-center gap-1.5 pr-1">
+          <label class="inline-flex items-center gap-1 text-[10px] text-slate-700 cursor-pointer select-none">
+            <input id="chk-syntax-colors" type="checkbox" checked onchange="renderCodeEditor()" />
+            <span>Colorize Keywords</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 1. DESIGN VIEW -->
+      <div id="pane-design" class="flex-1 overflow-auto p-5 relative bg-[#C5CCD9]" onclick="handleDesignerBgClick(event)">
+        <div id="vcl-form-box" class="relative shadow-lg border border-[#2C67B5] bg-[#F0F0F0]" style="left: 16px; top: 8px; width: 520px; height: 340px;">
+          <div id="vcl-form-bar" onmousedown="beginFormMove(event)" ondblclick="openEventHandler('form', 'OnCreate')" class="vcl-win-caption h-7 px-2 flex items-center justify-between cursor-move select-none">
+            <span id="vcl-form-title" class="font-semibold text-[12px] truncate">Form1</span>
+            <div class="flex items-center gap-1 pointer-events-none">
+              <span class="w-4 h-4 bg-white/20 border border-white/40 flex items-center justify-center text-[9px]">_</span>
+              <span class="w-4 h-4 bg-white/20 border border-white/40 flex items-center justify-center text-[9px]">□</span>
+              <span class="w-5 h-4 bg-rose-600/90 border border-white/40 flex items-center justify-center text-[9px] font-bold">✕</span>
+            </div>
+          </div>
+
+          <div id="vcl-form-surface"
+               onclick="handleFormSurfaceClick(event)"
+               ondragover="event.preventDefault()"
+               ondrop="handleFormSurfaceDrop(event)"
+               class="vcl-grid-8 relative w-full overflow-hidden"
+               style="height: calc(100% - 28px);">
+          </div>
+
+          <div onmousedown="beginFormResize(event)" title="Resize Form" class="absolute bottom-0 right-0 w-3.5 h-3.5 cursor-nwse-resize bg-[#3F4E66]/60 hover:bg-[#3F4E66] z-30"></div>
+        </div>
+      </div>
+
+      <!-- 2. CODE VIEW (FREELY EDITABLE OBJECT PASCAL EDITOR) -->
+      <div id="pane-code" class="hidden flex-1 flex flex-col min-h-0 bg-white">
+        <div class="flex-1 flex min-h-0 overflow-hidden">
+          <div id="code-line-numbers" class="py-2 px-2 text-right font-mono text-[13px] leading-[20px] text-slate-500 bg-[#F1F3F7] border-r border-[#CBD2DE] select-none overflow-hidden shrink-0"></div>
+          <div class="editor-stack">
+            <pre id="code-syntax-pre" class="code-layer-common code-highlight-layer" aria-hidden="true"></pre>
+            <textarea id="code-textarea"
+                      class="code-layer-common code-textarea-layer"
+                      spellcheck="false"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      aria-label="Delphi Pascal Code Editor"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. DFM VIEW -->
+      <div id="pane-dfm" class="hidden flex-1 bg-white p-3 overflow-auto font-mono text-[12px] text-slate-800">
+        <pre id="dfm-source-pre" class="m-0 whitespace-pre"></pre>
+      </div>
+
+      <!-- BOTTOM EDITOR TABS (Design | Code | DFM) -->
+      <div class="bg-[#DFE4EC] border-t border-[#9DA6B8] flex items-center justify-between px-1 shrink-0">
+        <div class="flex items-center">
+          <button id="tab-btn-design" onclick="switchEditorTab('design')" class="ed-tab active">Design</button>
+          <button id="tab-btn-code" onclick="switchEditorTab('code')" class="ed-tab">Code</button>
+          <button id="tab-btn-dfm" onclick="switchEditorTab('dfm')" class="ed-tab">DFM</button>
+        </div>
+        <div id="status-cursor-info" class="font-mono text-[10px] text-slate-700 pr-2">Design • Form1</div>
+      </div>
+
+      <!-- BOTTOM PANE: MESSAGES / EXECUTION LOG + LIVE RUNNING FORM -->
+      <div class="h-44 bg-[#E9ECF2] border-t border-[#9DA6B8] flex min-h-0 shrink-0">
+        <!-- Messages & Console Output -->
+        <div class="flex-1 flex flex-col min-w-0 bg-white border-r border-[#9DA6B8]">
+          <div class="d2010-dock-header" style="background: linear-gradient(180deg, #6A7B96 0%, #526178 100%);">
+            <span>Messages — Compiler &amp; Execution Output</span>
+            <button onclick="clearMessagesLog()" class="text-[10px] font-normal text-slate-100 hover:underline cursor-pointer">Clear</button>
+          </div>
+          <div id="messages-log" class="flex-1 overflow-y-auto p-1.5 font-mono text-[11px] space-y-0.5"></div>
+        </div>
+
+        <!-- Live Running Form Preview (F9) -->
+        <div id="live-runner-dock" class="w-80 lg:w-96 flex flex-col bg-[#D4D8E0] shrink-0">
+          <div class="d2010-dock-header" style="background: linear-gradient(180deg, #2D6A4F 0%, #1B4332 100%);">
+            <span id="live-runner-header">Live Form (Press Run F9)</span>
+            <button onclick="resetRuntimeAndLog()" class="text-[10px] bg-white/15 px-1.5 py-0.2 rounded-sm hover:bg-white/25 cursor-pointer">Stop</button>
+          </div>
+          <div id="live-runner-stage" class="flex-1 overflow-auto p-2 flex items-center justify-center bg-[#BFC6D2]">
+            <div class="text-[11px] text-slate-700 text-center px-3">
+              Click <strong>Run (F9)</strong> to launch your interactive VCL form and test your typed Pascal code.
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANE: TOOL PALETTE -->
+    <aside class="w-52 lg:w-56 bg-[#E9ECF2] border-l border-[#9DA6B8] flex flex-col shrink-0 min-h-0">
+      <div class="d2010-dock-header">
+        <span>Tool Palette</span>
+        <span class="text-[10px] font-normal text-slate-200">VCL</span>
+      </div>
+
+      <div class="p-1.5 bg-[#DFE4EC] border-b border-[#A8B1C2]">
+        <input id="palette-filter" type="text" oninput="renderToolPalette()" placeholder="Search components..." class="w-full bg-white border border-[#9DA6B8] px-1.5 py-0.5 text-[11px] text-slate-900 outline-none" />
+      </div>
+
+      <div id="palette-categories" class="flex-1 overflow-y-auto bg-white"></div>
+    </aside>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SHOWMESSAGE MODAL & SYNTAX CHEAT SHEET MODAL                          -->
+  <!-- ===================================================================== -->
+  <div id="pascal-dialog-modal" class="hidden fixed inset-0 z-50 bg-black/35 flex items-center justify-center p-4">
+    <div class="w-80 bg-[#F0F0F0] border border-[#2C67B5] shadow-2xl">
+      <div class="vcl-win-caption h-6 px-2 flex items-center justify-between text-[11px]">
+        <span id="pascal-dialog-title">Project1</span>
+        <button onclick="closePascalDialog()" class="text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-[#2C67B5] text-white font-bold flex items-center justify-center text-xs shrink-0">i</span>
+        <div id="pascal-dialog-message" class="text-xs text-slate-900 whitespace-pre-wrap break-words pt-0.5"></div>
+      </div>
+      <div class="pb-3 flex justify-center">
+        <button onclick="closePascalDialog()" class="px-5 py-1 bg-[#E1E1E1] border border-[#808080] hover:bg-[#D5E4F7] text-xs font-semibold text-black cursor-pointer">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div class="w-full max-w-xl bg-[#E9ECF2] border-2 border-[#3F4E66] shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="d2010-dock-header">
+        <span>Grade 10 Delphi (Object Pascal) — Term 1 Quick Reference</span>
+        <button onclick="toggleCheatSheet(false)" class="text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-3 bg-white overflow-y-auto space-y-2 text-[11px] font-mono">
+        <div class="p-2 bg-[#F8FAFC] border border-slate-200">
+          <div class="font-sans font-bold text-[#2B3445] mb-1">1. Assignment vs Comparison</div>
+          <div>lblOut.Caption := 'Hello'; &nbsp;// := assigns a value</div>
+          <div>if iMark &gt;= 50 then &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// = compares equality</div>
+        </div>
+        <div class="p-2 bg-[#F8FAFC] border border-slate-200">
+          <div class="font-sans font-bold text-[#2B3445] mb-1">2. Variables &amp; Type Conversions</div>
+          <div>var iNum: Integer; rPrice: Real; sName: String; bOk: Boolean;</div>
+          <div>iNum := StrToInt(edtNum.Text); &nbsp;&nbsp;&nbsp;&nbsp;// String -&gt; Integer</div>
+          <div>rPrice := StrToFloat(edtPrice.Text); // String -&gt; Real</div>
+          <div>lblOut.Caption := IntToStr(iNum); &nbsp;&nbsp;// Integer -&gt; String</div>
+          <div>lblOut.Caption := FloatToStrF(rTotal, ffCurrency, 8, 2); // R0.00</div>
+        </div>
+        <div class="p-2 bg-[#F8FAFC] border border-slate-200">
+          <div class="font-sans font-bold text-[#2B3445] mb-1">3. Integer Division, Selection &amp; Loops</div>
+          <div>iGroups := iTotal div iSize; &nbsp;iLeftover := iTotal mod iSize;</div>
+          <div>if iMark &gt;= 80 then lblOut.Caption := 'Distinction' else lblOut.Caption := 'Pass';</div>
+          <div>for i := 1 to 5 do memLog.Lines.Add(IntToStr(i));</div>
+        </div>
+        <div class="p-2 bg-[#F8FAFC] border border-slate-200">
+          <div class="font-sans font-bold text-[#2B3445] mb-1">4. Dialogs &amp; Common VCL Properties</div>
+          <div>ShowMessage('Message text'); &nbsp;sAns := InputBox('Title', 'Prompt', 'Default');</div>
+          <div>edt1.Text, lbl1.Caption, pnl1.Color := clSkyBlue, chk1.Checked, sed1.Value</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =======================================================================
+    // 1. DELPHI COLOR CONSTANTS & VCL PALETTE DEFINITION
+    // =======================================================================
+    const DELPHI_COLORS = {
+      clBtnFace: '#F0F0F0',
+      clWhite: '#FFFFFF',
+      clSkyBlue: '#A6CAF0',
+      clMoneyGreen: '#C0DCC0',
+      clCream: '#FFFBF0',
+      clYellow: '#FFFF00',
+      clBlack: '#000000',
+      clNavy: '#000080',
+      clGreen: '#008000',
+      clRed: '#FF0000'
+    };
+
+    const PALETTE_GROUPS = [
+      {
+        name: 'Standard',
+        items: [
+          { type: 'TLabel', prefix: 'lbl', w: 112, h: 18, defaultEvent: 'OnClick', badge: 'A' },
+          { type: 'TEdit', prefix: 'edt', w: 120, h: 22, defaultEvent: 'OnChange', badge: 'ab' },
+          { type: 'TButton', prefix: 'btn', w: 96, h: 28, defaultEvent: 'OnClick', badge: 'OK' },
+          { type: 'TPanel', prefix: 'pnl', w: 168, h: 48, defaultEvent: 'OnClick', badge: '[]' },
+          { type: 'TCheckBox', prefix: 'chk', w: 112, h: 18, defaultEvent: 'OnClick', badge: '☑' },
+          { type: 'TRadioButton', prefix: 'rad', w: 112, h: 18, defaultEvent: 'OnClick', badge: '◉' },
+          { type: 'TMemo', prefix: 'mem', w: 184, h: 88, defaultEvent: 'OnChange', badge: '≡' },
+          { type: 'TGroupBox', prefix: 'gbx', w: 184, h: 104, defaultEvent: 'OnClick', badge: '□' }
+        ]
+      },
+      {
+        name: 'Additional',
+        items: [
+          { type: 'TBitBtn', prefix: 'bmb', w: 104, h: 28, defaultEvent: 'OnClick', badge: '✓' },
+          { type: 'TSpinEdit', prefix: 'sed', w: 72, h: 22, defaultEvent: 'OnChange', badge: '1↕' }
+        ]
+      },
+      {
+        name: 'Win32',
+        items: [
+          { type: 'TSpinEdit', prefix: 'sed', w: 72, h: 22, defaultEvent: 'OnChange', badge: '↕' }
+        ]
+      },
+      {
+        name: 'Dialogs',
+        items: [
+          { type: 'TButton', prefix: 'btn', w: 112, h: 28, defaultEvent: 'OnClick', badge: 'i' }
+        ]
+      }
+    ];
+
+    function getPaletteSpec(type) {
+      for (const grp of PALETTE_GROUPS) {
+        const found = grp.items.find(it => it.type === type);
+        if (found) return found;
+      }
+      return { type, prefix: 'cmp', w: 96, h: 24, defaultEvent: 'OnClick', badge: '?' };
+    }
+
+    // =======================================================================
+    // 2. IDE STATE & STARTER CODE GENERATOR
+    // =======================================================================
+    const ide = {
+      form: {
+        name: 'Form1',
+        caption: 'Form1',
+        left: 16,
+        top: 8,
+        width: 520,
+        height: 340,
+        color: 'clBtnFace',
+        fontSize: 8,
+        fontColor: 'clBlack',
+        fontBold: false,
+        fontItalic: false,
+        fontUnderline: false,
+        events: { OnClick: '', OnChange: '' }
+      },
+      controls: [],
+      selectedId: 'form',
+      activeTab: 'design', // 'design' | 'code' | 'dfm'
+      activeOiTab: 'properties', // 'properties' | 'events'
+      snapGrid: true,
+      pendingComponentType: null,
+      collapsedGroups: {},
+      code: '',
+      mode: 'easy', // 'easy' | 'medium' | 'sandbox'
+      currentTaskId: 'E1',
+      hintIndex: 0,
+      solvedTasks: {}
+    };
+
+    function snapValue(n) {
+      if (!ide.snapGrid) return Math.round(n);
+      return Math.round(n / 8) * 8;
+    }
+
+    function makeUniqueControlName(type) {
+      const spec = getPaletteSpec(type);
+      let idx = 1;
+      while (
+        ide.controls.some(c => c.name.toLowerCase() === `${spec.prefix}${idx}`.toLowerCase()) ||
+        ide.form.name.toLowerCase() === `${spec.prefix}${idx}`.toLowerCase()
+      ) {
+        idx++;
+      }
+      return `${spec.prefix}${idx}`;
+    }
+
+    function createControl(type, x, y, overrides = {}) {
+      const spec = getPaletteSpec(type);
+      const name = overrides.name || makeUniqueControlName(type);
+      const hasCaption = ['TLabel', 'TButton', 'TPanel', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TBitBtn'].includes(type);
+      const hasText = ['TEdit', 'TMemo'].includes(type);
+
+      return {
+        id: 'ctl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        type,
+        caption: hasCaption ? name : '',
+        text: hasText ? '' : '',
+        left: Math.max(0, snapValue(x)),
+        top: Math.max(0, snapValue(y)),
+        width: spec.w,
+        height: spec.h,
+        color: type === 'TEdit' || type === 'TMemo' ? 'clWhite' : 'clBtnFace',
+        fontSize: 8,
+        fontColor: 'clBlack',
+        fontBold: false,
+        fontItalic: false,
+        fontUnderline: false,
+        checked: false,
+        value: type === 'TSpinEdit' ? 1 : 0,
+        items: ['Item 1', 'Item 2'],
+        lines: type === 'TMemo' ? [] : [],
+        events: { OnClick: '', OnChange: '' },
+        ...overrides
+      };
+    }
+
+    function buildPascalUnitFromState(customImplBody = null) {
+      const formClass = 'T' + ide.form.name;
+      const decls = ide.controls.map(c => `    ${c.name}: ${c.type};`).join('\n');
+      const eventList = [];
+
+      for (const [ev, hName] of Object.entries(ide.form.events)) {
+        if (hName) eventList.push(`    procedure ${hName}(Sender: TObject);`);
+      }
+      for (const c of ide.controls) {
+        for (const [ev, hName] of Object.entries(c.events)) {
+          if (hName) eventList.push(`    procedure ${hName}(Sender: TObject);`);
+        }
+      }
+
+      const implSection = customImplBody !== null
+        ? customImplBody
+        : buildDefaultImplementationSection();
+
+      return `unit Unit1;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, StdCtrls, ExtCtrls, Spin, Buttons;
+
+type
+  ${formClass} = class(TForm)
+${decls ? decls + '\n' : ''}${eventList.length ? eventList.join('\n') + '\n' : ''}  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  ${ide.form.name}: ${formClass};
+
+implementation
+
+{$R *.dfm}
+
+${implSection}
+
+end.`;
+    }
+
+    function buildDefaultImplementationSection() {
+      const formClass = 'T' + ide.form.name;
+      const existingProcs = extractExistingProceduresMap(ide.code);
+      const handlers = [];
+
+      for (const [ev, hName] of Object.entries(ide.form.events)) {
+        if (hName) handlers.push(hName);
+      }
+      for (const c of ide.controls) {
+        for (const [ev, hName] of Object.entries(c.events)) {
+          if (hName) handlers.push(hName);
+        }
+      }
+
+      // Preserve any existing procedure implementations typed by the user
+      const blocks = [];
+      const seen = new Set();
+      for (const h of handlers) {
+        const key = h.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (existingProcs[key]) {
+          blocks.push(existingProcs[key]);
+        } else {
+          blocks.push(`procedure ${formClass}.${h}(Sender: TObject);\nbegin\n  \nend;`);
+        }
+      }
+
+      // Also keep extra procedures user typed in implementation
+      for (const [key, fullProc] of Object.entries(existingProcs)) {
+        if (!seen.has(key)) {
+          blocks.push(fullProc);
+        }
+      }
+
+      return blocks.join('\n\n');
+    }
+
+    function extractExistingProceduresMap(codeText) {
+      const map = {};
+      const implIdx = codeText.search(/\bimplementation\b/i);
+      if (implIdx === -1) return map;
+      const implPart = codeText.slice(implIdx);
+      const re = /procedure\s+T[A-Za-z0-9_]+\.([A-Za-z0-9_]+)\s*\([^)]*\)\s*;([\s\S]*?\bend\s*;)/gi;
+      let m;
+      while ((m = re.exec(implPart)) !== null) {
+        const name = m[1].toLowerCase();
+        const sig = m[0].slice(0, m[0].indexOf(';') + 1);
+        const rest = m[2];
+        map[name] = `${sig}${rest}`;
+      }
+      return map;
+    }
+
+    function syncComponentDeclarationsIntoCode() {
+      const formClass = 'T' + ide.form.name;
+      const decls = ide.controls.map(c => `    ${c.name}: ${c.type};`).join('\n');
+      const eventList = [];
+      for (const [ev, hName] of Object.entries(ide.form.events)) {
+        if (hName) eventList.push(`    procedure ${hName}(Sender: TObject);`);
+      }
+      for (const c of ide.controls) {
+        for (const [ev, hName] of Object.entries(c.events)) {
+          if (hName) eventList.push(`    procedure ${hName}(Sender: TObject);`);
+        }
+      }
+
+      const newClassBlock = `type
+  ${formClass} = class(TForm)
+${decls ? decls + '\n' : ''}${eventList.length ? eventList.join('\n') + '\n' : ''}  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  ${ide.form.name}: ${formClass};`;
+
+      const classRegex = /type\s+T[A-Za-z0-9_]+\s*=\s*class\(TForm\)[\s\S]*?var\s+[A-Za-z0-9_]+\s*:\s*T[A-Za-z0-9_]+;/i;
+      if (classRegex.test(ide.code)) {
+        ide.code = ide.code.replace(classRegex, newClassBlock);
+      } else {
+        ide.code = buildPascalUnitFromState();
+      }
+    }
+
+    function ensureEventHandlerAndJump(targetId, eventName) {
+      const target = targetId === 'form' ? ide.form : ide.controls.find(c => c.id === targetId);
+      if (!target) return;
+
+      const suffix = eventName === 'OnChange' ? 'Change' : 'Click';
+      const handlerName = target.events[eventName] || `${target.name}${suffix}`;
+      target.events[eventName] = handlerName;
+
+      syncComponentDeclarationsIntoCode();
+
+      const formClass = 'T' + ide.form.name;
+      const procHeader = `procedure ${formClass}.${handlerName}(Sender: TObject);`;
+      if (!new RegExp(`\\b${handlerName}\\b`, 'i').test(ide.code.slice(ide.code.search(/\bimplementation\b/i) || 0))) {
+        const stub = `\n${procHeader}\nbegin\n  \nend;\n`;
+        ide.code = ide.code.replace(/\nend\.\s*$/i, `${stub}\nend.`);
+      }
+
+      switchEditorTab('code');
+      renderCodeEditor();
+
+      const ta = document.getElementById('code-textarea');
+      const idx = ide.code.indexOf(procHeader);
+      if (idx !== -1) {
+        const beginPos = ide.code.indexOf('begin', idx);
+        const caret = beginPos !== -1 ? beginPos + 8 : idx + procHeader.length;
+        ta.focus();
+        ta.setSelectionRange(caret, caret);
+        updateCursorStatus();
+      }
+
+      updateVisualMirror(`Event ${target.name}.${eventName} -> ${procHeader}`);
+      logMessage(`[IDE] Generated event handler ${formClass}.${handlerName} in Unit1.pas.`, 'info');
+    }
+
+    // =======================================================================
+    // 3. EASY & MEDIUM GRADE 10 CAPS TASKS DEFINITION
+    // =======================================================================
+    const TASKS = {
+      E1: {
+        id: 'E1',
+        level: 'easy',
+        title: 'IDE Basics — Rename & Caption',
+        goal: 'Add a TLabel named lblTitle with Caption "Grade 10 IT" and a TButton named btnGreet with Caption "Greet".',
+        hints: [
+          'Click TLabel in the Tool Palette (right) and click on the Form, then set Name = lblTitle and Caption = Grade 10 IT in the Object Inspector.',
+          'Add a TButton, set Name = btnGreet and Caption = Greet in the Object Inspector.'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Easy E1 — IDE Basics', left: 16, top: 8, width: 500, height: 320, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [];
+          ide.selectedId = 'form';
+          ide.code = buildPascalUnitFromState('');
+        },
+        check: () => {
+          const lbl = ide.controls.find(c => c.type === 'TLabel' && c.name === 'lblTitle' && c.caption === 'Grade 10 IT');
+          const btn = ide.controls.find(c => c.type === 'TButton' && c.name === 'btnGreet' && c.caption === 'Greet');
+          if (!lbl) return { ok: false, msg: 'Create a TLabel with Name = lblTitle and Caption = Grade 10 IT.' };
+          if (!btn) return { ok: false, msg: 'Create a TButton with Name = btnGreet and Caption = Greet.' };
+          return { ok: true, msg: 'E1 Complete! You placed and configured VCL components in the Object Inspector.' };
+        }
+      },
+      E2: {
+        id: 'E2',
+        level: 'easy',
+        title: 'First ShowMessage',
+        goal: 'Double-click btnAlert (or open its OnClick event) and write ShowMessage(\'Welcome to Grade 10 IT!\'); inside begin...end.',
+        hints: [
+          'Double-click btnAlert on the Form to jump straight to TForm1.btnAlertClick.',
+          'Inside begin ... end;, type: ShowMessage(\'Welcome to Grade 10 IT!\'); and press Run (F9) to test.'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Easy E2 — ShowMessage', left: 16, top: 8, width: 500, height: 320, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TButton', 40, 40, { name: 'btnAlert', caption: 'Show Welcome', width: 120, height: 30, events: { OnClick: 'btnAlertClick', OnChange: '' } })
+          ];
+          ide.selectedId = ide.controls[0].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnAlertClick(Sender: TObject);\nbegin\n  \nend;`);
+        },
+        check: () => {
+          const sim = runHeadlessHandler('btnAlertClick', {});
+          if (!sim.ok) return { ok: false, msg: sim.error };
+          if (sim.messages.length === 0 || !sim.messages[0].includes('Welcome to Grade 10 IT!')) {
+            return { ok: false, msg: "Expected ShowMessage('Welcome to Grade 10 IT!') when btnAlert is clicked." };
+          }
+          return { ok: true, msg: 'E2 Complete! Your ShowMessage dialog executed cleanly.' };
+        }
+      },
+      E3: {
+        id: 'E3',
+        level: 'easy',
+        title: 'Label Caption Update',
+        goal: 'In btnSetTextClick, update lblOutput.Caption to \'Delphi 2010 Ready\'.',
+        hints: [
+          'Use the assignment operator := (colon + equals) in Delphi: lblOutput.Caption := \'Delphi 2010 Ready\';'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Easy E3 — Label Caption', left: 16, top: 8, width: 500, height: 320, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TLabel', 32, 36, { name: 'lblOutput', caption: 'Waiting...', width: 200, height: 22, fontBold: true }),
+            createControl('TButton', 32, 72, { name: 'btnSetText', caption: 'Set Caption', width: 112, height: 28, events: { OnClick: 'btnSetTextClick', OnChange: '' } })
+          ];
+          ide.selectedId = ide.controls[1].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnSetTextClick(Sender: TObject);\nbegin\n  \nend;`);
+        },
+        check: () => {
+          const sim = runHeadlessHandler('btnSetTextClick', {});
+          if (!sim.ok) return { ok: false, msg: sim.error };
+          const lbl = sim.controls.find(c => c.name === 'lblOutput');
+          if (!lbl || lbl.caption !== 'Delphi 2010 Ready') {
+            return { ok: false, msg: `Expected lblOutput.Caption to be 'Delphi 2010 Ready', got '${lbl ? lbl.caption : ''}'.` };
+          }
+          return { ok: true, msg: 'E3 Complete! lblOutput.Caption updated via := assignment.' };
+        }
+      },
+      E4: {
+        id: 'E4',
+        level: 'easy',
+        title: 'Fix the Syntax Slip',
+        goal: 'The starter code in btnFixClick has Delphi syntax errors (= instead of :=, missing quotes, or missing semicolon). Fix and run it!',
+        hints: [
+          'Check line 1: assignment uses := not =, and string text needs single quotes \'...\'.',
+          'Check line 2: ShowMessage needs single quotes around the text and ends with a semicolon ;.'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Easy E4 — Fix Syntax Slip', left: 16, top: 8, width: 500, height: 320, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TLabel', 32, 36, { name: 'lblStatus', caption: 'Broken code', width: 200, height: 20 }),
+            createControl('TButton', 32, 72, { name: 'btnFix', caption: 'Run Fixed Code', width: 120, height: 28, events: { OnClick: 'btnFixClick', OnChange: '' } })
+          ];
+          ide.selectedId = ide.controls[1].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnFixClick(Sender: TObject);\nbegin\n  lblStatus.Caption = Fixed;\n  ShowMessage(Syntax repaired)\nend;`);
+        },
+        check: () => {
+          const sim = runHeadlessHandler('btnFixClick', {});
+          if (!sim.ok) return { ok: false, msg: `Code still has an error: ${sim.error}` };
+          const lbl = sim.controls.find(c => c.name === 'lblStatus');
+          if (!lbl || lbl.caption !== 'Fixed') {
+            return { ok: false, msg: "Set lblStatus.Caption := 'Fixed'; inside btnFixClick." };
+          }
+          if (sim.messages.length === 0 || sim.messages[0] !== 'Syntax repaired') {
+            return { ok: false, msg: "Call ShowMessage('Syntax repaired'); inside btnFixClick." };
+          }
+          return { ok: true, msg: 'E4 Complete! You spotted and fixed the Delphi syntax slips.' };
+        }
+      },
+      E5: {
+        id: 'E5',
+        level: 'easy',
+        title: 'Two-Variable Swap',
+        goal: 'In btnSwapClick, swap iA (10) and iB (25) using iTemp, then set lblSwap.Caption to show the swapped values (e.g. \'A=25, B=10\').',
+        hints: [
+          'Declare var iA, iB, iTemp: Integer; and set iA := 10; iB := 25; before swapping.',
+          'Swap with: iTemp := iA; iA := iB; iB := iTemp; then use IntToStr(iA) and IntToStr(iB).'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Easy E5 — Variable Swap', left: 16, top: 8, width: 500, height: 320, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TLabel', 32, 36, { name: 'lblSwap', caption: 'A=10, B=25', width: 220, height: 22, fontBold: true }),
+            createControl('TButton', 32, 72, { name: 'btnSwap', caption: 'Swap A & B', width: 112, height: 28, events: { OnClick: 'btnSwapClick', OnChange: '' } })
+          ];
+          ide.selectedId = ide.controls[1].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnSwapClick(Sender: TObject);\nvar\n  iA, iB, iTemp: Integer;\nbegin\n  iA := 10;\n  iB := 25;\n  \nend;`);
+        },
+        check: () => {
+          const sim = runHeadlessHandler('btnSwapClick', {});
+          if (!sim.ok) return { ok: false, msg: sim.error };
+          const lbl = sim.controls.find(c => c.name === 'lblSwap');
+          if (!lbl || !lbl.caption.includes('25') || !lbl.caption.includes('10') || lbl.caption === 'A=10, B=25') {
+            return { ok: false, msg: "Swap iA and iB using iTemp and update lblSwap.Caption so A becomes 25 and B becomes 10." };
+          }
+          return { ok: true, msg: 'E5 Complete! Two-variable swap with iTemp succeeded.' };
+        }
+      },
+      M1: {
+        id: 'M1',
+        level: 'medium',
+        title: 'Personalized Greeting',
+        goal: 'In btnGreetClick, read edtName.Text and set lblGreeting.Caption to \'Sawubona, \' + edtName.Text + \'!\'.',
+        hints: [
+          'Concatenate strings with + in Pascal: \'Sawubona, \' + edtName.Text + \'!\'.'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Medium M1 — Greeting', left: 16, top: 8, width: 520, height: 340, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TLabel', 28, 28, { name: 'lblPrompt', caption: 'Learner Name:', width: 96, height: 18 }),
+            createControl('TEdit', 128, 26, { name: 'edtName', text: 'Sipho', width: 150, height: 22 }),
+            createControl('TButton', 28, 64, { name: 'btnGreet', caption: 'Greet Learner', width: 112, height: 28, events: { OnClick: 'btnGreetClick', OnChange: '' } }),
+            createControl('TLabel', 28, 108, { name: 'lblGreeting', caption: '', width: 280, height: 22, fontBold: true, fontColor: 'clNavy' })
+          ];
+          ide.selectedId = ide.controls[2].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnGreetClick(Sender: TObject);\nvar\n  sName: String;\nbegin\n  \nend;`);
+        },
+        check: () => {
+          const sim = runHeadlessHandler('btnGreetClick', { edtName: { text: 'Zinhle' } });
+          if (!sim.ok) return { ok: false, msg: sim.error };
+          const lbl = sim.controls.find(c => c.name === 'lblGreeting');
+          if (!lbl || lbl.caption !== 'Sawubona, Zinhle!') {
+            return { ok: false, msg: `When edtName.Text = 'Zinhle', expected lblGreeting.Caption = 'Sawubona, Zinhle!', got '${lbl ? lbl.caption : ''}'.` };
+          }
+          return { ok: true, msg: 'M1 Complete! String concatenation with edtName.Text works.' };
+        }
+      },
+      M2: {
+        id: 'M2',
+        level: 'medium',
+        title: 'Tuckshop Total',
+        goal: 'In btnCalcClick, convert edtPrice.Text (StrToFloat) and edtQty.Text (StrToInt), multiply them, and display in lblTotal.Caption (using FloatToStr or FloatToStrF).',
+        hints: [
+          'Use rPrice := StrToFloat(edtPrice.Text); and iQty := StrToInt(edtQty.Text);',
+          'Calculate rTotal := rPrice * iQty; and set lblTotal.Caption := FloatToStrF(rTotal, ffCurrency, 8, 2);'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Medium M2 — Tuckshop Total', left: 16, top: 8, width: 520, height: 340, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TLabel', 28, 28, { name: 'lblP', caption: 'Unit Price (R):', width: 96, height: 18 }),
+            createControl('TEdit', 128, 26, { name: 'edtPrice', text: '12.50', width: 96, height: 22 }),
+            createControl('TLabel', 28, 60, { name: 'lblQ', caption: 'Quantity:', width: 96, height: 18 }),
+            createControl('TEdit', 128, 58, { name: 'edtQty', text: '3', width: 96, height: 22 }),
+            createControl('TButton', 28, 96, { name: 'btnCalc', caption: 'Calculate Total', width: 120, height: 28, events: { OnClick: 'btnCalcClick', OnChange: '' } }),
+            createControl('TLabel', 28, 136, { name: 'lblTotal', caption: 'R0.00', width: 220, height: 22, fontBold: true })
+          ];
+          ide.selectedId = ide.controls[4].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnCalcClick(Sender: TObject);\nvar\n  rPrice, rTotal: Real;\n  iQty: Integer;\nbegin\n  \nend;`);
+        },
+        check: () => {
+          const sim = runHeadlessHandler('btnCalcClick', { edtPrice: { text: '15.00' }, edtQty: { text: '4' } });
+          if (!sim.ok) return { ok: false, msg: sim.error };
+          const lbl = sim.controls.find(c => c.name === 'lblTotal');
+          if (!lbl || (!lbl.caption.includes('60') && !lbl.caption.includes('60.00'))) {
+            return { ok: false, msg: `For price 15.00 and qty 4 (total 60), got lblTotal.Caption = '${lbl ? lbl.caption : ''}'.` };
+          }
+          return { ok: true, msg: 'M2 Complete! StrToFloat, StrToInt, and total calculation verified.' };
+        }
+      },
+      M3: {
+        id: 'M3',
+        level: 'medium',
+        title: 'DIV & MOD Split',
+        goal: 'In btnSplitClick, read integer edtTotal.Text and edtGroups.Text, compute div (groups) and mod (remainder), and show both in lblResult.Caption.',
+        hints: [
+          'Use iEach := iTotal div iGroups; and iRem := iTotal mod iGroups;',
+          'Convert numbers back with IntToStr(...) when assigning to lblResult.Caption.'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Medium M3 — DIV & MOD', left: 16, top: 8, width: 520, height: 340, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TLabel', 28, 28, { name: 'lblT', caption: 'Total Items:', width: 96, height: 18 }),
+            createControl('TEdit', 128, 26, { name: 'edtTotal', text: '23', width: 96, height: 22 }),
+            createControl('TLabel', 28, 60, { name: 'lblG', caption: 'Groups:', width: 96, height: 18 }),
+            createControl('TEdit', 128, 58, { name: 'edtGroups', text: '5', width: 96, height: 22 }),
+            createControl('TButton', 28, 96, { name: 'btnSplit', caption: 'Split Items', width: 112, height: 28, events: { OnClick: 'btnSplitClick', OnChange: '' } }),
+            createControl('TLabel', 28, 136, { name: 'lblResult', caption: '', width: 280, height: 22, fontBold: true })
+          ];
+          ide.selectedId = ide.controls[4].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnSplitClick(Sender: TObject);\nvar\n  iTotal, iGroups, iEach, iRem: Integer;\nbegin\n  \nend;`);
+        },
+        check: () => {
+          const sim = runHeadlessHandler('btnSplitClick', { edtTotal: { text: '17' }, edtGroups: { text: '4' } });
+          if (!sim.ok) return { ok: false, msg: sim.error };
+          const lbl = sim.controls.find(c => c.name === 'lblResult');
+          if (!lbl || !lbl.caption.includes('4') || !lbl.caption.includes('1')) {
+            return { ok: false, msg: `For 17 div 4 = 4 and 17 mod 4 = 1, got lblResult.Caption = '${lbl ? lbl.caption : ''}'.` };
+          }
+          return { ok: true, msg: 'M3 Complete! Integer div and mod calculated accurately.' };
+        }
+      },
+      M4: {
+        id: 'M4',
+        level: 'medium',
+        title: 'Pass / Distinction Check',
+        goal: 'In btnCheckClick, read integer mark from edtMark.Text. If mark >= 80 set lblStatus.Caption := \'Distinction\', else if mark >= 50 set \'Pass\', else \'Fail\'.',
+        hints: [
+          'Use if iMark >= 80 then ... else if iMark >= 50 then ... else ...'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Medium M4 — Pass / Distinction', left: 16, top: 8, width: 520, height: 340, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TLabel', 28, 28, { name: 'lblM', caption: 'Mark (%):', width: 88, height: 18 }),
+            createControl('TEdit', 120, 26, { name: 'edtMark', text: '82', width: 80, height: 22 }),
+            createControl('TButton', 28, 64, { name: 'btnCheck', caption: 'Check Mark', width: 112, height: 28, events: { OnClick: 'btnCheckClick', OnChange: '' } }),
+            createControl('TLabel', 28, 106, { name: 'lblStatus', caption: '', width: 220, height: 22, fontBold: true })
+          ];
+          ide.selectedId = ide.controls[2].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnCheckClick(Sender: TObject);\nvar\n  iMark: Integer;\nbegin\n  \nend;`);
+        },
+        check: () => {
+          const s1 = runHeadlessHandler('btnCheckClick', { edtMark: { text: '85' } });
+          if (!s1.ok) return { ok: false, msg: s1.error };
+          if (!s1.controls.find(c => c.name === 'lblStatus').caption.toLowerCase().includes('distinction')) {
+            return { ok: false, msg: "For mark 85, expected lblStatus.Caption to contain 'Distinction'." };
+          }
+          const s2 = runHeadlessHandler('btnCheckClick', { edtMark: { text: '60' } });
+          if (!s2.controls.find(c => c.name === 'lblStatus').caption.toLowerCase().includes('pass')) {
+            return { ok: false, msg: "For mark 60, expected lblStatus.Caption to contain 'Pass'." };
+          }
+          const s3 = runHeadlessHandler('btnCheckClick', { edtMark: { text: '40' } });
+          if (!s3.controls.find(c => c.name === 'lblStatus').caption.toLowerCase().includes('fail')) {
+            return { ok: false, msg: "For mark 40, expected lblStatus.Caption to contain 'Fail'." };
+          }
+          return { ok: true, msg: 'M4 Complete! IF..THEN..ELSE branches verified for Distinction, Pass, and Fail.' };
+        }
+      },
+      M5: {
+        id: 'M5',
+        level: 'medium',
+        title: 'Clear & Reset Form',
+        goal: 'In btnClearClick, clear edtInput.Text (\'\') and lblResult.Caption (\'\'), and reset pnlBox.Color := clBtnFace.',
+        hints: [
+          'Assign empty string \'\' to Text and Caption, and set pnlBox.Color := clBtnFace;'
+        ],
+        setup: () => {
+          ide.form = { name: 'Form1', caption: 'Medium M5 — Clear & Reset', left: 16, top: 8, width: 520, height: 340, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+          ide.controls = [
+            createControl('TEdit', 28, 28, { name: 'edtInput', text: 'Sample text', width: 160, height: 22 }),
+            createControl('TPanel', 28, 60, { name: 'pnlBox', caption: 'Highlighted', color: 'clSkyBlue', width: 160, height: 36 }),
+            createControl('TLabel', 28, 104, { name: 'lblResult', caption: 'Old Output', width: 160, height: 20 }),
+            createControl('TButton', 28, 134, { name: 'btnClear', caption: 'Clear & Reset', width: 112, height: 28, events: { OnClick: 'btnClearClick', OnChange: '' } })
+          ];
+          ide.selectedId = ide.controls[3].id;
+          ide.code = buildPascalUnitFromState(`procedure TForm1.btnClearClick(Sender: TObject);\nbegin\n  \nend;`);
+        },
+        check: () => {
+          const sim = runHeadlessHandler('btnClearClick', {});
+          if (!sim.ok) return { ok: false, msg: sim.error };
+          const edt = sim.controls.find(c => c.name === 'edtInput');
+          const lbl = sim.controls.find(c => c.name === 'lblResult');
+          const pnl = sim.controls.find(c => c.name === 'pnlBox');
+          if (edt.text !== '' || lbl.caption !== '' || pnl.color !== 'clBtnFace') {
+            return { ok: false, msg: "Ensure edtInput.Text := '', lblResult.Caption := '', and pnlBox.Color := clBtnFace." };
+          }
+          return { ok: true, msg: 'M5 Complete! Form inputs, label, and panel color reset cleanly.' };
+        }
+      }
+    };
+
+    function setActivityMode(mode) {
+      ide.mode = mode;
+      document.getElementById('mode-select').value = mode;
+      ide.hintIndex = 0;
+      document.getElementById('task-hint-box').classList.add('hidden');
+
+      if (mode === 'easy') {
+        selectTask('E1');
+      } else if (mode === 'medium') {
+        selectTask('M1');
+      } else {
+        resetToBlankProject();
+      }
+      renderTaskPills();
+    }
+
+    function selectTask(taskId) {
+      ide.currentTaskId = taskId;
+      ide.hintIndex = 0;
+      document.getElementById('task-hint-box').classList.add('hidden');
+      const task = TASKS[taskId];
+      if (task) {
+        ide.mode = task.level;
+        document.getElementById('mode-select').value = task.level;
+        task.setup();
+        renderTaskPills();
+        renderActiveTaskBanner();
+        renderAll();
+        logMessage(`[Task ${task.id}] Loaded starter for "${task.title}".`, 'info');
+      }
+    }
+
+    function loadCurrentTaskStarter() {
+      const task = TASKS[ide.currentTaskId];
+      if (!task) return;
+      task.setup();
+      renderAll();
+      logMessage(`[Task ${task.id}] Starter form & code restored.`, 'info');
+    }
+
+    function showNextHint() {
+      const task = TASKS[ide.currentTaskId];
+      if (!task || !task.hints.length) return;
+      const box = document.getElementById('task-hint-box');
+      const hint = task.hints[ide.hintIndex % task.hints.length];
+      box.textContent = `Hint ${((ide.hintIndex % task.hints.length) + 1)}/${task.hints.length}: ${hint}`;
+      box.classList.remove('hidden');
+      ide.hintIndex++;
+    }
+
+    function verifyCurrentTask() {
+      const task = TASKS[ide.currentTaskId];
+      if (!task) return;
+      const res = task.check();
+      const statusEl = document.getElementById('task-status-text');
+      if (res.ok) {
+        ide.solvedTasks[task.id] = true;
+        statusEl.textContent = '✓ PASSED';
+        statusEl.className = 'text-[10px] font-bold text-emerald-700';
+        logMessage(`[Verify ${task.id}] ✓ ${res.msg}`, 'ok');
+        openPascalDialog(`Task ${task.id} Passed`, res.msg);
+      } else {
+        statusEl.textContent = '• Try Again';
+        statusEl.className = 'text-[10px] font-bold text-rose-700';
+        logMessage(`[Verify ${task.id}] ✗ ${res.msg}`, 'error');
+        openPascalDialog(`Task ${task.id} — Check`, res.msg);
+      }
+      updateSolvedBadge();
+      renderTaskPills();
+    }
+
+    function updateSolvedBadge() {
+      const count = Object.keys(ide.solvedTasks).length;
+      document.getElementById('progress-badge').textContent = `Solved: ${count}/10`;
+    }
+
+    function renderTaskPills() {
+      const row = document.getElementById('task-pills-row');
+      if (ide.mode === 'sandbox') {
+        row.innerHTML = `<span class="text-[11px] font-bold text-[#2B3445]">Free Sandbox Mode — Build any VCL form &amp; run Object Pascal code freely.</span>`;
+        return;
+      }
+
+      const list = Object.values(TASKS).filter(t => t.level === ide.mode);
+      row.innerHTML = list.map(t => {
+        const active = t.id === ide.currentTaskId;
+        const done = Boolean(ide.solvedTasks[t.id]);
+        return `
+          <button onclick="selectTask('${t.id}')"
+                  class="px-2 py-0.5 text-[10px] font-bold border cursor-pointer ${
+                    active
+                      ? 'bg-[#2B3445] text-white border-[#1B2230]'
+                      : 'bg-white text-slate-800 border-[#9DA6B8] hover:bg-slate-100'
+                  }">
+            ${done ? '✓ ' : ''}${t.id}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveTaskBanner() {
+      const banner = document.getElementById('active-task-banner');
+      if (ide.mode === 'sandbox') {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      const task = TASKS[ide.currentTaskId];
+      if (!task) return;
+      document.getElementById('task-code-badge').textContent = task.id;
+      document.getElementById('task-title-text').textContent = task.title;
+      document.getElementById('task-goal-text').textContent = task.goal;
+      const st = document.getElementById('task-status-text');
+      if (ide.solvedTasks[task.id]) {
+        st.textContent = '✓ PASSED';
+        st.className = 'text-[10px] font-bold text-emerald-700';
+      } else {
+        st.textContent = '';
+      }
+    }
+
+    function toggleActivitiesBar() {
+      const sec = document.getElementById('activities-section');
+      const lbl = document.getElementById('activities-bar-toggle-label');
+      const hidden = sec.classList.toggle('hidden');
+      lbl.textContent = hidden ? 'Show Tasks ▼' : 'Hide Tasks ▲';
+    }
+
+    function resetToBlankProject() {
+      ide.form = { name: 'Form1', caption: 'Form1', left: 16, top: 8, width: 520, height: 340, color: 'clBtnFace', fontSize: 8, fontColor: 'clBlack', fontBold: false, fontItalic: false, fontUnderline: false, events: { OnClick: '', OnChange: '' } };
+      ide.controls = [];
+      ide.selectedId = 'form';
+      ide.pendingComponentType = null;
+      document.getElementById('place-mode-indicator').classList.add('hidden');
+      ide.code = buildPascalUnitFromState('');
+      renderAll();
+      logMessage('[IDE] Created new blank VCL Form application.', 'info');
+    }
+
+    // =======================================================================
+    // 4. OBJECT PASCAL LEXER, PARSER & LIVE RUNTIME EXECUTOR
+    // =======================================================================
+    function stripCommentsPreserveLines(src) {
+      let out = '';
+      let i = 0;
+      let inStr = false;
+      while (i < src.length) {
+        const ch = src[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "'" && src[i + 1] === "'") { out += "'"; i += 2; continue; }
+          if (ch === "'") inStr = false;
+          i++;
+        } else {
+          if (ch === "'") { inStr = true; out += ch; i++; }
+          else if (ch === '/' && src[i + 1] === '/') {
+            while (i < src.length && src[i] !== '\n') { out += ' '; i++; }
+          } else if (ch === '{') {
+            while (i < src.length && src[i] !== '}') {
+              out += src[i] === '\n' ? '\n' : ' ';
+              i++;
+            }
+            out += ' ';
+            i++;
+          } else {
+            out += ch;
+            i++;
+          }
+        }
+      }
+      return out;
+    }
+
+    function tokenizePascalSource(src) {
+      const tokens = [];
+      const keywords = new Set([
+        'var', 'const', 'begin', 'end', 'if', 'then', 'else', 'case', 'of',
+        'for', 'to', 'downto', 'do', 'while', 'repeat', 'until',
+        'and', 'or', 'not', 'div', 'mod', 'true', 'false',
+        'integer', 'real', 'double', 'string', 'char', 'boolean'
+      ]);
+
+      let i = 0;
+      let line = 1;
+
+      while (i < src.length) {
+        const ch = src[i];
+        if (ch === '\n') { line++; i++; continue; }
+        if (/\s/.test(ch)) { i++; continue; }
+
+        if (ch === "'") {
+          const startLine = line;
+          let s = '';
+          i++;
+          while (i < src.length) {
+            if (src[i] === '\n') line++;
+            if (src[i] === "'" && src[i + 1] === "'") { s += "'"; i += 2; continue; }
+            if (src[i] === "'") { i++; break; }
+            s += src[i++];
+          }
+          tokens.push({ type: 'STRING', value: s, line: startLine });
+          continue;
+        }
+
+        if (/[0-9]/.test(ch)) {
+          const startLine = line;
+          let num = '';
+          while (i < src.length && /[0-9]/.test(src[i])) num += src[i++];
+          if (src[i] === '.' && src[i + 1] !== '.' && /[0-9]/.test(src[i + 1])) {
+            num += '.';
+            i++;
+            while (i < src.length && /[0-9]/.test(src[i])) num += src[i++];
+            tokens.push({ type: 'NUMBER', value: parseFloat(num), line: startLine });
+          } else {
+            tokens.push({ type: 'NUMBER', value: parseInt(num, 10), line: startLine });
+          }
+          continue;
+        }
+
+        if (/[a-zA-Z_]/.test(ch)) {
+          const startLine = line;
+          let id = '';
+          while (i < src.length && /[a-zA-Z0-9_]/.test(src[i])) id += src[i++];
+          const low = id.toLowerCase();
+          if (keywords.has(low)) {
+            tokens.push({ type: 'KW', value: low, raw: id, line: startLine });
+          } else {
+            tokens.push({ type: 'IDENT', value: id, line: startLine });
+          }
+          continue;
+        }
+
+        const two = src.slice(i, i + 2);
+        if ([':=', '<>', '<=', '>=', '..'].includes(two)) {
+          tokens.push({ type: 'SYM', value: two, line });
+          i += 2;
+          continue;
+        }
+
+        if ('+-*/=<>:;,.()[]'.includes(ch)) {
+          tokens.push({ type: 'SYM', value: ch, line });
+          i++;
+          continue;
+        }
+
+        throw new Error(`Line ${line}: Unexpected character '${ch}'`);
+      }
+
+      tokens.push({ type: 'EOF', value: 'EOF', line });
+      return tokens;
+    }
+
+    function extractProcedureBody(codeText, handlerName) {
+      const implIdx = codeText.search(/\bimplementation\b/i);
+      if (implIdx === -1) return null;
+      const implPart = codeText.slice(implIdx);
+      const re = new RegExp(`procedure\\s+T[A-Za-z0-9_]+\\.${handlerName}\\s*\\([^)]*\\)\\s*;`, 'i');
+      const match = re.exec(implPart);
+      if (!match) return null;
+
+      const afterSig = implPart.slice(match.index + match[0].length);
+      const lineOffset = codeText.slice(0, implIdx + match.index + match[0].length).split('\n').length - 1;
+      const stripped = stripCommentsPreserveLines(afterSig);
+      const toks = tokenizePascalSource(stripped);
+
+      let depth = 0;
+      let started = false;
+      let endIdxInStripped = stripped.length;
+
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i];
+        if (t.type === 'KW' && (t.value === 'begin' || t.value === 'case')) {
+          depth++;
+          started = true;
+        } else if (t.type === 'KW' && t.value === 'end' && started) {
+          depth--;
+          if (depth === 0) {
+            // Find position of this 'end' in afterSig
+            const nextTok = toks[i + 1];
+            if (nextTok && nextTok.type === 'SYM' && nextTok.value === ';') {
+              // Slice up to end;
+              const lines = afterSig.split('\n');
+              const endLineIdx = t.line - 1;
+              const prefixLines = lines.slice(0, endLineIdx).join('\n');
+              const targetLine = lines[endLineIdx] || '';
+              const endPosInLine = targetLine.toLowerCase().indexOf('end');
+              const cutPos = (prefixLines ? prefixLines.length + 1 : 0) + (endPosInLine >= 0 ? endPosInLine + 3 : targetLine.length) + 1;
+              endIdxInStripped = cutPos;
+            }
+            break;
+          }
+        }
+      }
+
+      return { body: afterSig.slice(0, endIdxInStripped), lineOffset };
+    }
+
+    class PascalInterpreter {
+      constructor(tokens, formObj, controlsArr, messagesArr, lineOffset = 0, headless = false) {
+        this.tokens = tokens;
+        this.pos = 0;
+        this.form = formObj;
+        this.controls = controlsArr;
+        this.messages = messagesArr;
+        this.lineOffset = lineOffset;
+        this.headless = headless;
+        this.vars = {};
+        this.consts = {};
+        this.loopCount = 0;
+      }
+
+      curLine() {
+        return (this.peek().line || 1) + this.lineOffset;
+      }
+
+      peek(offset = 0) {
+        return this.tokens[this.pos + offset] || { type: 'EOF', value: 'EOF', line: 1 };
+      }
+
+      match(type, value = null) {
+        const t = this.peek();
+        if (t.type !== type) return false;
+        if (value !== null && t.value !== value) return false;
+        this.pos++;
+        return true;
+      }
+
+      consume(type = null, value = null) {
+        const t = this.peek();
+        if (type && t.type !== type) {
+          throw new Error(`Line ${this.curLine()}: Expected ${value || type}, found '${t.raw || t.value}'`);
+        }
+        if (value !== null && t.value !== value) {
+          throw new Error(`Line ${this.curLine()}: Expected '${value}', found '${t.raw || t.value}'`);
+        }
+        this.pos++;
+        return t;
+      }
+
+      resolveControl(ident) {
+        const low = ident.toLowerCase();
+        if (low === this.form.name.toLowerCase() || low === 'form1' || low === 'self') return this.form;
+        return this.controls.find(c => c.name.toLowerCase() === low) || null;
+      }
+
+      execute() {
+        if (this.match('KW', 'const')) {
+          while (this.peek().type === 'IDENT') {
+            const cName = this.consume('IDENT').value.toLowerCase();
+            this.consume('SYM', '=');
+            this.consts[cName] = this.evalExpr();
+            this.consume('SYM', ';');
+          }
+        }
+
+        if (this.match('KW', 'var')) {
+          while (this.peek().type === 'IDENT') {
+            const names = [this.consume('IDENT').value.toLowerCase()];
+            while (this.match('SYM', ',')) {
+              names.push(this.consume('IDENT').value.toLowerCase());
+            }
+            this.consume('SYM', ':');
+            const vType = this.consume('KW').value;
+            this.consume('SYM', ';');
+            for (const n of names) {
+              if (vType === 'string' || vType === 'char') this.vars[n] = '';
+              else if (vType === 'boolean') this.vars[n] = false;
+              else this.vars[n] = 0;
+            }
+          }
+        }
+
+        this.consume('KW', 'begin');
+        this.parseBlock('end');
+        this.consume('KW', 'end');
+        this.match('SYM', ';');
+      }
+
+      parseBlock(stopKw) {
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && this.peek().value === stopKw) break;
+          if (this.match('SYM', ';')) continue;
+          this.parseStatement();
+          this.match('SYM', ';');
+        }
+      }
+
+      parseStatement() {
+        const t = this.peek();
+        if (t.type === 'KW' && t.value === 'begin') {
+          this.consume('KW', 'begin');
+          this.parseBlock('end');
+          this.consume('KW', 'end');
+          return;
+        }
+        if (t.type === 'KW' && t.value === 'if') { this.parseIf(); return; }
+        if (t.type === 'KW' && t.value === 'case') { this.parseCase(); return; }
+        if (t.type === 'KW' && t.value === 'for') { this.parseFor(); return; }
+        if (t.type === 'KW' && t.value === 'while') { this.parseWhile(); return; }
+        if (t.type === 'KW' && t.value === 'repeat') { this.parseRepeat(); return; }
+        if (t.type === 'IDENT') { this.parseIdentStatement(); return; }
+        throw new Error(`Line ${this.curLine()}: Unexpected token '${t.raw || t.value}'`);
+      }
+
+      parseIf() {
+        this.consume('KW', 'if');
+        const cond = Boolean(this.evalExpr());
+        this.consume('KW', 'then');
+        if (cond) {
+          this.parseStatement();
+          if (this.match('KW', 'else')) this.skipStatement();
+        } else {
+          this.skipStatement();
+          if (this.match('KW', 'else')) this.parseStatement();
+        }
+      }
+
+      parseCase() {
+        this.consume('KW', 'case');
+        const sel = this.evalExpr();
+        this.consume('KW', 'of');
+        let matched = false;
+        while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && (this.peek().value === 'end' || this.peek().value === 'else'))) {
+          if (this.match('SYM', ';')) continue;
+          const labels = [this.evalExpr()];
+          while (this.match('SYM', ',')) labels.push(this.evalExpr());
+          this.consume('SYM', ':');
+          if (!matched && labels.includes(sel)) {
+            matched = true;
+            this.parseStatement();
+          } else {
+            this.skipStatement();
+          }
+          this.match('SYM', ';');
+        }
+        if (this.match('KW', 'else')) {
+          if (!matched) this.parseStatement();
+          else this.skipStatement();
+          this.match('SYM', ';');
+        }
+        this.consume('KW', 'end');
+      }
+
+      parseFor() {
+        this.consume('KW', 'for');
+        const varKey = this.consume('IDENT').value.toLowerCase();
+        this.consume('SYM', ':=');
+        const startVal = Math.trunc(Number(this.evalExpr()));
+        const down = this.match('KW', 'downto') ? true : (this.consume('KW', 'to'), false);
+        const endVal = Math.trunc(Number(this.evalExpr()));
+        this.consume('KW', 'do');
+        const loopStartPos = this.pos;
+
+        let cur = startVal;
+        const canContinue = (v) => down ? v >= endVal : v <= endVal;
+        if (!canContinue(cur)) {
+          this.skipStatement();
+          return;
+        }
+        while (canContinue(cur)) {
+          if (++this.loopCount > 2500) throw new Error(`Line ${this.curLine()}: Loop exceeded safety limit.`);
+          this.vars[varKey] = cur;
+          this.pos = loopStartPos;
+          this.parseStatement();
+          cur += down ? -1 : 1;
+        }
+      }
+
+      parseWhile() {
+        this.consume('KW', 'while');
+        const condPos = this.pos;
+        let cond = Boolean(this.evalExpr());
+        this.consume('KW', 'do');
+        const bodyPos = this.pos;
+        if (!cond) {
+          this.skipStatement();
+          return;
+        }
+        while (cond) {
+          if (++this.loopCount > 2500) throw new Error(`Line ${this.curLine()}: While loop exceeded safety limit.`);
+          this.pos = bodyPos;
+          this.parseStatement();
+          this.pos = condPos;
+          cond = Boolean(this.evalExpr());
+          this.consume('KW', 'do');
+        }
+        this.pos = bodyPos;
+        this.skipStatement();
+      }
+
+      parseRepeat() {
+        this.consume('KW', 'repeat');
+        const bodyPos = this.pos;
+        while (true) {
+          if (++this.loopCount > 2500) throw new Error(`Line ${this.curLine()}: Repeat loop exceeded safety limit.`);
+          this.pos = bodyPos;
+          this.parseBlock('until');
+          this.consume('KW', 'until');
+          if (Boolean(this.evalExpr())) break;
+        }
+      }
+
+      skipStatement() {
+        const t = this.peek();
+        if (t.type === 'KW' && t.value === 'begin') {
+          this.consume('KW', 'begin');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'end')) {
+            if (this.match('SYM', ';')) continue;
+            this.skipStatement();
+            this.match('SYM', ';');
+          }
+          this.consume('KW', 'end');
+          return;
+        }
+        let depth = 0;
+        while (this.peek().type !== 'EOF') {
+          const x = this.peek();
+          if (x.type === 'SYM' && x.value === '(') depth++;
+          if (x.type === 'SYM' && x.value === ')') depth--;
+          if (depth === 0 && ((x.type === 'SYM' && x.value === ';') || (x.type === 'KW' && ['else', 'end', 'until'].includes(x.value)))) break;
+          this.pos++;
+        }
+      }
+
+      parseIdentStatement() {
+        const idTok = this.consume('IDENT');
+        const low = idTok.value.toLowerCase();
+
+        // Component property or method call: ctl.Prop := expr or ctl.Lines.Add(expr)
+        if (this.match('SYM', '.')) {
+          const ctl = this.resolveControl(idTok.value);
+          if (!ctl) throw new Error(`Line ${this.curLine()}: Undeclared component '${idTok.value}'`);
+          const prop = this.consume('IDENT').value.toLowerCase();
+
+          if ((prop === 'lines' || prop === 'items') && this.match('SYM', '.')) {
+            const method = this.consume('IDENT').value.toLowerCase();
+            if (method === 'add') {
+              this.consume('SYM', '(');
+              const itemVal = String(this.evalExpr());
+              this.consume('SYM', ')');
+              if (prop === 'lines') {
+                ctl.lines.push(itemVal);
+                ctl.text = ctl.lines.join('\n');
+              } else {
+                ctl.items.push(itemVal);
+              }
+              return;
+            }
+            if (method === 'clear') {
+              if (prop === 'lines') { ctl.lines = []; ctl.text = ''; }
+              else ctl.items = [];
+              return;
+            }
+          }
+
+          if (prop === 'setfocus') {
+            if (this.match('SYM', '(')) this.consume('SYM', ')');
+            return;
+          }
+
+          if (this.peek().type === 'SYM' && this.peek().value === '=') {
+            throw new Error(`Line ${this.curLine()}: Use ':=' (not '=') to assign a property value.`);
+          }
+          this.consume('SYM', ':=');
+          const rhs = this.evalExpr();
+
+          if (prop === 'caption') ctl.caption = String(rhs);
+          else if (prop === 'text') {
+            ctl.text = String(rhs);
+            if (ctl.type === 'TMemo') ctl.lines = ctl.text ? ctl.text.split('\n') : [];
+          } else if (prop === 'value') ctl.value = Math.trunc(Number(rhs));
+          else if (prop === 'checked') ctl.checked = Boolean(rhs);
+          else if (prop === 'color') ctl.color = String(rhs);
+          else if (prop === 'left') ctl.left = Math.trunc(Number(rhs));
+          else if (prop === 'top') ctl.top = Math.trunc(Number(rhs));
+          else if (prop === 'width') ctl.width = Math.trunc(Number(rhs));
+          else if (prop === 'height') ctl.height = Math.trunc(Number(rhs));
+          else throw new Error(`Line ${this.curLine()}: Unknown property '${idTok.value}.${prop}'`);
+          return;
+        }
+
+        if (low === 'showmessage') {
+          this.consume('SYM', '(');
+          const msg = String(this.evalExpr());
+          this.consume('SYM', ')');
+          this.messages.push(msg);
+          if (!this.headless) openPascalDialog(this.form.name, msg);
+          return;
+        }
+
+        if (low === 'inc' || low === 'dec') {
+          this.consume('SYM', '(');
+          const vKey = this.consume('IDENT').value.toLowerCase();
+          let step = 1;
+          if (this.match('SYM', ',')) step = Math.trunc(Number(this.evalExpr()));
+          this.consume('SYM', ')');
+          this.vars[vKey] = (this.vars[vKey] || 0) + (low === 'inc' ? step : -step);
+          return;
+        }
+
+        if (this.peek().type === 'SYM' && this.peek().value === '=') {
+          throw new Error(`Line ${this.curLine()}: Use ':=' (not '=') to assign a value to '${idTok.value}'.`);
+        }
+        this.consume('SYM', ':=');
+        const val = this.evalExpr();
+
+        if (this.consts[low] !== undefined) {
+          throw new Error(`Line ${this.curLine()}: Cannot assign to constant '${idTok.value}'.`);
+        }
+        if (this.vars[low] === undefined) {
+          throw new Error(`Line ${this.curLine()}: Undeclared variable '${idTok.value}'.`);
+        }
+        this.vars[low] = val;
+      }
+
+      evalExpr() { return this.evalOr(); }
+
+      evalOr() {
+        let left = this.evalAnd();
+        while (this.match('KW', 'or')) {
+          const right = this.evalAnd();
+          left = Boolean(left) || Boolean(right);
+        }
+        return left;
+      }
+
+      evalAnd() {
+        let left = this.evalRel();
+        while (this.match('KW', 'and')) {
+          const right = this.evalRel();
+          left = Boolean(left) && Boolean(right);
+        }
+        return left;
+      }
+
+      evalRel() {
+        let left = this.evalAdd();
+        const t = this.peek();
+        if (t.type === 'SYM' && ['=', '<>', '<', '>', '<=', '>='].includes(t.value)) {
+          const op = this.consume().value;
+          const right = this.evalAdd();
+          if (op === '=') return left === right;
+          if (op === '<>') return left !== right;
+          if (op === '<') return left < right;
+          if (op === '>') return left > right;
+          if (op === '<=') return left <= right;
+          if (op === '>=') return left >= right;
+        }
+        return left;
+      }
+
+      evalAdd() {
+        let left = this.evalMul();
+        while (this.peek().type === 'SYM' && ['+', '-'].includes(this.peek().value)) {
+          const op = this.consume().value;
+          const right = this.evalMul();
+          if (op === '+') {
+            left = (typeof left === 'string' || typeof right === 'string')
+              ? String(left) + String(right)
+              : Number(left) + Number(right);
+          } else {
+            left = Number(left) - Number(right);
+          }
+        }
+        return left;
+      }
+
+      evalMul() {
+        let left = this.evalUnary();
+        while (true) {
+          const t = this.peek();
+          if (t.type === 'SYM' && ['*', '/'].includes(t.value)) {
+            const op = this.consume().value;
+            const right = Number(this.evalUnary());
+            if (op === '/') {
+              if (right === 0) throw new Error(`Line ${this.curLine()}: Division by zero.`);
+              left = Number(left) / right;
+            } else {
+              left = Number(left) * right;
+            }
+          } else if (t.type === 'KW' && ['div', 'mod'].includes(t.value)) {
+            const op = this.consume().value;
+            const right = Math.trunc(Number(this.evalUnary()));
+            if (right === 0) throw new Error(`Line ${this.curLine()}: Integer division by zero.`);
+            left = op === 'div'
+              ? Math.trunc(Number(left) / right)
+              : (Math.trunc(Number(left)) % right);
+          } else {
+            break;
+          }
+        }
+        return left;
+      }
+
+      evalUnary() {
+        if (this.match('KW', 'not')) return !Boolean(this.evalUnary());
+        if (this.match('SYM', '-')) return -Number(this.evalUnary());
+        if (this.match('SYM', '+')) return Number(this.evalUnary());
+        return this.evalPrimary();
+      }
+
+      evalPrimary() {
+        const t = this.peek();
+        if (t.type === 'NUMBER' || t.type === 'STRING') {
+          this.consume();
+          return t.value;
+        }
+        if (t.type === 'KW' && t.value === 'true') { this.consume(); return true; }
+        if (t.type === 'KW' && t.value === 'false') { this.consume(); return false; }
+
+        if (this.match('SYM', '(')) {
+          const val = this.evalExpr();
+          this.consume('SYM', ')');
+          return val;
+        }
+
+        if (t.type === 'IDENT') {
+          const id = this.consume('IDENT');
+          const low = id.value.toLowerCase();
+
+          if (DELPHI_COLORS[id.value]) return id.value;
+          if (['fffixed', 'ffcurrency', 'ffgeneral'].includes(low)) return low;
+
+          // Property read
+          if (this.match('SYM', '.')) {
+            const ctl = this.resolveControl(id.value);
+            if (!ctl) throw new Error(`Line ${this.curLine()}: Undeclared component '${id.value}'`);
+            const prop = this.consume('IDENT').value.toLowerCase();
+            if (prop === 'caption') return ctl.caption;
+            if (prop === 'text') return ctl.text;
+            if (prop === 'value') return ctl.value;
+            if (prop === 'checked') return ctl.checked;
+            if (prop === 'color') return ctl.color;
+            if (prop === 'left') return ctl.left;
+            if (prop === 'top') return ctl.top;
+            if (prop === 'width') return ctl.width;
+            if (prop === 'height') return ctl.height;
+            throw new Error(`Line ${this.curLine()}: Unknown property '${id.value}.${prop}'`);
+          }
+
+          // Built-in functions
+          if (this.match('SYM', '(')) {
+            const args = [];
+            if (this.peek().value !== ')') {
+              args.push(this.evalExpr());
+              while (this.match('SYM', ',')) args.push(this.evalExpr());
+            }
+            this.consume('SYM', ')');
+
+            switch (low) {
+              case 'strtoint': {
+                const raw = String(args[0] ?? '').trim();
+                if (!/^-?\d+$/.test(raw)) {
+                  throw new Error(`Line ${this.curLine()}: '${raw}' is not a valid integer value (StrToInt).`);
+                }
+                return parseInt(raw, 10);
+              }
+              case 'strtofloat': {
+                const raw = String(args[0] ?? '').trim();
+                if (raw === '' || Number.isNaN(Number(raw))) {
+                  throw new Error(`Line ${this.curLine()}: '${raw}' is not a valid floating point value (StrToFloat).`);
+                }
+                return parseFloat(raw);
+              }
+              case 'inttostr':
+                return String(Math.trunc(Number(args[0])));
+              case 'floattostr':
+                return String(Number(args[0]));
+              case 'floattostrf': {
+                const num = Number(args[0]);
+                const fmt = String(args[1] || '').toLowerCase();
+                const dec = args[3] !== undefined ? Math.max(0, Math.min(8, Math.trunc(Number(args[3])))) : 2;
+                return fmt === 'ffcurrency' ? 'R' + num.toFixed(dec) : num.toFixed(dec);
+              }
+              case 'uppercase':
+                return String(args[0] ?? '').toUpperCase();
+              case 'lowercase':
+                return String(args[0] ?? '').toLowerCase();
+              case 'upcase':
+                return String(args[0] ?? '').charAt(0).toUpperCase();
+              case 'length':
+                return String(args[0] ?? '').length;
+              case 'copy':
+                return String(args[0] ?? '').substr(
+                  Math.max(1, Math.trunc(Number(args[1]))) - 1,
+                  Math.max(0, Math.trunc(Number(args[2])))
+                );
+              case 'pos': {
+                const idx = String(args[1] ?? '').indexOf(String(args[0] ?? ''));
+                return idx === -1 ? 0 : idx + 1;
+              }
+              case 'inputbox': {
+                if (this.headless) return String(args[2] ?? '');
+                const ans = window.prompt(`${args[0] ?? 'InputBox'}\n${args[1] ?? ''}`, String(args[2] ?? ''));
+                return ans === null ? String(args[2] ?? '') : ans;
+              }
+              default:
+                throw new Error(`Line ${this.curLine()}: Unknown identifier or function '${id.value}'.`);
+            }
+          }
+
+          if (this.consts[low] !== undefined) return this.consts[low];
+          if (this.vars[low] !== undefined) return this.vars[low];
+          throw new Error(`Line ${this.curLine()}: Undeclared identifier '${id.value}'.`);
+        }
+
+        throw new Error(`Line ${this.curLine()}: Invalid expression near '${t.raw || t.value}'.`);
+      }
+    }
+
+    // Live Runner State
+    let liveRunner = null;
+
+    function compileOnly() {
+      const codeToCheck = getLiveCodeString();
+      const stripped = stripCommentsPreserveLines(codeToCheck);
+      try {
+        tokenizePascalSource(stripped);
+        logMessage('[dcc32 Compile] Unit1.pas syntax check passed (0 errors).', 'ok');
+        return true;
+      } catch (err) {
+        logMessage(`[dcc32 Error] ${err.message}`, 'error');
+        switchEditorTab('code');
+        return false;
+      }
+    }
+
+    function runProjectF9() {
+      const codeToRun = getLiveCodeString();
+      ide.code = codeToRun;
+      if (!compileOnly()) return;
+
+      liveRunner = {
+        form: JSON.parse(JSON.stringify(ide.form)),
+        controls: JSON.parse(JSON.stringify(ide.controls)),
+        code: codeToRun
+      };
+
+      renderLiveRunnerForm();
+      logMessage(`[Run F9] Running ${liveRunner.form.name} live preview.`, 'ok');
+    }
+
+    function resetRuntimeAndLog() {
+      liveRunner = null;
+      document.getElementById('live-runner-header').textContent = 'Live Form (Press Run F9)';
+      document.getElementById('live-runner-stage').innerHTML = `
+        <div class="text-[11px] text-slate-700 text-center px-3">
+          Click <strong>Run (F9)</strong> to launch your interactive VCL form and test your typed Pascal code.
+        </div>
+      `;
+      logMessage('[Run] Stopped live form.', 'info');
+    }
+
+    function renderLiveRunnerForm() {
+      if (!liveRunner) return;
+      const headerEl = document.getElementById('live-runner-header');
+      const stageEl = document.getElementById('live-runner-stage');
+      headerEl.textContent = `Running: ${liveRunner.form.caption}`;
+
+      const bgColor = DELPHI_COLORS[liveRunner.form.color] || '#F0F0F0';
+      const innerW = Math.max(220, Math.min(340, liveRunner.form.width - 40));
+      const innerH = Math.max(130, liveRunner.form.height - 60);
+
+      const controlsHtml = liveRunner.controls.map((c, idx) => {
+        const fg = DELPHI_COLORS[c.fontColor] || '#000000';
+        const cBg = DELPHI_COLORS[c.color] || '#F0F0F0';
+        const fStyle = `font-size:${Math.max(10, c.fontSize + 2)}px;color:${fg};font-weight:${c.fontBold ? '700' : '400'};font-style:${c.fontItalic ? 'italic' : 'normal'};text-decoration:${c.fontUnderline ? 'underline' : 'none'};`;
+        const posStyle = `position:absolute;left:${c.left}px;top:${c.top}px;width:${c.width}px;height:${c.height}px;z-index:${10 + idx};`;
+
+        if (c.type === 'TLabel') {
+          return `<div style="${posStyle}${fStyle}" class="flex items-center whitespace-nowrap overflow-hidden">${escapeHtml(c.caption)}</div>`;
+        }
+        if (c.type === 'TEdit') {
+          return `<input type="text" value="${escapeHtml(c.text)}" oninput="liveInputChanged('${c.name}', this.value)" style="${posStyle}${fStyle}background:${cBg};" class="px-1 border border-[#7F9DB9] outline-none" />`;
+        }
+        if (c.type === 'TMemo') {
+          const val = c.lines.length ? c.lines.join('\n') : c.text;
+          return `<textarea oninput="liveMemoChanged('${c.name}', this.value)" style="${posStyle}${fStyle}background:${cBg};" class="p-1 border border-[#7F9DB9] outline-none resize-none">${escapeHtml(val)}</textarea>`;
+        }
+        if (c.type === 'TButton' || c.type === 'TBitBtn') {
+          return `<button type="button" onclick="liveControlClicked('${c.name}')" style="${posStyle}${fStyle}" class="bg-gradient-to-b from-[#F8F8F8] to-[#D8D8D8] border border-[#707070] rounded-[2px] px-2 flex items-center justify-center cursor-pointer active:translate-y-[0.5px]">${escapeHtml(c.caption)}</button>`;
+        }
+        if (c.type === 'TPanel') {
+          return `<div onclick="liveControlClicked('${c.name}')" style="${posStyle}${fStyle}background:${cBg};" class="border border-[#808080] flex items-center justify-center px-2 cursor-pointer">${escapeHtml(c.caption)}</div>`;
+        }
+        if (c.type === 'TCheckBox') {
+          return `<label style="${posStyle}${fStyle}" class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ${c.checked ? 'checked' : ''} onchange="liveCheckChanged('${c.name}', this.checked)" /><span>${escapeHtml(c.caption)}</span></label>`;
+        }
+        if (c.type === 'TRadioButton') {
+          return `<label style="${posStyle}${fStyle}" class="flex items-center gap-1 cursor-pointer"><input type="radio" name="rt_rad" ${c.checked ? 'checked' : ''} onchange="liveRadioChanged('${c.name}', this.checked)" /><span>${escapeHtml(c.caption)}</span></label>`;
+        }
+        if (c.type === 'TGroupBox') {
+          return `<fieldset style="${posStyle}${fStyle}background:${cBg};" class="border border-[#B0B0B0] px-2"><legend class="px-1 text-[#0046D5]">${escapeHtml(c.caption)}</legend></fieldset>`;
+        }
+        if (c.type === 'TSpinEdit') {
+          return `<input type="number" value="${c.value}" oninput="liveSpinChanged('${c.name}', parseInt(this.value || '0', 10))" style="${posStyle}${fStyle}background:${cBg};" class="px-1 border border-[#7F9DB9] outline-none" />`;
+        }
+        return `<div style="${posStyle}${fStyle}" class="border border-slate-500 bg-white flex items-center justify-center">${escapeHtml(c.name)}</div>`;
+      }).join('');
+
+      stageEl.innerHTML = `
+        <div class="border border-[#2C67B5] shadow bg-[#F0F0F0] shrink-0" style="width:${innerW}px;">
+          <div class="vcl-win-caption h-6 px-2 flex items-center justify-between text-[11px]">
+            <span class="truncate font-semibold">${escapeHtml(liveRunner.form.caption)}</span>
+            <span class="text-[10px]">●</span>
+          </div>
+          <div class="relative overflow-hidden" style="width:${innerW}px;height:${innerH}px;background:${bgColor};">
+            ${controlsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function executeLiveHandler(handlerName) {
+      if (!liveRunner || !handlerName) return;
+      const extracted = extractProcedureBody(liveRunner.code, handlerName);
+      if (!extracted) {
+        logMessage(`[Runtime] Procedure '${handlerName}' not found in Unit1.pas.`, 'error');
+        return;
+      }
+
+      const msgs = [];
+      try {
+        const stripped = stripCommentsPreserveLines(extracted.body);
+        const toks = tokenizePascalSource(stripped);
+        const interp = new PascalInterpreter(toks, liveRunner.form, liveRunner.controls, msgs, extracted.lineOffset, false);
+        interp.execute();
+        for (const m of msgs) logMessage(`[ShowMessage] ${m}`, 'info');
+        renderLiveRunnerForm();
+      } catch (err) {
+        logMessage(`[Runtime Error] ${err.message}`, 'error');
+        openPascalDialog('Runtime Error', err.message);
+      }
+    }
+
+    function liveControlClicked(name) {
+      if (!liveRunner) return;
+      const ctl = liveRunner.controls.find(c => c.name === name);
+      if (ctl && ctl.events.OnClick) executeLiveHandler(ctl.events.OnClick);
+    }
+
+    function liveInputChanged(name, val) {
+      if (!liveRunner) return;
+      const ctl = liveRunner.controls.find(c => c.name === name);
+      if (!ctl) return;
+      ctl.text = val;
+      if (ctl.events.OnChange) executeLiveHandler(ctl.events.OnChange);
+    }
+
+    function liveMemoChanged(name, val) {
+      if (!liveRunner) return;
+      const ctl = liveRunner.controls.find(c => c.name === name);
+      if (!ctl) return;
+      ctl.text = val;
+      ctl.lines = val ? val.split('\n') : [];
+      if (ctl.events.OnChange) executeLiveHandler(ctl.events.OnChange);
+    }
+
+    function liveCheckChanged(name, checked) {
+      if (!liveRunner) return;
+      const ctl = liveRunner.controls.find(c => c.name === name);
+      if (!ctl) return;
+      ctl.checked = checked;
+      if (ctl.events.OnClick) executeLiveHandler(ctl.events.OnClick);
+    }
+
+    function liveRadioChanged(name, checked) {
+      if (!liveRunner) return;
+      liveRunner.controls.forEach(c => { if (c.type === 'TRadioButton') c.checked = false; });
+      const ctl = liveRunner.controls.find(c => c.name === name);
+      if (ctl) {
+        ctl.checked = checked;
+        if (ctl.events.OnClick) executeLiveHandler(ctl.events.OnClick);
+      }
+      renderLiveRunnerForm();
+    }
+
+    function liveSpinChanged(name, val) {
+      if (!liveRunner) return;
+      const ctl = liveRunner.controls.find(c => c.name === name);
+      if (!ctl) return;
+      ctl.value = val;
+      if (ctl.events.OnChange) executeLiveHandler(ctl.events.OnChange);
+    }
+
+    function runHeadlessHandler(handlerName, overridesByName) {
+      const formCopy = JSON.parse(JSON.stringify(ide.form));
+      const controlsCopy = JSON.parse(JSON.stringify(ide.controls));
+      for (const [cName, props] of Object.entries(overridesByName || {})) {
+        const target = controlsCopy.find(c => c.name === cName);
+        if (target) Object.assign(target, props);
+      }
+
+      const codeNow = getLiveCodeString();
+      const extracted = extractProcedureBody(codeNow, handlerName);
+      if (!extracted) {
+        return { ok: false, error: `Event procedure '${handlerName}' was not found in Unit1.pas.` };
+      }
+
+      const msgs = [];
+      try {
+        const stripped = stripCommentsPreserveLines(extracted.body);
+        const toks = tokenizePascalSource(stripped);
+        const interp = new PascalInterpreter(toks, formCopy, controlsCopy, msgs, extracted.lineOffset, true);
+        interp.execute();
+        return { ok: true, form: formCopy, controls: controlsCopy, messages: msgs };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+    }
+
+    // =======================================================================
+    // 5. DESIGNER, OBJECT INSPECTOR, STRUCTURE, PALETTE & CODE EDITOR RENDER
+    // =======================================================================
+    function getLiveCodeString() {
+      const ta = document.getElementById('code-textarea');
+      return ta ? ta.value : ide.code;
+    }
+
+    function renderAll() {
+      renderToolPalette();
+      renderStructureTree();
+      renderObjectInspector();
+      renderFormDesigner();
+      renderCodeEditor();
+      renderDfmView();
+      updateCursorStatus();
+    }
+
+    function renderToolPalette() {
+      const filter = document.getElementById('palette-filter').value.trim().toLowerCase();
+      const container = document.getElementById('palette-categories');
+
+      container.innerHTML = PALETTE_GROUPS.map((grp, gIdx) => {
+        const matching = grp.items.filter(item =>
+          item.type.toLowerCase().includes(filter) ||
+          item.prefix.toLowerCase().includes(filter)
+        );
+        if (!matching.length) return '';
+
+        const key = `${grp.name}_${gIdx}`;
+        const isCollapsed = Boolean(ide.collapsedGroups[key]) && filter === '';
+
+        return `
+          <div class="border-b border-[#CBD2DE]">
+            <button onclick="togglePaletteGroup('${key}')" class="w-full px-2 py-1 bg-[#DFE4EC] hover:bg-[#D1D8E3] text-left font-bold text-[#1A2230] flex items-center justify-between text-[11px] cursor-pointer">
+              <span>${isCollapsed ? '▸' : '▾'} ${grp.name}</span>
+              <span class="text-[10px] text-slate-500">${matching.length}</span>
+            </button>
+            <div class="${isCollapsed ? 'hidden' : 'py-0.5'}">
+              ${matching.map(item => {
+                const selected = ide.pendingComponentType === item.type;
+                return `
+                  <div draggable="true"
+                       ondragstart="onPaletteDragStart(event, '${item.type}')"
+                       onclick="onPaletteItemClick('${item.type}')"
+                       ondblclick="onPaletteItemDoubleClick('${item.type}')"
+                       title="Click to place on Form, drag to Form, or double-click to add (${item.prefix})"
+                       class="px-2 py-1 flex items-center justify-between cursor-pointer text-[11px] ${
+                         selected ? 'bg-[#FCE092] font-bold text-black' : 'hover:bg-[#E9ECF2] text-slate-800'
+                       }">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-5 h-4 bg-[#F1F3F7] border border-[#9DA6B8] flex items-center justify-center font-mono text-[9px] font-bold text-[#2B3445] shrink-0">${item.badge}</span>
+                      <span class="truncate">${item.type}</span>
+                    </div>
+                    <span class="font-mono text-[9px] text-slate-400">${item.prefix}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function togglePaletteGroup(key) {
+      ide.collapsedGroups[key] = !ide.collapsedGroups[key];
+      renderToolPalette();
+    }
+
+    function onPaletteItemClick(type) {
+      ide.pendingComponentType = ide.pendingComponentType === type ? null : type;
+      const ind = document.getElementById('place-mode-indicator');
+      if (ide.pendingComponentType) {
+        switchEditorTab('design');
+        ind.textContent = `Click on ${ide.form.name} to place ${type} (Esc to cancel)`;
+        ind.classList.remove('hidden');
+      } else {
+        ind.classList.add('hidden');
+      }
+      renderToolPalette();
+    }
+
+    function onPaletteItemDoubleClick(type) {
+      ide.pendingComponentType = null;
+      document.getElementById('place-mode-indicator').classList.add('hidden');
+      switchEditorTab('design');
+      const offset = (ide.controls.length % 7) * 16;
+      placeControlAt(type, 24 + offset, 24 + offset);
+      renderToolPalette();
+    }
+
+    function onPaletteDragStart(e, type) {
+      e.dataTransfer.setData('text/plain', type);
+    }
+
+    function renderStructureTree() {
+      const tree = document.getElementById('structure-tree-body');
+      document.getElementById('structure-count').textContent = `${1 + ide.controls.length} item(s)`;
+
+      const formSel = ide.selectedId === 'form';
+      let html = `
+        <div onclick="selectObjectById('form')" class="px-1.5 py-0.5 cursor-pointer flex items-center gap-1 ${formSel ? 'bg-[#DCE7F7] font-bold text-[#000080]' : 'hover:bg-slate-100'}">
+          <span class="w-3.5 h-3.5 bg-[#3F4E66] text-white text-[9px] font-bold flex items-center justify-center rounded-xs">F</span>
+          <span>${escapeHtml(ide.form.name)} : T${escapeHtml(ide.form.name)}</span>
+        </div>
+        <div class="pl-3 mt-0.5 space-y-0.5">
+      `;
+
+      for (const c of ide.controls) {
+        const sel = ide.selectedId === c.id;
+        html += `
+          <div onclick="selectObjectById('${c.id}')" class="px-1.5 py-0.5 cursor-pointer flex items-center gap-1 ${sel ? 'bg-[#DCE7F7] font-bold text-[#000080]' : 'hover:bg-slate-100 text-slate-800'}">
+            <span class="text-slate-400">└</span>
+            <span class="font-semibold">${escapeHtml(c.name)}</span>
+            <span class="text-slate-500">: ${c.type}</span>
+          </div>
+        `;
+      }
+
+      html += '</div>';
+      tree.innerHTML = html;
+
+      const dd = document.getElementById('oi-object-dropdown');
+      dd.innerHTML = `
+        <option value="form" ${formSel ? 'selected' : ''}>${escapeHtml(ide.form.name)}: T${escapeHtml(ide.form.name)}</option>
+        ${ide.controls.map(c => `<option value="${c.id}" ${ide.selectedId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}: ${c.type}</option>`).join('')}
+      `;
+    }
+
+    function getSelectedTarget() {
+      if (ide.selectedId === 'form') return ide.form;
+      return ide.controls.find(c => c.id === ide.selectedId) || ide.form;
+    }
+
+    function selectObjectById(id) {
+      ide.selectedId = id;
+      renderStructureTree();
+      renderObjectInspector();
+      renderFormDesigner();
+      updateCursorStatus();
+      const t = getSelectedTarget();
+      updateVisualMirror(`Selected ${t.name} (${t === ide.form ? 'TForm' : t.type})`);
+    }
+
+    function switchOiTab(tab) {
+      ide.activeOiTab = tab;
+      const pBtn = document.getElementById('oi-tab-properties');
+      const eBtn = document.getElementById('oi-tab-events');
+      if (tab === 'properties') {
+        pBtn.className = 'flex-1 py-1 text-[11px] font-bold bg-white text-slate-900 border-r border-[#9DA6B8] cursor-pointer';
+        eBtn.className = 'flex-1 py-1 text-[11px] font-semibold text-slate-600 hover:text-black bg-[#DFE4EC] cursor-pointer';
+      } else {
+        eBtn.className = 'flex-1 py-1 text-[11px] font-bold bg-white text-slate-900 cursor-pointer';
+        pBtn.className = 'flex-1 py-1 text-[11px] font-semibold text-slate-600 hover:text-black bg-[#DFE4EC] border-r border-[#9DA6B8] cursor-pointer';
+      }
+      renderObjectInspector();
+    }
+
+    function renderObjectInspector() {
+      const target = getSelectedTarget();
+      const isForm = target === ide.form;
+      document.getElementById('oi-target-name').textContent = target.name;
+      const container = document.getElementById('oi-rows-container');
+
+      if (ide.activeOiTab === 'events') {
+        const evNames = ['OnClick', 'OnChange'];
+        container.innerHTML = evNames.map(ev => {
+          const curHandler = target.events[ev] || '';
+          const suggested = `${target.name}${ev === 'OnChange' ? 'Change' : 'Click'}`;
+          return `
+            <div class="oi-row" ondblclick="ensureEventHandlerAndJump('${isForm ? 'form' : target.id}', '${ev}')">
+              <div class="oi-key font-semibold">${ev}</div>
+              <div class="oi-val justify-between pr-1">
+                <span class="font-mono text-[10px] truncate ${curHandler ? 'text-[#000080] font-bold' : 'text-slate-400'}">${curHandler || '(none)'}</span>
+                <button onclick="ensureEventHandlerAndJump('${isForm ? 'form' : target.id}', '${ev}')" title="Generate ${suggested}" class="px-1 bg-[#E9ECF2] border border-[#9DA6B8] text-[9px] font-bold hover:bg-amber-200 cursor-pointer">...</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const rows = [];
+      const textField = (key, label) => {
+        rows.push(`
+          <div class="oi-row">
+            <div class="oi-key">${label}</div>
+            <div class="oi-val">
+              <input type="text" class="oi-input" value="${escapeHtml(String(target[key] ?? ''))}" onchange="applyPropertyChange('${key}', this.value)" />
+            </div>
+          </div>
+        `);
+      };
+      const numField = (key, label) => {
+        rows.push(`
+          <div class="oi-row">
+            <div class="oi-key">${label}</div>
+            <div class="oi-val">
+              <input type="number" class="oi-input" value="${Number(target[key] ?? 0)}" onchange="applyPropertyChange('${key}', parseInt(this.value || '0', 10))" />
+            </div>
+          </div>
+        `);
+      };
+      const boolField = (key, label) => {
+        const v = Boolean(target[key]);
+        rows.push(`
+          <div class="oi-row">
+            <div class="oi-key">${label}</div>
+            <div class="oi-val">
+              <select class="oi-input" onchange="applyPropertyChange('${key}', this.value === 'True')">
+                <option value="True" ${v ? 'selected' : ''}>True</option>
+                <option value="False" ${!v ? 'selected' : ''}>False</option>
+              </select>
+            </div>
+          </div>
+        `);
+      };
+
+      textField('name', 'Name');
+      if (isForm || ['TLabel', 'TButton', 'TPanel', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TBitBtn'].includes(target.type)) {
+        textField('caption', 'Caption');
+      }
+      if (!isForm && ['TEdit', 'TMemo'].includes(target.type)) {
+        textField('text', 'Text');
+      }
+      numField('left', 'Left');
+      numField('top', 'Top');
+      numField('width', 'Width');
+      numField('height', 'Height');
+
+      rows.push(`
+        <div class="oi-row">
+          <div class="oi-key">Color</div>
+          <div class="oi-val">
+            <select class="oi-input" onchange="applyPropertyChange('color', this.value)">
+              ${Object.keys(DELPHI_COLORS).map(c => `<option value="${c}" ${target.color === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `);
+
+      numField('fontSize', 'Font.Size');
+      rows.push(`
+        <div class="oi-row">
+          <div class="oi-key">Font.Color</div>
+          <div class="oi-val">
+            <select class="oi-input" onchange="applyPropertyChange('fontColor', this.value)">
+              ${Object.keys(DELPHI_COLORS).map(c => `<option value="${c}" ${target.fontColor === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `);
+      boolField('fontBold', 'Font.Style [fsBold]');
+      boolField('fontItalic', 'Font.Style [fsItalic]');
+      boolField('fontUnderline', 'Font.Style [fsUnderline]');
+
+      if (!isForm && (target.type === 'TCheckBox' || target.type === 'TRadioButton')) {
+        boolField('checked', 'Checked');
+      }
+      if (!isForm && target.type === 'TSpinEdit') {
+        numField('value', 'Value');
+      }
+      if (!isForm && target.type === 'TMemo') {
+        textField('itemsText', 'Lines (| sep)');
+      }
+
+      container.innerHTML = rows.join('');
+    }
+
+    function applyPropertyChange(key, value) {
+      const target = getSelectedTarget();
+      const isForm = target === ide.form;
+
+      if (key === 'name') {
+        const cleaned = String(value).trim().replace(/[^A-Za-z0-9_]/g, '');
+        if (!cleaned || /^[0-9]/.test(cleaned)) {
+          logMessage('[Object Inspector] Invalid Pascal identifier for Name.', 'error');
+          renderObjectInspector();
+          return;
+        }
+        const oldName = target.name;
+        if (cleaned === oldName) return;
+
+        // Update linked handler names
+        for (const [evKey, hName] of Object.entries(target.events)) {
+          if (hName && hName.startsWith(oldName)) {
+            const nextH = cleaned + hName.slice(oldName.length);
+            target.events[evKey] = nextH;
+            ide.code = ide.code.replace(new RegExp(`\\b${hName}\\b`, 'g'), nextH);
+          }
+        }
+        if (isForm) {
+          ide.code = ide.code.replace(new RegExp(`\\bT${oldName}\\b`, 'g'), `T${cleaned}`);
+          ide.code = ide.code.replace(new RegExp(`\\b${oldName}\\b`, 'g'), cleaned);
+        } else {
+          ide.code = ide.code.replace(new RegExp(`\\b${oldName}\\b`, 'g'), cleaned);
+        }
+        target.name = cleaned;
+        syncComponentDeclarationsIntoCode();
+        updateVisualMirror(`Renamed ${oldName} -> ${cleaned}`);
+      } else if (key === 'itemsText') {
+        target.lines = String(value).split('|').map(s => s.trim()).filter(Boolean);
+        target.text = target.lines.join('\n');
+      } else {
+        target[key] = value;
+        updateVisualMirror(`${target.name}.${key} := ${typeof value === 'string' && !DELPHI_COLORS[value] ? `'${value}'` : value};`);
+      }
+
+      renderAll();
+    }
+
+    function renderFormDesigner() {
+      const box = document.getElementById('vcl-form-box');
+      const titleEl = document.getElementById('vcl-form-title');
+      const surface = document.getElementById('vcl-form-surface');
+
+      box.style.left = ide.form.left + 'px';
+      box.style.top = ide.form.top + 'px';
+      box.style.width = ide.form.width + 'px';
+      box.style.height = ide.form.height + 'px';
+      titleEl.textContent = ide.form.caption;
+
+      surface.className = `${ide.snapGrid ? 'vcl-grid-8' : 'vcl-grid-off'} relative w-full overflow-hidden`;
+      surface.style.backgroundColor = DELPHI_COLORS[ide.form.color] || '#F0F0F0';
+      surface.innerHTML = '';
+
+      ide.controls.forEach((c, idx) => {
+        const isSel = ide.selectedId === c.id;
+        const wrap = document.createElement('div');
+        wrap.style.position = 'absolute';
+        wrap.style.left = c.left + 'px';
+        wrap.style.top = c.top + 'px';
+        wrap.style.width = c.width + 'px';
+        wrap.style.height = c.height + 'px';
+        wrap.style.zIndex = 10 + idx;
+        wrap.className = `cursor-move select-none ${isSel ? 'ring-1 ring-[#2C67B5]' : ''}`;
+        wrap.title = `${c.name}: ${c.type} (Double-click to edit event handler)`;
+
+        wrap.onmousedown = (e) => beginControlMove(e, c.id);
+        wrap.ondblclick = (e) => {
+          e.stopPropagation();
+          ensureEventHandlerAndJump(c.id, getPaletteSpec(c.type).defaultEvent);
+        };
+
+        wrap.innerHTML = renderControlPreviewInner(c);
+
+        if (isSel) {
+          ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach(dir => {
+            const h = document.createElement('div');
+            h.className = `resize-handle ${dir}`;
+            h.onmousedown = (e) => beginControlResize(e, c.id, dir);
+            wrap.appendChild(h);
+          });
+        }
+
+        surface.appendChild(wrap);
+      });
+    }
+
+    function renderControlPreviewInner(c) {
+      const fg = DELPHI_COLORS[c.fontColor] || '#000000';
+      const bg = DELPHI_COLORS[c.color] || '#F0F0F0';
+      const fStyle = `font-size:${Math.max(10, c.fontSize + 2)}px;color:${fg};font-weight:${c.fontBold ? '700' : '400'};font-style:${c.fontItalic ? 'italic' : 'normal'};text-decoration:${c.fontUnderline ? 'underline' : 'none'};`;
+
+      switch (c.type) {
+        case 'TLabel':
+          return `<div style="${fStyle}" class="w-full h-full flex items-center whitespace-nowrap overflow-hidden">${escapeHtml(c.caption)}</div>`;
+        case 'TEdit':
+          return `<div style="${fStyle}background:${bg};" class="w-full h-full px-1.5 border border-[#7F9DB9] shadow-inner flex items-center overflow-hidden">${escapeHtml(c.text)}</div>`;
+        case 'TMemo': {
+          const txt = c.lines.length ? c.lines.join('\n') : c.text;
+          return `<div style="${fStyle}background:${bg};" class="w-full h-full p-1 border border-[#7F9DB9] shadow-inner whitespace-pre-wrap overflow-hidden">${escapeHtml(txt)}</div>`;
+        }
+        case 'TButton':
+        case 'TBitBtn': {
+          const icon = c.type === 'TBitBtn' ? '<span class="text-emerald-700 font-bold mr-1">✓</span>' : '';
+          return `<div style="${fStyle}" class="w-full h-full bg-gradient-to-b from-[#F9F9F9] to-[#D8D8D8] border border-[#707070] rounded-[2px] flex items-center justify-center px-2">${icon}<span class="truncate">${escapeHtml(c.caption)}</span></div>`;
+        }
+        case 'TPanel':
+          return `<div style="${fStyle}background:${bg};" class="w-full h-full border border-[#808080] flex items-center justify-center px-2 truncate">${escapeHtml(c.caption)}</div>`;
+        case 'TCheckBox':
+          return `<div style="${fStyle}" class="w-full h-full flex items-center gap-1 truncate"><input type="checkbox" ${c.checked ? 'checked' : ''} disabled /><span>${escapeHtml(c.caption)}</span></div>`;
+        case 'TRadioButton':
+          return `<div style="${fStyle}" class="w-full h-full flex items-center gap-1 truncate"><input type="radio" ${c.checked ? 'checked' : ''} disabled /><span>${escapeHtml(c.caption)}</span></div>`;
+        case 'TGroupBox':
+          return `<fieldset style="${fStyle}background:${bg};" class="w-full h-full border border-[#B0B0B0] px-2"><legend class="px-1 text-[#0046D5]">${escapeHtml(c.caption)}</legend></fieldset>`;
+        case 'TSpinEdit':
+          return `<div style="${fStyle}background:${bg};" class="w-full h-full px-1.5 border border-[#7F9DB9] flex items-center justify-between"><span>${c.value}</span><span class="text-[8px] leading-none">▲<br/>▼</span></div>`;
+        default:
+          return `<div style="${fStyle}background:${bg};" class="w-full h-full border border-slate-500 flex items-center justify-center">${escapeHtml(c.name)}</div>`;
+      }
+    }
+
+    // Drag & Resize Handlers on Form Designer
+    let dragInfo = null;
+
+    function beginFormMove(e) {
+      if (e.button !== 0) return;
+      selectObjectById('form');
+      dragInfo = { kind: 'formMove', sx: e.clientX, sy: e.clientY, origL: ide.form.left, origT: ide.form.top };
+    }
+
+    function beginFormResize(e) {
+      e.stopPropagation();
+      selectObjectById('form');
+      dragInfo = { kind: 'formResize', sx: e.clientX, sy: e.clientY, origW: ide.form.width, origH: ide.form.height };
+    }
+
+    function beginControlMove(e, id) {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      selectObjectById(id);
+      const c = ide.controls.find(x => x.id === id);
+      if (!c) return;
+      dragInfo = { kind: 'ctlMove', id, sx: e.clientX, sy: e.clientY, origL: c.left, origT: c.top };
+    }
+
+    function beginControlResize(e, id, dir) {
+      e.stopPropagation();
+      selectObjectById(id);
+      const c = ide.controls.find(x => x.id === id);
+      if (!c) return;
+      dragInfo = { kind: 'ctlResize', id, dir, sx: e.clientX, sy: e.clientY, origL: c.left, origT: c.top, origW: c.width, origH: c.height };
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (!dragInfo) return;
+      const dx = e.clientX - dragInfo.sx;
+      const dy = e.clientY - dragInfo.sy;
+
+      if (dragInfo.kind === 'formMove') {
+        ide.form.left = Math.max(0, snapValue(dragInfo.origL + dx));
+        ide.form.top = Math.max(0, snapValue(dragInfo.origT + dy));
+      } else if (dragInfo.kind === 'formResize') {
+        ide.form.width = Math.max(260, snapValue(dragInfo.origW + dx));
+        ide.form.height = Math.max(180, snapValue(dragInfo.origH + dy));
+      } else if (dragInfo.kind === 'ctlMove') {
+        const c = ide.controls.find(x => x.id === dragInfo.id);
+        if (!c) return;
+        c.left = Math.max(0, snapValue(dragInfo.origL + dx));
+        c.top = Math.max(0, snapValue(dragInfo.origT + dy));
+      } else if (dragInfo.kind === 'ctlResize') {
+        const c = ide.controls.find(x => x.id === dragInfo.id);
+        if (!c) return;
+        const d = dragInfo.dir;
+        if (d.includes('e')) c.width = Math.max(20, snapValue(dragInfo.origW + dx));
+        if (d.includes('s')) c.height = Math.max(14, snapValue(dragInfo.origH + dy));
+        if (d.includes('w')) {
+          const nw = Math.max(20, snapValue(dragInfo.origW - dx));
+          c.left = dragInfo.origL + (dragInfo.origW - nw);
+          c.width = nw;
+        }
+        if (d.includes('n')) {
+          const nh = Math.max(14, snapValue(dragInfo.origH - dy));
+          c.top = dragInfo.origT + (dragInfo.origH - nh);
+          c.height = nh;
+        }
+      }
+
+      renderFormDesigner();
+      renderObjectInspector();
+      updateCursorStatus();
+    });
+
+    window.addEventListener('mouseup', () => {
+      dragInfo = null;
+    });
+
+    function handleFormSurfaceClick(e) {
+      if (ide.pendingComponentType) {
+        const rect = document.getElementById('vcl-form-surface').getBoundingClientRect();
+        placeControlAt(ide.pendingComponentType, e.clientX - rect.left, e.clientY - rect.top);
+        ide.pendingComponentType = null;
+        document.getElementById('place-mode-indicator').classList.add('hidden');
+        renderToolPalette();
+        return;
+      }
+      if (e.target.id === 'vcl-form-surface') {
+        selectObjectById('form');
+      }
+    }
+
+    function handleFormSurfaceDrop(e) {
+      e.preventDefault();
+      const type = e.dataTransfer.getData('text/plain');
+      if (!type) return;
+      const rect = document.getElementById('vcl-form-surface').getBoundingClientRect();
+      placeControlAt(type, e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    function handleDesignerBgClick(e) {
+      if (e.target.id === 'pane-design') selectObjectById('form');
+    }
+
+    function placeControlAt(type, x, y) {
+      const ctl = createControl(type, x, y);
+      ide.controls.push(ctl);
+      ide.selectedId = ctl.id;
+      syncComponentDeclarationsIntoCode();
+      renderAll();
+      updateVisualMirror(`Added ${ctl.name}: ${ctl.type} at Left=${ctl.left}, Top=${ctl.top}`);
+      logMessage(`[Designer] Added ${ctl.name} : ${ctl.type}.`, 'info');
+    }
+
+    function deleteSelectedControl() {
+      if (ide.selectedId === 'form') return;
+      const idx = ide.controls.findIndex(c => c.id === ide.selectedId);
+      if (idx === -1) return;
+      const [removed] = ide.controls.splice(idx, 1);
+      ide.selectedId = 'form';
+      syncComponentDeclarationsIntoCode();
+      renderAll();
+      logMessage(`[Designer] Removed ${removed.name}.`, 'info');
+    }
+
+    function alignSelectedCenter() {
+      if (ide.selectedId === 'form') return;
+      const c = ide.controls.find(x => x.id === ide.selectedId);
+      if (!c) return;
+      c.left = Math.max(0, snapValue((ide.form.width - c.width) / 2));
+      renderFormDesigner();
+      renderObjectInspector();
+    }
+
+    function bringSelectedToFront() {
+      const idx = ide.controls.findIndex(c => c.id === ide.selectedId);
+      if (idx === -1) return;
+      const [c] = ide.controls.splice(idx, 1);
+      ide.controls.push(c);
+      renderFormDesigner();
+    }
+
+    function sendSelectedToBack() {
+      const idx = ide.controls.findIndex(c => c.id === ide.selectedId);
+      if (idx === -1) return;
+      const [c] = ide.controls.splice(idx, 1);
+      ide.controls.unshift(c);
+      renderFormDesigner();
+    }
+
+    function toggleSnapGrid() {
+      ide.snapGrid = !ide.snapGrid;
+      const btn = document.getElementById('btn-snap-grid');
+      btn.textContent = `Snap Grid: ${ide.snapGrid ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active', ide.snapGrid);
+      renderFormDesigner();
+    }
+
+    // Code Editor & DFM View
+    function renderCodeEditor() {
+      const ta = document.getElementById('code-textarea');
+      const pre = document.getElementById('code-syntax-pre');
+      const nums = document.getElementById('code-line-numbers');
+      const colorize = document.getElementById('chk-syntax-colors').checked;
+
+      if (ta.value !== ide.code) {
+        ta.value = ide.code;
+      }
+
+      const lines = ta.value.split('\n');
+      nums.innerHTML = lines.map((_, i) => `<div>${i + 1}</div>`).join('');
+
+      if (colorize) {
+        pre.classList.remove('hidden');
+        ta.classList.remove('code-plain-layer');
+        ta.classList.add('code-textarea-layer');
+        pre.innerHTML = highlightDelphiCode(ta.value);
+      } else {
+        pre.classList.add('hidden');
+        ta.classList.remove('code-textarea-layer');
+        ta.classList.add('code-plain-layer');
+      }
+    }
+
+    function highlightDelphiCode(src) {
+      const esc = escapeHtml(src);
+      const rx = /(\{\$.*?\}|\/\/[^\n]*|\{[\s\S]*?\}|'(?:''|[^'])*'|\b(?:unit|interface|uses|type|class|private|public|var|const|implementation|procedure|function|begin|end|if|then|else|case|of|for|to|downto|do|while|repeat|until|and|or|not|div|mod|true|false)\b|\b\d+(?:\.\d+)?\b)/gi;
+      return esc.replace(rx, (m) => {
+        if (m.startsWith('{$')) return `<span class="syn-dir">${m}</span>`;
+        if (m.startsWith('//') || m.startsWith('{')) return `<span class="syn-com">${m}</span>`;
+        if (m.startsWith("'")) return `<span class="syn-str">${m}</span>`;
+        if (/^\d/.test(m)) return `<span class="syn-num">${m}</span>`;
+        return `<span class="syn-kw">${m}</span>`;
+      }) + (src.endsWith('\n') ? ' ' : '');
+    }
+
+    function renderDfmView() {
+      const lines = [
+        `object ${ide.form.name}: T${ide.form.name}`,
+        `  Left = ${ide.form.left}`,
+        `  Top = ${ide.form.top}`,
+        `  Caption = '${escapePascalStr(ide.form.caption)}'`,
+        `  ClientHeight = ${Math.max(100, ide.form.height - 28)}`,
+        `  ClientWidth = ${ide.form.width}`,
+        `  Color = ${ide.form.color}`,
+        `  Font.Size = ${ide.form.fontSize}`,
+        `  Font.Color = ${ide.form.fontColor}`
+      ];
+
+      for (const c of ide.controls) {
+        lines.push(`  object ${c.name}: ${c.type}`);
+        lines.push(`    Left = ${c.left}`);
+        lines.push(`    Top = ${c.top}`);
+        lines.push(`    Width = ${c.width}`);
+        lines.push(`    Height = ${c.height}`);
+        if (c.caption) lines.push(`    Caption = '${escapePascalStr(c.caption)}'`);
+        if (c.text) lines.push(`    Text = '${escapePascalStr(c.text)}'`);
+        if (c.color !== 'clBtnFace' && c.color !== 'clWhite') lines.push(`    Color = ${c.color}`);
+        if (c.events.OnClick) lines.push(`    OnClick = ${c.events.OnClick}`);
+        if (c.events.OnChange) lines.push(`    OnChange = ${c.events.OnChange}`);
+        lines.push(`  end`);
+      }
+
+      lines.push('end');
+      document.getElementById('dfm-source-pre').textContent = lines.join('\n');
+    }
+
+    function switchEditorTab(tab) {
+      ide.activeTab = tab;
+      document.getElementById('pane-design').classList.toggle('hidden', tab !== 'design');
+      document.getElementById('pane-code').classList.toggle('hidden', tab !== 'code');
+      document.getElementById('pane-dfm').classList.toggle('hidden', tab !== 'dfm');
+
+      document.getElementById('tab-btn-design').classList.toggle('active', tab === 'design');
+      document.getElementById('tab-btn-code').classList.toggle('active', tab === 'code');
+      document.getElementById('tab-btn-dfm').classList.toggle('active', tab === 'dfm');
+
+      const synWrap = document.getElementById('syntax-overlay-toggle-wrap');
+      synWrap.classList.toggle('hidden', tab !== 'code');
+      synWrap.classList.toggle('flex', tab === 'code');
+
+      document.getElementById('window-title-text').textContent =
+        `Project1.dpr - Embarcadero Delphi 2010 - Unit1 [${tab.charAt(0).toUpperCase() + tab.slice(1)}]`;
+
+      if (tab === 'code') renderCodeEditor();
+      if (tab === 'dfm') renderDfmView();
+      updateCursorStatus();
+    }
+
+    function updateCursorStatus() {
+      const el = document.getElementById('status-cursor-info');
+      if (ide.activeTab === 'code') {
+        const ta = document.getElementById('code-textarea');
+        const before = ta.value.slice(0, ta.selectionStart || 0).split('\n');
+        el.textContent = `Code • Ln ${before.length}, Col ${before[before.length - 1].length + 1}`;
+      } else {
+        const t = getSelectedTarget();
+        el.textContent = `${ide.activeTab.toUpperCase()} • ${t.name} (${t.left}, ${t.top}) ${t.width}x${t.height}`;
+      }
+    }
+
+    function updateVisualMirror(text) {
+      document.getElementById('visual-code-mirror-text').textContent = text;
+    }
+
+    function logMessage(msg, kind = 'info') {
+      const log = document.getElementById('messages-log');
+      const row = document.createElement('div');
+      row.className = kind === 'error'
+        ? 'text-rose-700 font-bold'
+        : kind === 'ok'
+          ? 'text-emerald-700 font-bold'
+          : 'text-slate-800';
+      row.textContent = msg;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function clearMessagesLog() {
+      document.getElementById('messages-log').innerHTML = '';
+    }
+
+    function openPascalDialog(title, msg) {
+      document.getElementById('pascal-dialog-title').textContent = title;
+      document.getElementById('pascal-dialog-message').textContent = msg;
+      document.getElementById('pascal-dialog-modal').classList.remove('hidden');
+    }
+
+    function closePascalDialog() {
+      document.getElementById('pascal-dialog-modal').classList.add('hidden');
+    }
+
+    function toggleCheatSheet(show) {
+      document.getElementById('cheatsheet-modal').classList.toggle('hidden', !show);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapePascalStr(str) {
+      return String(str).replace(/'/g, "''");
+    }
+
+    // =======================================================================
+    // 6. KEYBOARD SHORTCUTS & INITIALIZATION
+    // =======================================================================
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F9') {
+        e.preventDefault();
+        runProjectF9();
+      } else if (e.key === 'F12') {
+        e.preventDefault();
+        switchEditorTab(ide.activeTab === 'design' ? 'code' : 'design');
+      } else if (e.key === 'Escape') {
+        if (ide.pendingComponentType) {
+          ide.pendingComponentType = null;
+          document.getElementById('place-mode-indicator').classList.add('hidden');
+          renderToolPalette();
+        }
+        closePascalDialog();
+        toggleCheatSheet(false);
+      } else if (e.key === 'Delete' && ide.activeTab === 'design') {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          deleteSelectedControl();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const ta = document.getElementById('code-textarea');
+      const pre = document.getElementById('code-syntax-pre');
+      const nums = document.getElementById('code-line-numbers');
+
+      ta.addEventListener('input', () => {
+        ide.code = ta.value;
+        renderCodeEditor();
+        updateCursorStatus();
+      });
+
+      ta.addEventListener('click', updateCursorStatus);
+      ta.addEventListener('keyup', updateCursorStatus);
+
+      ta.addEventListener('scroll', () => {
+        pre.scrollTop = ta.scrollTop;
+        pre.scrollLeft = ta.scrollLeft;
+        nums.scrollTop = ta.scrollTop;
+      });
+
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          ta.value = ta.value.slice(0, start) + '  ' + ta.value.slice(end);
+          ta.selectionStart = ta.selectionEnd = start + 2;
+          ide.code = ta.value;
+          renderCodeEditor();
+        }
+      });
+
+      selectTask('E1');
+      logMessage('[Delphi 2010 Simulator] Ready for Grade 10 IT (Easy & Medium CAPS tasks).', 'info');
+    });
+  </script>
+</body>
+</html>

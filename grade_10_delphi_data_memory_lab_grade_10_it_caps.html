@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delphi Data & Memory Lab — Grade 10 IT (CAPS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+          },
+          colors: {
+            delphi: {
+              dark: '#0B1120',
+              panel: '#111827',
+              card: '#1E293B',
+              border: '#334155',
+              accent: '#38BDF8',
+              emerald: '#10B981',
+              mint: '#34D399',
+              amber: '#F59E0B',
+              rose: '#F43F5E',
+              violet: '#A78BFA'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
+
+    .code-editor-wrap {
+      position: relative;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .code-textarea, .code-highlight {
+      margin: 0;
+      padding: 16px;
+      border: 0;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+    }
+
+    .code-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: #38BDF8;
+      resize: none;
+      z-index: 2;
+      outline: none;
+    }
+    html:not(.dark) .code-textarea {
+      caret-color: #0284C7;
+    }
+
+    .code-highlight {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      min-height: 100%;
+    }
+
+    /* Syntax Highlighting Palette */
+    .tok-kw { color: #38BDF8; font-weight: 700; }
+    .tok-type { color: #A78BFA; font-weight: 600; }
+    .tok-func { color: #F59E0B; }
+    .tok-str { color: #34D399; }
+    .tok-num { color: #F472B6; }
+    .tok-com { color: #64748B; font-style: italic; }
+    .tok-op { color: #94A3B8; }
+
+    html:not(.dark) .tok-kw { color: #0284C7; font-weight: 700; }
+    html:not(.dark) .tok-type { color: #7C3AED; font-weight: 600; }
+    html:not(.dark) .tok-func { color: #B45309; }
+    html:not(.dark) .tok-str { color: #047857; }
+    html:not(.dark) .tok-num { color: #DB2777; }
+    html:not(.dark) .tok-com { color: #64748B; font-style: italic; }
+    html:not(.dark) .tok-op { color: #475569; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-[#F8FAFC] min-h-screen flex flex-col transition-colors duration-200 selection:bg-sky-500/30">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-[#334155] bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/20 text-slate-950 font-mono font-extrabold text-base shrink-0">
+          :=10
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">Delphi Data &amp; Memory Lab</h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-[#34D399] border border-emerald-500/30">
+              Grade 10 IT • CAPS Curriculum
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">
+            Data Types • <code class="font-mono text-sky-400">VAR</code> vs <code class="font-mono text-amber-400">CONST</code> • RAM &amp; Trace Tables • Error Lab
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center bg-slate-100 dark:bg-[#0B1120] p-1 rounded-xl border border-slate-200 dark:border-[#334155]" aria-label="Main Navigation">
+        <button onclick="switchMainTab('theory')" id="nav-theory" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          1. Theory &amp; Memory Visualizer
+        </button>
+        <button onclick="switchMainTab('sandbox')" id="nav-sandbox" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          2. Live Delphi Sandbox
+        </button>
+        <button onclick="switchMainTab('errors')" id="nav-errors" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          3. Trace Tables &amp; Error Lab
+        </button>
+        <button onclick="switchMainTab('practice')" id="nav-practice" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          4. Practice Challenges
+          <span id="xp-badge" class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-500 dark:text-amber-300 text-[10px] font-extrabold">0 XP (0/5)</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <span id="mobile-xp-badge" class="lg:hidden px-2 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono text-[11px] font-bold border border-amber-500/30">
+          0 XP
+        </span>
+        <button id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme" class="p-2.5 rounded-xl border border-slate-200 dark:border-[#334155] bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="w-4 h-4 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Tab Bar -->
+    <div class="lg:hidden flex overflow-x-auto gap-1.5 px-4 py-2 border-t border-slate-200 dark:border-[#334155] bg-slate-50 dark:bg-[#111827]">
+      <button onclick="switchMainTab('theory')" id="mnav-theory" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">1. Theory &amp; RAM</button>
+      <button onclick="switchMainTab('sandbox')" id="mnav-sandbox" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">2. Live Sandbox</button>
+      <button onclick="switchMainTab('errors')" id="mnav-errors" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">3. Trace &amp; Errors</button>
+      <button onclick="switchMainTab('practice')" id="mnav-practice" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">4. Practice (0/5)</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: THEORY & INTERACTIVE RAM MEMORY VISUALIZER                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-theory" class="main-tab-section space-y-8">
+      <!-- Intro Hero -->
+      <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-[#111827] via-[#1E293B] to-sky-950 text-white border border-[#334155] shadow-xl">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-3">
+            <span>CAPS Grade 10 IT • Solution Development: Data Representation &amp; Storage</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Storing Data in Delphi: <span class="text-sky-400">Data Types</span>, <span class="text-emerald-400 font-mono">VAR</span> &amp; <span class="text-amber-400 font-mono">CONST</span>
+          </h2>
+          <p class="mt-3 text-[#CBD5E1] text-sm sm:text-base leading-relaxed">
+            Every computer program processes data in <strong>RAM (Random Access Memory)</strong>. Because Delphi is a <strong>strongly typed language</strong>, you must declare the exact <strong>data type</strong> of every variable before assigning a value using <code class="font-mono text-sky-300 font-bold">:=</code> so Delphi knows how many bytes of memory to reserve.
+          </p>
+        </div>
+      </div>
+
+      <!-- 5 Core Delphi Primitive Data Types Cards -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold">The 5 Core Delphi Primitive Data Types</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-[#94A3B8]">Examined in Grade 10 Paper 1 (Practical) and Paper 2 (Theory).</p>
+          </div>
+          <span class="text-xs font-mono px-3 py-1 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/25">
+            Hungarian Prefix Convention: i, r, c, s, b
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Integer -->
+          <div class="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-extrabold text-base text-sky-400">Integer</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 font-mono text-[11px] font-bold">4 Bytes</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-[#CBD5E1] mt-2 leading-relaxed">
+                Stores <strong>whole numbers</strong> (positive, negative, or zero) with <strong>no decimal point</strong>.
+              </p>
+              <div class="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] font-mono text-[11px] space-y-1">
+                <div class="text-slate-400">Range: -2,147,483,648 to +2,147,483,647</div>
+                <div class="text-sky-400">var iAge : Integer;</div>
+                <div class="text-[#34D399]">iAge := 16;</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-[#94A3B8]">Use for: marks, counts, ages, loop counters.</div>
+          </div>
+
+          <!-- Real / Float -->
+          <div class="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-extrabold text-base text-violet-400">Real / Double</span>
+                <span class="px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-400 font-mono text-[11px] font-bold">8 Bytes</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-[#CBD5E1] mt-2 leading-relaxed">
+                Stores <strong>floating-point numbers</strong> with fractional decimal digits. (In Delphi, <code class="font-mono">Real</code> is an alias for <code class="font-mono">Double</code>).
+              </p>
+              <div class="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] font-mono text-[11px] space-y-1">
+                <div class="text-slate-400">Precision: 15–16 digits</div>
+                <div class="text-violet-400">var rPrice : Real;</div>
+                <div class="text-[#34D399]">rPrice := 49.95;</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-[#94A3B8]">Use for: Rand prices, averages, percentages, height.</div>
+          </div>
+
+          <!-- Char -->
+          <div class="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-extrabold text-base text-amber-400">Char</span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 font-mono text-[11px] font-bold">2 Bytes</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-[#CBD5E1] mt-2 leading-relaxed">
+                Stores a <strong>single character</strong> (Unicode UTF-16 in modern Delphi, 1 byte in ANSI) enclosed in <strong>single quotes</strong>.
+              </p>
+              <div class="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] font-mono text-[11px] space-y-1">
+                <div class="text-slate-400">Examples: 'A', '7', '@'</div>
+                <div class="text-amber-400">var cSymbol : Char;</div>
+                <div class="text-[#34D399]">cSymbol := 'A';</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-[#94A3B8]">Use for: initials, symbols, menu codes, gender.</div>
+          </div>
+
+          <!-- String -->
+          <div class="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-extrabold text-base text-emerald-400">String</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-[#34D399] font-mono text-[11px] font-bold">Dynamic</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-[#CBD5E1] mt-2 leading-relaxed">
+                Stores a <strong>sequence of characters</strong> (text) in single quotes. 1-based indexing: <code class="font-mono">sCity[1]</code> is the 1st character!
+              </p>
+              <div class="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] font-mono text-[11px] space-y-1">
+                <div class="text-slate-400">~12B header + 2B/char</div>
+                <div class="text-emerald-400">var sCity : String;</div>
+                <div class="text-[#34D399]">sCity := 'Kloof';</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-[#94A3B8]">Use for: names, surnames, ID numbers, sentences.</div>
+          </div>
+
+          <!-- Boolean -->
+          <div class="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-extrabold text-base text-rose-400">Boolean</span>
+                <span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 font-mono text-[11px] font-bold">1 Byte</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-[#CBD5E1] mt-2 leading-relaxed">
+                Stores logical truth values: strictly <code class="font-mono text-sky-400">True</code> (1) or <code class="font-mono text-rose-400">False</code> (0). Never put quotes around them!
+              </p>
+              <div class="mt-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] font-mono text-[11px] space-y-1">
+                <div class="text-slate-400">Values: True / False</div>
+                <div class="text-rose-400">var bPass : Boolean;</div>
+                <div class="text-[#34D399]">bPass := iMark &gt;= 50;</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-[#94A3B8]">Use for: flags, validation checks, pass/fail states.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VAR vs CONST + Assignment & Type Conversion Reference -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- VAR vs CONST -->
+        <div class="lg:col-span-6 rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm space-y-4">
+          <h3 class="text-base sm:text-lg font-extrabold">
+            <span class="text-emerald-400 font-mono">VAR</span> (Variables) vs <span class="text-amber-400 font-mono">CONST</span> (Constants)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+              <div class="font-mono font-bold text-sm text-[#34D399]">VAR (Mutable Memory)</div>
+              <p class="text-slate-600 dark:text-[#CBD5E1] leading-relaxed">
+                A named memory location whose stored value <strong>can change</strong> while the program runs. Declared with <code class="font-mono">: DataType;</code> and assigned with <code class="font-mono">:=</code>.
+              </p>
+              <pre class="p-2.5 rounded-lg bg-[#0B1120] text-slate-200 font-mono text-[11px]"><code><span class="tok-kw">var</span>
+  rSub, rTotal : <span class="tok-type">Real</span>;
+<span class="tok-kw">begin</span>
+  rSub := <span class="tok-num">100.00</span>;
+  rSub := <span class="tok-num">150.00</span>; <span class="tok-com">// Allowed!</span></code></pre>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+              <div class="font-mono font-bold text-sm text-amber-400">CONST (Read-Only Memory)</div>
+              <p class="text-slate-600 dark:text-[#CBD5E1] leading-relaxed">
+                A named value fixed at compile time that <strong>cannot be changed</strong> during execution. Uses <code class="font-mono">=</code> (not <code class="font-mono">:=</code>) and infers its type automatically.
+              </p>
+              <pre class="p-2.5 rounded-lg bg-[#0B1120] text-slate-200 font-mono text-[11px]"><code><span class="tok-kw">const</span>
+  VAT_RATE = <span class="tok-num">0.15</span>;
+  PASS_MARK = <span class="tok-num">50</span>;
+<span class="tok-com">// VAT_RATE := 0.20; -> ERROR!</span></code></pre>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#1E293B] border border-slate-200 dark:border-[#334155] text-xs text-slate-600 dark:text-[#CBD5E1]">
+            <strong>Why use <code class="font-mono text-amber-400">CONST</code> in CAPS exams?</strong> It eliminates "magic numbers", improves code readability, prevents accidental overwrites, and allows updating a tax rate or threshold in <em>one</em> place.
+          </div>
+        </div>
+
+        <!-- Assignment (:=), Division & Type Conversion Functions -->
+        <div class="lg:col-span-6 rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm space-y-4">
+          <h3 class="text-base sm:text-lg font-extrabold">Assignment (<code class="font-mono text-sky-400">:=</code>), Division &amp; Type Casting</h3>
+          <p class="text-xs text-slate-600 dark:text-[#CBD5E1] leading-relaxed">
+            The assignment operator <code class="font-mono text-sky-400 font-bold">:=</code> ("gets the value of") evaluates the expression on the <strong>right-hand side</strong> first, then stores the result in the variable on the <strong>left-hand side</strong>.
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-[#334155] text-slate-500 dark:text-[#94A3B8]">
+                  <th class="py-2 pr-3">Function / Operator</th>
+                  <th class="py-2 pr-3">Conversion / Action</th>
+                  <th class="py-2">Example</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-[11px]">
+                <tr>
+                  <td class="py-2 pr-3 text-amber-400 font-bold">StrToInt(s)</td>
+                  <td class="py-2 pr-3 font-sans">String → Integer (from TEdit)</td>
+                  <td class="py-2">iAge := StrToInt(edtAge.Text);</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 text-amber-400 font-bold">IntToStr(i)</td>
+                  <td class="py-2 pr-3 font-sans">Integer → String (for output)</td>
+                  <td class="py-2">lblOut.Caption := IntToStr(iAge);</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 text-amber-400 font-bold">StrToFloat(s)</td>
+                  <td class="py-2 pr-3 font-sans">String → Real / Double</td>
+                  <td class="py-2">rPrice := StrToFloat(edtP.Text);</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 text-amber-400 font-bold">FloatToStrF(...)</td>
+                  <td class="py-2 pr-3 font-sans">Real → Formatted String (e.g. Rands)</td>
+                  <td class="py-2">FloatToStrF(rTot, ffCurrency, 8, 2)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 text-sky-400 font-bold">/  vs  DIV / MOD</td>
+                  <td class="py-2 pr-3 font-sans">Real div vs Integer quotient &amp; remainder</td>
+                  <td class="py-2">7 / 2 = 3.5 | 7 div 2 = 3 | 7 mod 2 = 1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE RAM & BYTE-ALLOCATION VISUALIZER -->
+      <div class="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-lg space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#334155] pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Interactive Hardware &amp; Memory Simulation</span>
+            <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">Live RAM &amp; Byte-Allocation Visualizer</h3>
+            <p class="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">
+              Click the buttons below to declare <code class="font-mono text-amber-400">CONST</code> and <code class="font-mono text-emerald-400">VAR</code> blocks in simulated RAM, modify values, or test attempting to overwrite a locked constant!
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] font-mono text-xs">
+              Total RAM Allocated: <span id="ram-total-bytes" class="text-[#34D399] font-extrabold text-sm">0 Bytes</span>
+            </div>
+            <button onclick="resetRamVisualizer()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-[#334155] hover:bg-slate-100 dark:hover:bg-[#1E293B]">
+              Clear RAM
+            </button>
+          </div>
+        </div>
+
+        <!-- Preset Declaration Controls -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="ramAllocatePreset('const_vat')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-amber-500/15 text-amber-500 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-all">
+            + const VAT_RATE = 0.15; (8B)
+          </button>
+          <button onclick="ramAllocatePreset('var_int')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-sky-500/15 text-sky-500 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-all">
+            + var iMark : Integer; (4B)
+          </button>
+          <button onclick="ramAllocatePreset('var_real')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-violet-500/15 text-violet-500 dark:text-violet-300 border border-violet-500/30 hover:bg-violet-500/25 transition-all">
+            + var rPrice : Real; (8B)
+          </button>
+          <button onclick="ramAllocatePreset('var_char')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-amber-500/15 text-amber-500 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-all">
+            + var cGrade : Char; (2B)
+          </button>
+          <button onclick="ramAllocatePreset('var_bool')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-rose-500/15 text-rose-500 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition-all">
+            + var bPassed : Boolean; (1B)
+          </button>
+          <button onclick="ramAllocatePreset('var_str')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-600 dark:text-[#34D399] border border-emerald-500/30 hover:bg-emerald-500/25 transition-all">
+            + var sLearner : String; (Dynamic)
+          </button>
+        </div>
+
+        <!-- Alert Banner for RAM Operations -->
+        <div id="ram-feedback-banner" class="hidden p-3 rounded-xl text-xs font-mono font-semibold"></div>
+
+        <!-- Visual RAM Memory Slots Grid -->
+        <div id="ram-slots-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 min-h-[140px]">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: LIVE DELPHI SANDBOX & EXECUTION REPORTER                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-sandbox" class="main-tab-section hidden space-y-5">
+      <!-- Toolbar -->
+      <div class="rounded-2xl p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="sample-select" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8]">Load CAPS Sample:</label>
+          <select id="sample-select" onchange="loadSelectedSample()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-[#0B1120] border border-slate-300 dark:border-[#334155] focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="zarTuckshop">1. ZAR Tuckshop Receipt (CONST VAT &amp; Real)</option>
+            <option value="typesShowcase">2. All 5 Data Types Showcase (String, Char, Int, Real, Bool)</option>
+            <option value="airtimeDivMod">3. Airtime &amp; Data Vouchers (DIV &amp; MOD)</option>
+            <option value="termAverage">4. Term Mark Average (StrToInt &amp; Boolean Flag)</option>
+            <option value="constTrap">5. Constant Reassignment Trap (Compile Error Demo)</option>
+            <option value="runtimeTrap">6. Runtime EConvertError &amp; Division-by-Zero Demo</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="loadSelectedSample()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-[#334155] hover:bg-slate-100 dark:hover:bg-[#1E293B] transition-colors">
+            Reset Code
+          </button>
+          <button onclick="runSandboxCode()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Run Code (F9)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- IDE Split Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left 7 Cols: Delphi Code Editor -->
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#0B1120] shadow-md flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-100 dark:bg-[#111827] border-b border-slate-200 dark:border-[#334155] flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span class="ml-2 font-mono text-xs font-semibold text-slate-600 dark:text-[#CBD5E1]">frmDataLab_u.pas — btnExecuteClick</span>
+            </div>
+            <span class="text-[11px] font-mono text-sky-400">Object Pascal (Delphi)</span>
+          </div>
+
+          <!-- Simulated VCL Form Inputs -->
+          <div class="px-4 py-3 bg-slate-50 dark:bg-[#111827]/70 border-b border-slate-200 dark:border-[#334155] flex flex-wrap items-center gap-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Simulated VCL Form Inputs:</span>
+            <div class="flex items-center gap-1.5">
+              <label for="vcl-edtInput1" class="font-mono text-xs text-slate-500 dark:text-[#94A3B8]">edtInput1.Text =</label>
+              <input id="vcl-edtInput1" type="text" value="80.00" class="w-28 px-2.5 py-1 rounded-lg font-mono text-xs bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-[#334155] focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="vcl-edtInput2" class="font-mono text-xs text-slate-500 dark:text-[#94A3B8]">edtInput2.Text =</label>
+              <input id="vcl-edtInput2" type="text" value="3" class="w-28 px-2.5 py-1 rounded-lg font-mono text-xs bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-[#334155] focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <!-- Editor Body -->
+          <div class="flex flex-1 min-h-[390px] max-h-[550px] overflow-auto relative">
+            <div id="sandbox-lines" class="select-none py-4 px-3 text-right font-mono text-xs leading-[1.6] text-slate-400 dark:text-slate-600 bg-slate-50 dark:bg-[#0B1120] border-r border-slate-200 dark:border-[#334155]">
+              1
+            </div>
+            <div class="code-editor-wrap flex-1 min-w-0">
+              <pre id="sandbox-highlight" class="code-highlight" aria-hidden="true"></pre>
+              <textarea id="sandbox-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Output & Memory Execution Reporter -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- VCL Output Card -->
+          <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#111827] shadow-md flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-100 dark:bg-[#1E293B] border-b border-slate-200 dark:border-[#334155] flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-200">VCL Form Output (redOutput &amp; lblOutput)</span>
+              <span id="compile-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-500/15 text-slate-400">
+                Ready
+              </span>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">lblOutput.Caption:</span>
+                <span id="vcl-lblOutput" class="font-mono text-xs sm:text-sm font-bold text-sky-400 truncate">(Not set)</span>
+              </div>
+
+              <div id="showmessage-container" class="space-y-2"></div>
+
+              <div>
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  <span>redOutput.Lines (TRichEdit / TMemo)</span>
+                  <span id="exec-time" class="font-mono text-slate-400">0 ms</span>
+                </div>
+                <pre id="memo-output" class="p-3.5 rounded-xl bg-[#0B1120] text-[#34D399] font-mono text-xs min-h-[120px] max-h-[180px] overflow-auto border border-[#334155] leading-relaxed">// Click "Run Code (F9)" to compile and execute...</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Variable & Constant Memory Table -->
+          <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#111827] shadow-md flex-1 flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-100 dark:bg-[#1E293B] border-b border-slate-200 dark:border-[#334155] flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">RAM Memory Allocation &amp; State Report</span>
+              <span id="sandbox-ram-bytes" class="font-mono text-[11px] font-bold text-[#34D399]">0 Bytes</span>
+            </div>
+
+            <div class="p-3.5 space-y-3 flex-1 flex flex-col">
+              <div id="memory-report-table" class="overflow-auto max-h-44 rounded-xl border border-slate-200 dark:border-[#334155] bg-slate-50 dark:bg-[#0B1120]">
+                <div class="p-3 text-xs text-slate-400 font-mono">Run code to inspect CONST &amp; VAR memory slots...</div>
+              </div>
+
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Line-by-Line Execution Trace Log</div>
+                <div id="exec-trace-log" class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] font-mono text-[11px] text-slate-600 dark:text-[#CBD5E1] max-h-28 overflow-auto space-y-1">
+                  <span class="text-slate-400">Awaiting execution...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: TRACE TABLES & ERROR LAB (SYNTAX, RUNTIME, LOGICAL)            -->
+    <!-- ===================================================================== -->
+    <section id="tab-errors" class="main-tab-section hidden space-y-8">
+      <!-- Part A: Interactive Step-by-Step Trace Table Simulator -->
+      <div class="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-lg space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#334155] pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-violet-400">CAPS Paper 2 Essential Skill • Debugging with Trace Tables</span>
+            <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Interactive Step-by-Step Trace Table Simulator</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-[#94A3B8] mt-1">
+              A <strong>trace table</strong> tracks the exact value of every variable after each line executes—proving <em>why</em> a program produces a <strong>logical error</strong> even when Delphi shows zero error messages!
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="trace-scenario-select" onchange="initTraceSimulator()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[#0B1120] border border-slate-300 dark:border-[#334155]">
+              <option value="swapBug">Scenario 1: Broken Variable Swap (Missing iTemp)</option>
+              <option value="avgBug">Scenario 2: Missing Brackets in Average Formula</option>
+              <option value="intDivBug">Scenario 3: Integer DIV vs Real / Percentage Bug</option>
+            </select>
+            <button onclick="stepTraceSimulator()" id="btn-trace-step" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold shadow">
+              Step Next Line →
+            </button>
+            <button onclick="toggleTraceAutoPlay()" id="btn-trace-auto" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+              ▶ Auto-Play
+            </button>
+            <button onclick="initTraceSimulator()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] text-xs font-semibold hover:bg-slate-100 dark:hover:bg-[#1E293B]">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Code Lines with Active Line Pointer -->
+          <div class="lg:col-span-5 rounded-xl overflow-hidden border border-slate-200 dark:border-[#334155] bg-[#0B1120]">
+            <div class="px-3.5 py-2 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-300 font-bold">BuggyCode_u.pas</span>
+              <span id="trace-step-counter" class="text-sky-400">Step 0</span>
+            </div>
+            <div id="trace-code-lines" class="p-3 font-mono text-xs space-y-1"></div>
+          </div>
+
+          <!-- Paper 2 Trace Table Output -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#334155] bg-slate-50 dark:bg-[#0B1120]">
+              <table id="sim-trace-table" class="w-full text-left font-mono text-xs border-collapse"></table>
+            </div>
+            <div id="trace-explanation-box" class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-slate-700 dark:text-[#CBD5E1] leading-relaxed">
+              Click <strong>Step Next Line →</strong> to trace line-by-line execution.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: The 3 Error Categories Reference -->
+      <div class="space-y-4">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold">The 3 Types of Programming Errors in Delphi</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-[#94A3B8]">Know how to identify, explain, and fix all three categories for Grade 10 IT examinations.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Syntax Errors -->
+          <div class="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-rose-500/40 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-[#F43F5E] font-bold text-xs uppercase">1. Syntax Errors</span>
+              <span class="text-[11px] font-mono text-slate-400">Compile-Time</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-[#CBD5E1] leading-relaxed">
+              Violations of Delphi's grammar/language rules. The compiler catches these <strong>before</strong> the program can run.
+            </p>
+            <ul class="text-xs space-y-1.5 text-slate-600 dark:text-[#94A3B8] font-mono">
+              <li>• Missing semicolon <code class="text-rose-400">;</code> at end of statement</li>
+              <li>• Using <code class="text-rose-400">=</code> instead of <code class="text-emerald-400">:=</code> for assignment</li>
+              <li>• Undeclared variable or misspelled keyword</li>
+              <li>• Attempting to modify a <code class="text-amber-400">CONST</code></li>
+              <li>• Type mismatch (<code class="text-rose-400">iAge := 'Sixteen';</code>)</li>
+            </ul>
+          </div>
+
+          <!-- Runtime Errors -->
+          <div class="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-amber-500/40 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-[#F59E0B] font-bold text-xs uppercase">2. Runtime Errors</span>
+              <span class="text-[11px] font-mono text-slate-400">Execution-Time</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-[#CBD5E1] leading-relaxed">
+              Syntax is valid so the program compiles, but an <strong>impossible operation</strong> crashes the program while running.
+            </p>
+            <ul class="text-xs space-y-1.5 text-slate-600 dark:text-[#94A3B8] font-mono">
+              <li>• <code class="text-amber-400">EConvertError</code>: <code class="text-slate-300">StrToInt('abc')</code></li>
+              <li>• <code class="text-amber-400">EDivByZero</code> / <code class="text-amber-400">EZeroDivide</code>: dividing by <code class="text-slate-300">0</code></li>
+              <li>• <code class="text-amber-400">ERangeError</code>: accessing <code class="text-slate-300">sWord[0]</code> or out-of-bounds index</li>
+              <li>• <code class="text-amber-400">EIntOverflow</code>: exceeding Integer max</li>
+            </ul>
+          </div>
+
+          <!-- Logical Errors -->
+          <div class="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-sky-500/40 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-[#38BDF8] font-bold text-xs uppercase">3. Logical Errors</span>
+              <span class="text-[11px] font-mono text-slate-400">Hidden Output Bug</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-[#CBD5E1] leading-relaxed">
+              The program compiles and runs without crashing, <strong>but produces the wrong answer</strong> due to flawed reasoning.
+            </p>
+            <ul class="text-xs space-y-1.5 text-slate-600 dark:text-[#94A3B8] font-mono">
+              <li>• Missing brackets: <code class="text-sky-400">iM1 + iM2 / 2</code></li>
+              <li>• Using <code class="text-sky-400">DIV</code> instead of <code class="text-sky-400">/</code> for percentages</li>
+              <li>• Overwriting a variable before saving it</li>
+              <li>• Forgetting to initialize an accumulator (<code class="text-sky-400">iSum := 0</code>)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part C: Interactive "Spot & Classify the Bug" Mini-Game -->
+      <div class="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">Interactive Bug Classifier Drill (6 Exam Snippets)</h3>
+            <p class="text-xs text-slate-500 dark:text-[#94A3B8]">Inspect each Delphi snippet and classify whether it causes a <strong>Syntax</strong>, <strong>Runtime</strong>, or <strong>Logical</strong> error.</p>
+          </div>
+          <span id="bug-drill-score" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-[#34D399] font-mono text-xs font-bold border border-emerald-500/30">
+            Classified: 0 / 6
+          </span>
+        </div>
+
+        <div id="bug-classifier-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: PRACTICE CHALLENGES & AUTO-GRADER                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-practice" class="main-tab-section hidden space-y-6">
+      <div class="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold">CAPS Practice Challenges &amp; Auto-Grader</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-[#94A3B8] mt-1">
+            Complete the 4 hands-on Delphi coding tasks and the 5-question Paper 2 Exam Quiz to earn <strong>500 XP</strong>!
+          </p>
+        </div>
+        <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155]">
+          <span class="text-xs font-semibold text-slate-500 dark:text-[#94A3B8]">Mastery Score:</span>
+          <span id="practice-progress-text" class="font-mono text-base font-extrabold text-amber-400">0 / 500 XP (0/5)</span>
+        </div>
+      </div>
+
+      <!-- 5 Challenge Selector Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <button onclick="selectChallenge(0)" id="chal-btn-0" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-sky-400">Challenge 1 • 100 XP</span>
+            <span id="chal-status-0" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Declare &amp; Assign 5 Types</div>
+        </button>
+
+        <button onclick="selectChallenge(1)" id="chal-btn-1" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-amber-400">Challenge 2 • 100 XP</span>
+            <span id="chal-status-1" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Constant VAT Calculator</div>
+        </button>
+
+        <button onclick="selectChallenge(2)" id="chal-btn-2" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-emerald-400">Challenge 3 • 100 XP</span>
+            <span id="chal-status-2" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Seconds Converter (DIV/MOD)</div>
+        </button>
+
+        <button onclick="selectChallenge(3)" id="chal-btn-3" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-rose-400">Challenge 4 • 100 XP</span>
+            <span id="chal-status-3" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Debug Syntax &amp; Logic Bugs</div>
+        </button>
+
+        <button onclick="selectChallenge(4)" id="chal-btn-4" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-violet-400">Quiz 5 • 100 XP</span>
+            <span id="chal-status-4" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm mt-1">Paper 1 &amp; 2 Theory Quiz</div>
+        </button>
+      </div>
+
+      <!-- Coding Challenge Editor Panel (Challenges 0..3) -->
+      <div id="coding-challenge-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 text-xs font-bold" id="chal-badge">
+              Challenge 1
+            </div>
+            <h3 id="chal-title" class="text-lg font-extrabold">Title</h3>
+            <p id="chal-desc" class="text-xs sm:text-sm text-slate-600 dark:text-[#CBD5E1] leading-relaxed"></p>
+            <div id="chal-specs" class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] text-xs font-mono space-y-1 text-slate-700 dark:text-[#CBD5E1] whitespace-pre-line"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleChallengeHint()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-500 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">
+                💡 Toggle Hint
+              </button>
+              <button onclick="loadChallengeSolution()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-[#1E293B] hover:bg-slate-300 dark:hover:bg-slate-700">
+                Load Model Solution
+              </button>
+            </div>
+            <div id="chal-hint-box" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-200 whitespace-pre-line"></div>
+          </div>
+
+          <div class="border-t border-slate-200 dark:border-[#334155] pt-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8] mb-2">Automated Test Case Verification</div>
+            <div id="chal-results" class="space-y-2 text-xs">
+              <div class="text-slate-400 italic">Click "Submit &amp; Verify Code" to run automated tests.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini Editor -->
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#0B1120] shadow-md flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-100 dark:bg-[#111827] border-b border-slate-200 dark:border-[#334155] flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold text-slate-600 dark:text-[#CBD5E1]">ChallengePractice_u.pas</span>
+            <div class="flex items-center gap-2">
+              <button onclick="resetChallengeCode()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-[#334155] hover:bg-slate-200 dark:hover:bg-[#1E293B]">
+                Reset
+              </button>
+              <button onclick="gradeCurrentChallenge()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">
+                ✓ Submit &amp; Verify Code
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-1 min-h-[360px] overflow-auto relative">
+            <div id="chal-lines" class="select-none py-4 px-3 text-right font-mono text-xs leading-[1.6] text-slate-400 dark:text-slate-600 bg-slate-50 dark:bg-[#0B1120] border-r border-slate-200 dark:border-[#334155]">1</div>
+            <div class="code-editor-wrap flex-1 min-w-0">
+              <pre id="chal-highlight" class="code-highlight" aria-hidden="true"></pre>
+              <textarea id="chal-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz 5 Panel -->
+      <div id="quiz-challenge-panel" class="hidden rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-[#334155] pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-violet-400">Quiz 5 • CAPS Paper 1 &amp; Paper 2 Exam Assessment</span>
+            <h3 class="text-lg font-extrabold mt-0.5">Data Types, Memory Allocation &amp; Error Mastery Quiz</h3>
+          </div>
+          <button onclick="gradeQuiz()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow">
+            Check Quiz Answers
+          </button>
+        </div>
+        <div id="quiz-questions-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-[#334155] py-5 px-4 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
+    South African Grade 10 Information Technology (CAPS) • Delphi Data Types, Memory &amp; Error Lab
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. INTERACTIVE RAM & BYTE-ALLOCATION VISUALIZER (TAB 1)
+    // =========================================================================
+    let ramBlocks = [];
+    let nextRamAddress = 0x1000;
+
+    const RAM_PRESETS = {
+      const_vat: { kind: 'CONST', name: 'VAT_RATE', dtype: 'Real (Const)', bytes: 8, value: 0.15, display: '0.15', color: 'amber' },
+      var_int:   { kind: 'VAR',   name: 'iMark',    dtype: 'Integer',      bytes: 4, value: 78,   display: '78',   color: 'sky' },
+      var_real:  { kind: 'VAR',   name: 'rPrice',   dtype: 'Real',         bytes: 8, value: 49.95, display: '49.95', color: 'violet' },
+      var_char:  { kind: 'VAR',   name: 'cGrade',   dtype: 'Char',         bytes: 2, value: 'A',  display: "'A'",  color: 'amber' },
+      var_bool:  { kind: 'VAR',   name: 'bPassed',  dtype: 'Boolean',      bytes: 1, value: true, display: 'True', color: 'rose' },
+      var_str:   { kind: 'VAR',   name: 'sLearner', dtype: 'String',       bytes: 24, value: 'Thabo', display: "'Thabo'", color: 'emerald' }
+    };
+
+    function ramAllocatePreset(key) {
+      const p = RAM_PRESETS[key];
+      if (!p) return;
+
+      const existing = ramBlocks.find(b => b.name === p.name);
+      if (existing) {
+        showRamBanner(`Identifier '${p.name}' is already allocated at 0x${existing.addr.toString(16).toUpperCase()}!`, 'amber');
+        return;
+      }
+
+      const addr = nextRamAddress;
+      nextRamAddress += p.bytes;
+      ramBlocks.push({ ...p, addr });
+      showRamBanner(`Allocated ${p.bytes} bytes at address 0x${addr.toString(16).toUpperCase()} for ${p.kind.toLowerCase()} ${p.name}.`, 'emerald');
+      renderRamVisualizer();
+    }
+
+    function ramMutateBlock(idx) {
+      const blk = ramBlocks[idx];
+      if (!blk) return;
+
+      if (blk.kind === 'CONST') {
+        showRamBanner(`COMPILE ERROR: Cannot assign to constant '${blk.name}'! Constants are locked in read-only memory.`, 'rose');
+        return;
+      }
+
+      if (blk.dtype === 'Integer') {
+        blk.value = blk.value === 78 ? 92 : 78;
+        blk.display = String(blk.value);
+      } else if (blk.dtype === 'Real') {
+        blk.value = blk.value === 49.95 ? 129.50 : 49.95;
+        blk.display = blk.value.toFixed(2);
+      } else if (blk.dtype === 'Char') {
+        blk.value = blk.value === 'A' ? 'B' : 'A';
+        blk.display = `'${blk.value}'`;
+      } else if (blk.dtype === 'Boolean') {
+        blk.value = !blk.value;
+        blk.display = blk.value ? 'True' : 'False';
+      } else if (blk.dtype === 'String') {
+        blk.value = blk.value === 'Thabo' ? 'Naledi Khumalo' : 'Thabo';
+        blk.display = `'${blk.value}'`;
+        // Dynamic string updates byte footprint (12B header + 2B per UTF-16 char)
+        const oldBytes = blk.bytes;
+        blk.bytes = 12 + blk.value.length * 2;
+        showRamBanner(`Updated '${blk.name}' to ${blk.display}. Dynamic String resized from ${oldBytes}B to ${blk.bytes}B!`, 'sky');
+        renderRamVisualizer();
+        return;
+      }
+
+      showRamBanner(`Executed assignment: ${blk.name} := ${blk.display}; (Address 0x${blk.addr.toString(16).toUpperCase()} updated in place)`, 'sky');
+      renderRamVisualizer();
+    }
+
+    function resetRamVisualizer() {
+      ramBlocks = [];
+      nextRamAddress = 0x1000;
+      document.getElementById('ram-feedback-banner').classList.add('hidden');
+      renderRamVisualizer();
+    }
+
+    function showRamBanner(msg, tone) {
+      const el = document.getElementById('ram-feedback-banner');
+      el.classList.remove('hidden');
+      const styles = {
+        emerald: 'bg-emerald-500/15 border border-emerald-500/30 text-[#34D399]',
+        amber: 'bg-amber-500/15 border border-amber-500/30 text-amber-400',
+        rose: 'bg-rose-500/15 border border-rose-500/35 text-[#F43F5E]',
+        sky: 'bg-sky-500/15 border border-sky-500/30 text-[#38BDF8]'
+      };
+      el.className = `animate-pop p-3 rounded-xl text-xs font-mono font-semibold ${styles[tone] || styles.sky}`;
+      el.textContent = msg;
+    }
+
+    function renderRamVisualizer() {
+      const grid = document.getElementById('ram-slots-grid');
+      const totalBytes = ramBlocks.reduce((acc, b) => acc + b.bytes, 0);
+      document.getElementById('ram-total-bytes').textContent = `${totalBytes} Bytes`;
+
+      if (ramBlocks.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-xl border border-dashed border-slate-300 dark:border-[#334155] p-8 text-center text-xs text-slate-400 font-mono">
+            RAM is currently empty (0 Bytes allocated). Click any "+ const" or "+ var" button above to reserve memory!
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = ramBlocks.map((b, idx) => {
+        const isConst = b.kind === 'CONST';
+        const borderCls = isConst ? 'border-amber-500/50 bg-amber-500/5' : 'border-slate-200 dark:border-[#334155] bg-slate-50 dark:bg-[#0B1120]';
+        const byteBoxes = Array.from({ length: Math.min(b.bytes, 8) }, (_, bi) =>
+          `<span class="inline-block w-3 h-3 rounded-sm ${isConst ? 'bg-amber-400/70' : 'bg-sky-400/70'}" title="Byte ${bi + 1}"></span>`
+        ).join('') + (b.bytes > 8 ? `<span class="text-[10px] font-mono text-slate-400 ml-1">+${b.bytes - 8}B</span>` : '');
+
+        return `
+          <div class="animate-pop rounded-xl p-4 border ${borderCls} flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-200 dark:bg-[#1E293B] text-slate-500 dark:text-[#94A3B8]">
+                0x${b.addr.toString(16).toUpperCase()}
+              </span>
+              <span class="font-mono text-[11px] font-bold ${isConst ? 'text-amber-400' : 'text-sky-400'}">
+                ${isConst ? '🔒 CONST' : '✏️ VAR'} • ${b.bytes}B
+              </span>
+            </div>
+
+            <div>
+              <div class="flex items-baseline justify-between">
+                <span class="font-mono font-extrabold text-sm text-slate-900 dark:text-white">${b.name}</span>
+                <span class="font-mono text-xs text-violet-400">${b.dtype}</span>
+              </div>
+              <div class="mt-2 p-2.5 rounded-lg bg-white dark:bg-[#111827] border border-slate-200 dark:border-[#334155] font-mono text-sm font-bold text-[#34D399] flex items-center justify-between">
+                <span>${b.display}</span>
+                <div class="flex items-center gap-0.5">${byteBoxes}</div>
+              </div>
+            </div>
+
+            <button onclick="ramMutateBlock(${idx})" class="w-full py-1.5 px-3 rounded-lg text-xs font-mono font-semibold transition-colors ${isConst ? 'bg-amber-500/15 text-amber-400 hover:bg-rose-500/20 hover:text-rose-400' : 'bg-sky-500/15 text-sky-400 hover:bg-sky-500/25'}">
+              ${isConst ? 'Test Reassigning CONST' : 'Assign New Value (:=)'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 2. SAMPLE DELPHI PROGRAMS (TAB 2 SANDBOX)
+    // =========================================================================
+    const SAMPLE_PROGRAMS = {
+      zarTuckshop: {
+        input1: '80.00',
+        input2: '3',
+        code: `// Sample 1: ZAR Tuckshop Receipt using CONST (VAT) & Real
+const
+  VAT_RATE = 0.15; // 15% South African VAT (Read-only constant)
+var
+  rUnitPrice, rSubTotal, rVatAmount, rTotal : Real;
+  iQuantity : Integer;
+begin
+  rUnitPrice := StrToFloat(edtInput1.Text);
+  iQuantity := StrToInt(edtInput2.Text);
+
+  rSubTotal := rUnitPrice * iQuantity;
+  rVatAmount := rSubTotal * VAT_RATE;
+  rTotal := rSubTotal + rVatAmount;
+
+  redOutput.Lines.Add('=== GRADE 10 TUCKSHOP RECEIPT ===');
+  redOutput.Lines.Add('Qty: ' + IntToStr(iQuantity) + ' @ ' + FloatToStrF(rUnitPrice, ffCurrency, 8, 2));
+  redOutput.Lines.Add('Subtotal : ' + FloatToStrF(rSubTotal, ffCurrency, 8, 2));
+  redOutput.Lines.Add('VAT (15%): ' + FloatToStrF(rVatAmount, ffCurrency, 8, 2));
+  lblOutput.Caption := 'Total Due: ' + FloatToStrF(rTotal, ffCurrency, 8, 2);
+end;`
+      },
+      typesShowcase: {
+        input1: 'Amahle',
+        input2: '16',
+        code: `// Sample 2: Declaring & Assigning All 5 Core Delphi Data Types
+const
+  SCHOOL_CODE = 'KZN-10';
+var
+  sFirstName : String;
+  cInitial   : Char;
+  iAge       : Integer;
+  rHeight    : Real;
+  bIsTeen    : Boolean;
+begin
+  sFirstName := edtInput1.Text;
+  cInitial   := sFirstName[1]; // 1-based String indexing extracts first Char
+  iAge       := StrToInt(edtInput2.Text);
+  rHeight    := 1.68;
+  bIsTeen    := (iAge >= 13) and (iAge <= 19);
+
+  redOutput.Lines.Add('School Code : ' + SCHOOL_CODE);
+  redOutput.Lines.Add('Learner     : ' + cInitial + '. ' + sFirstName);
+  redOutput.Lines.Add('Age (Int)   : ' + IntToStr(iAge) + ' years');
+  redOutput.Lines.Add('Height(Real): ' + FloatToStrF(rHeight, ffFixed, 8, 2) + ' m');
+  redOutput.Lines.Add('Teenager?   : ' + BoolToStr(bIsTeen, True));
+  lblOutput.Caption := 'Profile loaded for ' + sFirstName;
+end;`
+      },
+      airtimeDivMod: {
+        input1: '135',
+        input2: '50',
+        code: `// Sample 3: Integer Division (DIV) & Remainder (MOD)
+// edtInput1.Text = Total Rand cash, edtInput2.Text = Voucher denomination (R50)
+var
+  iCash, iVoucherCost, iNumVouchers, iChange : Integer;
+begin
+  iCash := StrToInt(edtInput1.Text);
+  iVoucherCost := StrToInt(edtInput2.Text);
+
+  iNumVouchers := iCash div iVoucherCost; // Whole number quotient
+  iChange := iCash mod iVoucherCost;      // Remainder in Rands
+
+  redOutput.Lines.Add('Cash Tendered : R' + IntToStr(iCash));
+  redOutput.Lines.Add('Vouchers (DIV): ' + IntToStr(iNumVouchers) + ' x R' + IntToStr(iVoucherCost));
+  redOutput.Lines.Add('Change (MOD)  : R' + IntToStr(iChange));
+  lblOutput.Caption := IntToStr(iNumVouchers) + ' vouchers | R' + IntToStr(iChange) + ' change';
+end;`
+      },
+      termAverage: {
+        input1: '74',
+        input2: '81',
+        code: `// Sample 4: Term Average & Boolean Pass Flag
+const
+  PASS_MARK = 50;
+var
+  iTerm1, iTerm2 : Integer;
+  rAverage : Real;
+  bPassed : Boolean;
+begin
+  iTerm1 := StrToInt(edtInput1.Text);
+  iTerm2 := StrToInt(edtInput2.Text);
+
+  // Brackets are essential so addition happens before division!
+  rAverage := (iTerm1 + iTerm2) / 2;
+  bPassed := rAverage >= PASS_MARK;
+
+  redOutput.Lines.Add('Term 1: ' + IntToStr(iTerm1) + '% | Term 2: ' + IntToStr(iTerm2) + '%');
+  redOutput.Lines.Add('Average: ' + FloatToStrF(rAverage, ffFixed, 8, 1) + '%');
+  lblOutput.Caption := 'Passed: ' + BoolToStr(bPassed, True);
+end;`
+      },
+      constTrap: {
+        input1: '100',
+        input2: '20',
+        code: `// Sample 5: Constant Reassignment Trap (Compile-Time Syntax Error)
+// Try running this to see Delphi block modification of a CONST!
+const
+  MAX_SPEED = 120;
+var
+  iSpeed : Integer;
+begin
+  iSpeed := StrToInt(edtInput1.Text);
+  MAX_SPEED := 140; // <-- ERROR! Constants cannot be modified!
+  lblOutput.Caption := IntToStr(iSpeed);
+end;`
+      },
+      runtimeTrap: {
+        input1: 'twelve',
+        input2: '0',
+        code: `// Sample 6: Runtime Error Demo (EConvertError / EDivByZero)
+// Change edtInput1.Text to '50' and edtInput2.Text to '0' to see EDivByZero!
+var
+  iTotal, iCount : Integer;
+  rShare : Real;
+begin
+  iTotal := StrToInt(edtInput1.Text); // Crashes with EConvertError if not digits!
+  iCount := StrToInt(edtInput2.Text);
+
+  rShare := iTotal / iCount;          // Crashes with EDivByZero if iCount = 0!
+  lblOutput.Caption := FloatToStr(rShare);
+end;`
+      }
+    };
+
+    // =========================================================================
+    // 3. TRACE TABLE SIMULATOR SCENARIOS & BUG CLASSIFIER (TAB 3)
+    // =========================================================================
+    const TRACE_SCENARIOS = {
+      swapBug: {
+        vars: ['iNum1', 'iNum2', 'Output'],
+        lines: [
+          { num: 1, code: 'iNum1 := 15;',          vals: { iNum1: '15', iNum2: '?',  Output: '' }, note: 'Line 1 stores 15 into iNum1. iNum2 is still uninitialized (?).' },
+          { num: 2, code: 'iNum2 := 40;',          vals: { iNum1: '15', iNum2: '40', Output: '' }, note: 'Line 2 stores 40 into iNum2.' },
+          { num: 3, code: 'iNum1 := iNum2;',       vals: { iNum1: '40', iNum2: '40', Output: '' }, note: '⚠️ LOGICAL BUG! iNum1 is overwritten with 40 BEFORE its original 15 was saved in an iTemp variable!' },
+          { num: 4, code: 'iNum2 := iNum1;',       vals: { iNum1: '40', iNum2: '40', Output: '' }, note: 'iNum1 is already 40, so iNum2 simply receives 40 again. Both variables are now 40!' },
+          { num: 5, code: 'ShowMessage(IntToStr(iNum1) + \',\' + IntToStr(iNum2));', vals: { iNum1: '40', iNum2: '40', Output: '40,40' }, note: 'Output is "40,40" instead of "40,15". Fix: Save iTemp := iNum1; before overwriting iNum1!' }
+        ]
+      },
+      avgBug: {
+        vars: ['iMark1', 'iMark2', 'rAvg', 'Output'],
+        lines: [
+          { num: 1, code: 'iMark1 := 60;',             vals: { iMark1: '60', iMark2: '?',  rAvg: '?',    Output: '' }, note: 'Line 1 assigns 60 to iMark1.' },
+          { num: 2, code: 'iMark2 := 80;',             vals: { iMark1: '60', iMark2: '80', rAvg: '?',    Output: '' }, note: 'Line 2 assigns 80 to iMark2.' },
+          { num: 3, code: 'rAvg := iMark1 + iMark2 / 2;', vals: { iMark1: '60', iMark2: '80', rAvg: '100.0', Output: '' }, note: '⚠️ LOGICAL BUG! Division (/) has higher precedence than +, so Delphi calculates 60 + (80 / 2) = 100.0!' },
+          { num: 4, code: 'lblOutput.Caption := FloatToStr(rAvg);', vals: { iMark1: '60', iMark2: '80', rAvg: '100.0', Output: '100' }, note: 'Displays 100% average instead of 70%! Fix: Use brackets (iMark1 + iMark2) / 2.' }
+        ]
+      },
+      intDivBug: {
+        vars: ['iScore', 'iMax', 'rPerc', 'Output'],
+        lines: [
+          { num: 1, code: 'iScore := 35;',                   vals: { iScore: '35', iMax: '?',  rPerc: '?',    Output: '' }, note: 'Learner scored 35 marks.' },
+          { num: 2, code: 'iMax := 50;',                     vals: { iScore: '35', iMax: '50', rPerc: '?',    Output: '' }, note: 'Test is out of 50 marks.' },
+          { num: 3, code: 'rPerc := (iScore div iMax) * 100;', vals: { iScore: '35', iMax: '50', rPerc: '0.0',  Output: '' }, note: '⚠️ LOGICAL BUG! Integer division 35 div 50 discards the decimal and evaluates to 0! Then 0 * 100 = 0.' },
+          { num: 4, code: 'lblOutput.Caption := FloatToStr(rPerc);', vals: { iScore: '35', iMax: '50', rPerc: '0.0', Output: '0' }, note: 'Outputs 0% instead of 70%! Fix: Use real division (iScore / iMax) * 100.' }
+        ]
+      }
+    };
+
+    const BUG_SNIPPETS = [
+      {
+        code: "var iCount : Integer;\nbegin\n  iCount = 10;\nend;",
+        answer: 'Syntax',
+        explanation: 'Using "=" instead of ":=" for variable assignment violates Delphi grammar rules (Compile/Syntax error).'
+      },
+      {
+        code: "var iNum : Integer;\nbegin\n  iNum := StrToInt('Twenty');\nend;",
+        answer: 'Runtime',
+        explanation: 'Valid syntax, so it compiles—but crashes during execution with EConvertError because \'Twenty\' is not digits.'
+      },
+      {
+        code: "rAvg := iTest1 + iTest2 / 2;",
+        answer: 'Logical',
+        explanation: 'Runs without crashing, but divides iTest2 by 2 first due to operator precedence, producing a wrong average.'
+      },
+      {
+        code: "const TAX = 0.15;\nbegin\n  TAX := 0.16;\nend;",
+        answer: 'Syntax',
+        explanation: 'Attempting to assign a new value to a CONST is caught immediately by the Delphi compiler (Syntax error).'
+      },
+      {
+        code: "iTotal := 100;\niItems := 0;\nrEach := iTotal / iItems;",
+        answer: 'Runtime',
+        explanation: 'Dividing by zero at runtime causes an EZeroDivide / EDivByZero crash while executing.'
+      },
+      {
+        code: "iQuotient := 15 / 4; // iQuotient is Integer",
+        answer: 'Syntax',
+        explanation: 'Incompatible types: Real and Integer. Assigning "/" result to an Integer variable fails compilation (use DIV).'
+      }
+    ];
+
+    // =========================================================================
+    // 4. PRACTICE CHALLENGES & AUTO-GRADER DEFINITIONS (TAB 4)
+    // =========================================================================
+    const CHALLENGES = [
+      {
+        badge: 'Challenge 1 • 100 XP • Data Types',
+        title: 'Declare & Assign the 5 Core Delphi Data Types',
+        desc: 'Declare 5 variables with exact names and types: sCity (String = \'Durban\'), cCode (Char = \'D\'), iPop (Integer = 3500000), rTemp (Real = 26.5), and bCoastal (Boolean = True). Assign lblOutput.Caption := cCode + \': \' + sCity;',
+        specs: '• Declare sCity: String; cCode: Char; iPop: Integer; rTemp: Real; bCoastal: Boolean;\n• Assign the exact values specified above\n• Set lblOutput.Caption := cCode + \': \' + sCity;',
+        hint: 'Remember: Strings and Chars use single quotes (\'Durban\', \'D\'), Reals use a dot (26.5), and Booleans have NO quotes (True).',
+        starter: `var
+  // Declare sCity, cCode, iPop, rTemp, bCoastal below:
+
+begin
+  // Assign their values and set lblOutput.Caption:
+
+end;`,
+        solution: `var
+  sCity : String;
+  cCode : Char;
+  iPop : Integer;
+  rTemp : Real;
+  bCoastal : Boolean;
+begin
+  sCity := 'Durban';
+  cCode := 'D';
+  iPop := 3500000;
+  rTemp := 26.5;
+  bCoastal := True;
+
+  lblOutput.Caption := cCode + ': ' + sCity;
+end;`,
+        tests: [
+          {
+            input1: '',
+            check: (res) =>
+              res.vars.sCity === 'Durban' &&
+              res.vars.cCode === 'D' &&
+              res.vars.iPop === 3500000 &&
+              Math.abs(res.vars.rTemp - 26.5) < 0.01 &&
+              res.vars.bCoastal === true &&
+              res.lblOutput === 'D: Durban',
+            desc: 'All 5 variables hold correct types/values & lblOutput.Caption = "D: Durban"'
+          }
+        ]
+      },
+      {
+        badge: 'Challenge 2 • 100 XP • CONST & Real',
+        title: 'Constant VAT & Total Price Calculator',
+        desc: 'Declare a constant VAT_RATE = 0.15. Read a price from edtInput1.Text into rPrice (Real), calculate rTotal := rPrice + (rPrice * VAT_RATE), and display FloatToStrF(rTotal, ffFixed, 8, 2) in lblOutput.Caption.',
+        specs: '• const VAT_RATE = 0.15;\n• var rPrice, rTotal : Real;\n• Read rPrice := StrToFloat(edtInput1.Text);\n• Set lblOutput.Caption := FloatToStrF(rTotal, ffFixed, 8, 2);',
+        hint: 'Declare const VAT_RATE = 0.15; BEFORE the var section! Use = (not :=) in const declarations.',
+        starter: `const
+  // Declare VAT_RATE here
+
+var
+  rPrice, rTotal : Real;
+begin
+  rPrice := StrToFloat(edtInput1.Text);
+
+  // Calculate rTotal and assign formatted string to lblOutput.Caption
+
+end;`,
+        solution: `const
+  VAT_RATE = 0.15;
+var
+  rPrice, rTotal : Real;
+begin
+  rPrice := StrToFloat(edtInput1.Text);
+  rTotal := rPrice + (rPrice * VAT_RATE);
+  lblOutput.Caption := FloatToStrF(rTotal, ffFixed, 8, 2);
+end;`,
+        tests: [
+          { input1: '100', check: (res) => res.constNames.includes('vat_rate') && res.lblOutput.trim() === '115.00', desc: 'Price R100 with CONST VAT_RATE -> "115.00"' },
+          { input1: '200', check: (res) => res.lblOutput.trim() === '230.00', desc: 'Price R200 -> "230.00"' }
+        ]
+      },
+      {
+        badge: 'Challenge 3 • 100 XP • DIV & MOD',
+        title: 'Total Seconds to Minutes & Remaining Seconds',
+        desc: 'Read an integer total number of seconds from edtInput1.Text into iTotalSec. Use integer division (DIV) and remainder (MOD) to compute iMins and iRemSec, and assign IntToStr(iMins) + \' min \' + IntToStr(iRemSec) + \' sec\' to lblOutput.Caption.',
+        specs: '• Input: iTotalSec := StrToInt(edtInput1.Text);\n• iMins := iTotalSec div 60;\n• iRemSec := iTotalSec mod 60;\n• Output format: \'2 min 15 sec\' (for 135)',
+        hint: 'There are 60 seconds in 1 minute. Use div 60 for full minutes and mod 60 for leftover seconds.',
+        starter: `var
+  iTotalSec, iMins, iRemSec : Integer;
+begin
+  iTotalSec := StrToInt(edtInput1.Text);
+
+  // Calculate iMins and iRemSec using DIV and MOD:
+
+
+  lblOutput.Caption := IntToStr(iMins) + ' min ' + IntToStr(iRemSec) + ' sec';
+end;`,
+        solution: `var
+  iTotalSec, iMins, iRemSec : Integer;
+begin
+  iTotalSec := StrToInt(edtInput1.Text);
+  iMins := iTotalSec div 60;
+  iRemSec := iTotalSec mod 60;
+  lblOutput.Caption := IntToStr(iMins) + ' min ' + IntToStr(iRemSec) + ' sec';
+end;`,
+        tests: [
+          { input1: '135', check: (res) => res.vars.iMins === 2 && res.vars.iRemSec === 15 && res.lblOutput === '2 min 15 sec', desc: '135 sec -> "2 min 15 sec"' },
+          { input1: '60', check: (res) => res.vars.iMins === 1 && res.vars.iRemSec === 0 && res.lblOutput === '1 min 0 sec', desc: '60 sec -> "1 min 0 sec"' }
+        ]
+      },
+      {
+        badge: 'Challenge 4 • 100 XP • Debugging',
+        title: 'Fix the Syntax & Logical Bugs in Average Calculator',
+        desc: 'The code below has 3 bugs: (1) "=" instead of ":=" on iMark2, (2) rAvg declared as Integer instead of Real, and (3) missing brackets in the average formula causing wrong math. Fix all 3 bugs!',
+        specs: '• Read iMark1 from edtInput1.Text and iMark2 from edtInput2.Text\n• Compute true decimal average rAvg := (iMark1 + iMark2) / 2;\n• Assign FloatToStrF(rAvg, ffFixed, 8, 1) to lblOutput.Caption',
+        hint: '1) Change rAvg : Integer to rAvg : Real.\n2) Change iMark2 = ... to iMark2 := ...\n3) Wrap (iMark1 + iMark2) in parentheses before / 2.',
+        starter: `var
+  iMark1, iMark2 : Integer;
+  rAvg : Integer;
+begin
+  iMark1 := StrToInt(edtInput1.Text);
+  iMark2 = StrToInt(edtInput2.Text);
+
+  rAvg := iMark1 + iMark2 / 2;
+  lblOutput.Caption := FloatToStrF(rAvg, ffFixed, 8, 1);
+end;`,
+        solution: `var
+  iMark1, iMark2 : Integer;
+  rAvg : Real;
+begin
+  iMark1 := StrToInt(edtInput1.Text);
+  iMark2 := StrToInt(edtInput2.Text);
+
+  rAvg := (iMark1 + iMark2) / 2;
+  lblOutput.Caption := FloatToStrF(rAvg, ffFixed, 8, 1);
+end;`,
+        tests: [
+          { input1: '60', input2: '85', check: (res) => Math.abs(res.vars.rAvg - 72.5) < 0.01 && res.lblOutput === '72.5', desc: 'Marks 60 & 85 -> "72.5"' },
+          { input1: '50', input2: '100', check: (res) => Math.abs(res.vars.rAvg - 75.0) < 0.01 && res.lblOutput === '75.0', desc: 'Marks 50 & 100 -> "75.0"' }
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. How many bytes of RAM does a standard Delphi Integer variable occupy?',
+        options: ['1 Byte', '2 Bytes', '4 Bytes', '8 Bytes'],
+        correct: 2,
+        explanation: 'A standard 32-bit signed Integer in Delphi occupies 4 bytes of RAM.'
+      },
+      {
+        q: '2. Which of the following is a VALID Delphi variable declaration and assignment?',
+        options: [
+          "var bFlag : Boolean; begin bFlag := 'True'; end;",
+          "var cLetter : Char; begin cLetter := 'K'; end;",
+          "var iNum : Integer; begin iNum = 25; end;",
+          "const TAX := 0.15;"
+        ],
+        correct: 1,
+        explanation: "cLetter := 'K' properly assigns a single character literal to a Char variable. Booleans don't use quotes, assignments need :=, and const declarations use =."
+      },
+      {
+        q: '3. What is the result of the Delphi expression:  17 div 5 + 17 mod 5  ?',
+        options: ['5.4', '5', '3', '2'],
+        correct: 1,
+        explanation: '17 div 5 evaluates to 3 (whole quotient), and 17 mod 5 evaluates to 2 (remainder). 3 + 2 = 5.'
+      },
+      {
+        q: '4. A learner enters "R50" into edtPrice.Text and clicks a button running:\n  rPrice := StrToFloat(edtPrice.Text);\nWhat type of error occurs?',
+        options: [
+          'Syntax Error (Compiler Error)',
+          'Runtime Error (EConvertError)',
+          'Logical Error',
+          'No error occurs'
+        ],
+        correct: 1,
+        explanation: 'StrToFloat cannot convert the letter "R" into a number, causing a runtime crash (EConvertError) while executing.'
+      },
+      {
+        q: '5. Which data type is best suited to store a South African 13-digit ID number such as "0905145123084" (which starts with a leading zero)?',
+        options: ['Integer', 'Real', 'String', 'Char'],
+        correct: 2,
+        explanation: 'String preserves leading zeros (like "09...") and holds 13 characters, whereas numeric types strip leading zeros and Integer overflows at ~2.14 billion.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. CLIENT-SIDE DELPHI INTERPRETER WITH MEMORY & BYTE REPORTING
+    // =========================================================================
+    class DelphiError extends Error {
+      constructor(msg, kind = 'Syntax/Compile Error') {
+        super(msg);
+        this.kind = kind;
+      }
+    }
+
+    const TYPE_BYTES = {
+      integer: 4,
+      byte: 1,
+      real: 8,
+      double: 8,
+      char: 2,
+      boolean: 1,
+      string: 24 // dynamic descriptor + characters
+    };
+
+    function executeDelphi(sourceCode, envInputs = { edtInput1: '', edtInput2: '' }) {
+      const startTime = performance.now();
+      const memoLines = [];
+      const showMessages = [];
+      const traceLog = [];
+      let lblOutput = '';
+
+      try {
+        const cleaned = stripComments(sourceCode);
+        checkAssignmentSyntaxMistakes(cleaned);
+        const tokens = tokenizeDelphi(cleaned);
+
+        const interpreter = new DelphiInterpreter(tokens, {
+          edtInput1: String(envInputs.edtInput1 ?? ''),
+          edtInput2: String(envInputs.edtInput2 ?? ''),
+          onShowMessage: (msg) => showMessages.push(String(msg)),
+          onMemoAdd: (msg) => memoLines.push(String(msg)),
+          onSetCaption: (val) => { lblOutput = String(val); },
+          onTrace: (line, msg) => {
+            if (traceLog.length < 120) traceLog.push(`Line ${line}: ${msg}`);
+          }
+        });
+
+        interpreter.run();
+
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        const memReport = interpreter.getMemoryReport();
+        const totalBytes = memReport.reduce((sum, item) => sum + item.bytes, 0);
+
+        return {
+          success: true,
+          error: null,
+          errorKind: null,
+          memoLines,
+          showMessages,
+          lblOutput,
+          traceLog,
+          memReport,
+          totalBytes,
+          constNames: interpreter.constOrder,
+          vars: interpreter.getUserVars(),
+          elapsed
+        };
+      } catch (err) {
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        return {
+          success: false,
+          error: err.message || String(err),
+          errorKind: err.kind || 'Error',
+          memoLines,
+          showMessages,
+          lblOutput,
+          traceLog,
+          memReport: [],
+          totalBytes: 0,
+          constNames: [],
+          vars: {},
+          elapsed
+        };
+      }
+    }
+
+    function stripComments(code) {
+      let out = '';
+      let i = 0;
+      let inStr = false;
+      while (i < code.length) {
+        const ch = code[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "'" && code[i + 1] === "'") {
+            out += "'";
+            i += 2;
+            continue;
+          } else if (ch === "'") {
+            inStr = false;
+          }
+          i++;
+        } else {
+          if (ch === "'") {
+            inStr = true;
+            out += ch;
+            i++;
+          } else if (ch === '/' && code[i + 1] === '/') {
+            while (i < code.length && code[i] !== '\n') i++;
+          } else if (ch === '{') {
+            while (i < code.length && code[i] !== '}') {
+              if (code[i] === '\n') out += '\n';
+              i++;
+            }
+            i++;
+          } else {
+            out += ch;
+            i++;
+          }
+        }
+      }
+      return out;
+    }
+
+    function checkAssignmentSyntaxMistakes(code) {
+      const noStrings = code.replace(/'([^']|'')*'/g, "''");
+      const lines = noStrings.split('\n');
+      let inConstSection = false;
+      for (let idx = 0; idx < lines.length; idx++) {
+        const trimmed = lines[idx].trim();
+        if (/^const\b/i.test(trimmed)) inConstSection = true;
+        else if (/^(var|begin)\b/i.test(trimmed)) inConstSection = false;
+
+        if (!inConstSection && /^[a-zA-Z_]\w*\s*=\s*[^=]/.test(trimmed) && !/^(if|while|until|case)\b/i.test(trimmed)) {
+          throw new DelphiError(
+            `[dcc32 Error] Line ${idx + 1}: Syntax Error — Use ':=' for variable assignment in Delphi, not '=' (${trimmed})`,
+            'Syntax Error'
+          );
+        }
+      }
+    }
+
+    function tokenizeDelphi(code) {
+      const tokens = [];
+      let i = 0;
+      let line = 1;
+
+      const keywords = new Set([
+        'const', 'var', 'begin', 'end', 'if', 'then', 'else',
+        'and', 'or', 'not', 'div', 'mod', 'in', 'true', 'false',
+        'integer', 'real', 'double', 'float', 'string', 'char', 'boolean', 'byte'
+      ]);
+
+      while (i < code.length) {
+        const ch = code[i];
+        if (ch === '\n') { line++; i++; continue; }
+        if (/\s/.test(ch)) { i++; continue; }
+
+        if (ch === "'") {
+          let val = '';
+          i++;
+          while (i < code.length) {
+            if (code[i] === "'" && code[i + 1] === "'") {
+              val += "'";
+              i += 2;
+            } else if (code[i] === "'") {
+              i++;
+              break;
+            } else {
+              if (code[i] === '\n') line++;
+              val += code[i++];
+            }
+          }
+          tokens.push({ type: 'STRING', value: val, line });
+          continue;
+        }
+
+        if (/[0-9]/.test(ch)) {
+          let numStr = '';
+          while (i < code.length && /[0-9]/.test(code[i])) numStr += code[i++];
+          if (code[i] === '.' && code[i + 1] !== '.' && /[0-9]/.test(code[i + 1])) {
+            numStr += '.';
+            i++;
+            while (i < code.length && /[0-9]/.test(code[i])) numStr += code[i++];
+            tokens.push({ type: 'NUMBER', value: parseFloat(numStr), isFloat: true, line });
+          } else {
+            tokens.push({ type: 'NUMBER', value: parseInt(numStr, 10), isFloat: false, line });
+          }
+          continue;
+        }
+
+        if (/[a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) id += code[i++];
+          const lower = id.toLowerCase();
+          if (keywords.has(lower)) {
+            tokens.push({ type: 'KW', value: lower, raw: id, line });
+          } else {
+            tokens.push({ type: 'IDENT', value: id, line });
+          }
+          continue;
+        }
+
+        const two = code.slice(i, i + 2);
+        if ([':=', '<>', '<=', '>=', '..'].includes(two)) {
+          tokens.push({ type: 'SYM', value: two, line });
+          i += 2;
+          continue;
+        }
+
+        if ('+-*/=<>:;,.()[]'.includes(ch)) {
+          tokens.push({ type: 'SYM', value: ch, line });
+          i++;
+          continue;
+        }
+
+        throw new DelphiError(`Line ${line}: Unexpected character '${ch}'`, 'Syntax Error');
+      }
+      tokens.push({ type: 'EOF', value: 'EOF', line });
+      return tokens;
+    }
+
+    class DelphiInterpreter {
+      constructor(tokens, hooks) {
+        this.tokens = tokens;
+        this.pos = 0;
+        this.hooks = hooks;
+        this.consts = {};     // lowerName -> { name, type, value, bytes }
+        this.constOrder = [];
+        this.vars = {};       // lowerName -> { name, type, value, bytes, initialized, modifiedCount }
+        this.varOrder = [];
+      }
+
+      peek(offset = 0) {
+        return this.tokens[this.pos + offset] || { type: 'EOF', value: 'EOF', line: 0 };
+      }
+
+      consume(expectedType = null, expectedVal = null) {
+        const tok = this.peek();
+        if (expectedType && tok.type !== expectedType) {
+          throw new DelphiError(`Line ${tok.line}: Expected ${expectedVal || expectedType}, found '${tok.raw || tok.value}'`, 'Syntax Error');
+        }
+        if (expectedVal !== null && tok.value !== expectedVal) {
+          throw new DelphiError(`Line ${tok.line}: Expected '${expectedVal}', found '${tok.raw || tok.value}'`, 'Syntax Error');
+        }
+        this.pos++;
+        return tok;
+      }
+
+      match(type, val = null) {
+        const tok = this.peek();
+        if (tok.type !== type) return false;
+        if (val !== null && tok.value !== val) return false;
+        this.pos++;
+        return true;
+      }
+
+      run() {
+        while (this.peek().type === 'KW' && (this.peek().value === 'const' || this.peek().value === 'var')) {
+          if (this.match('KW', 'const')) {
+            this.parseConstSection();
+          } else if (this.match('KW', 'var')) {
+            this.parseVarSection();
+          }
+        }
+
+        if (this.match('KW', 'begin')) {
+          this.parseStatementList('end');
+          this.consume('KW', 'end');
+          if (!this.match('SYM', ';')) this.match('SYM', '.');
+        } else {
+          while (this.peek().type !== 'EOF') {
+            this.parseStatement();
+            this.match('SYM', ';');
+          }
+        }
+      }
+
+      parseConstSection() {
+        while (this.peek().type === 'IDENT') {
+          const idTok = this.consume('IDENT');
+          const key = idTok.value.toLowerCase();
+          if (this.consts[key] || this.vars[key]) {
+            throw new DelphiError(`Line ${idTok.line}: Identifier '${idTok.value}' redeclared!`, 'Syntax Error');
+          }
+          // Support both untyped const (VAT = 0.15;) and typed const (VAT: Real = 0.15;)
+          let explicitType = null;
+          if (this.match('SYM', ':')) {
+            explicitType = this.consume('KW').value;
+          }
+          if (this.peek().value === ':=') {
+            throw new DelphiError(`Line ${idTok.line}: Use '=' (not ':=') in CONST declarations!`, 'Syntax Error');
+          }
+          this.consume('SYM', '=');
+          const val = this.evalExpression();
+          this.consume('SYM', ';');
+
+          let inferredType = explicitType;
+          if (!inferredType) {
+            if (typeof val === 'boolean') inferredType = 'boolean';
+            else if (typeof val === 'number') inferredType = Number.isInteger(val) ? 'integer' : 'real';
+            else if (typeof val === 'string') inferredType = val.length === 1 ? 'char' : 'string';
+          }
+
+          const bytes = inferredType === 'string'
+            ? 12 + String(val).length * 2
+            : (TYPE_BYTES[inferredType] || 4);
+
+          this.consts[key] = { name: idTok.value, type: inferredType, value: val, bytes };
+          this.constOrder.push(key);
+        }
+      }
+
+      parseVarSection() {
+        while (this.peek().type === 'IDENT') {
+          const names = [this.consume('IDENT').value];
+          while (this.match('SYM', ',')) {
+            names.push(this.consume('IDENT').value);
+          }
+          this.consume('SYM', ':');
+          const typeTok = this.consume('KW');
+          const dtype = typeTok.value;
+          const validTypes = ['integer', 'real', 'double', 'float', 'string', 'char', 'boolean', 'byte'];
+          if (!validTypes.includes(dtype)) {
+            throw new DelphiError(`Line ${typeTok.line}: Unknown data type '${typeTok.raw}'`, 'Syntax Error');
+          }
+          this.consume('SYM', ';');
+
+          for (const n of names) {
+            const key = n.toLowerCase();
+            if (this.consts[key] || this.vars[key]) {
+              throw new DelphiError(`Line ${typeTok.line}: Duplicate identifier '${n}'`, 'Syntax Error');
+            }
+            let defVal = 0;
+            if (dtype === 'string' || dtype === 'char') defVal = '';
+            else if (dtype === 'boolean') defVal = false;
+
+            const bytes = dtype === 'string' ? 12 : (TYPE_BYTES[dtype] || 4);
+            this.vars[key] = {
+              name: n,
+              type: dtype,
+              value: defVal,
+              bytes,
+              initialized: false,
+              modifiedCount: 0
+            };
+            this.varOrder.push(key);
+          }
+        }
+      }
+
+      parseStatementList(stopKeyword) {
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && this.peek().value === stopKeyword) break;
+          if (this.match('SYM', ';')) continue;
+          this.parseStatement();
+          this.match('SYM', ';');
+        }
+      }
+
+      parseStatement() {
+        const tok = this.peek();
+
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume('KW', 'begin');
+          this.parseStatementList('end');
+          this.consume('KW', 'end');
+          return;
+        }
+
+        if (tok.type === 'KW' && tok.value === 'if') {
+          this.consume('KW', 'if');
+          const cond = Boolean(this.evalExpression());
+          this.consume('KW', 'then');
+          if (cond) {
+            this.parseStatement();
+            if (this.match('KW', 'else')) this.skipStatement();
+          } else {
+            this.skipStatement();
+            if (this.match('KW', 'else')) this.parseStatement();
+          }
+          return;
+        }
+
+        if (tok.type === 'IDENT') {
+          this.parseIdentStatement();
+          return;
+        }
+
+        throw new DelphiError(`Line ${tok.line}: Unexpected token '${tok.raw || tok.value}'`, 'Syntax Error');
+      }
+
+      skipStatement() {
+        if (this.match('KW', 'begin')) {
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'end')) {
+            if (this.match('SYM', ';')) continue;
+            this.skipStatement();
+            this.match('SYM', ';');
+          }
+          this.consume('KW', 'end');
+          return;
+        }
+        while (this.peek().type !== 'EOF' && this.peek().value !== ';' && this.peek().value !== 'else' && this.peek().value !== 'end') {
+          this.pos++;
+        }
+      }
+
+      parseIdentStatement() {
+        const identTok = this.consume('IDENT');
+        const nameLower = identTok.value.toLowerCase();
+
+        // VCL component properties & methods
+        if (this.match('SYM', '.')) {
+          const prop1 = this.consume('IDENT').value.toLowerCase();
+          if (nameLower === 'lbloutput' && prop1 === 'caption') {
+            this.consume('SYM', ':=');
+            const val = this.evalExpression();
+            this.hooks.onSetCaption(val);
+            this.hooks.onTrace(identTok.line, `lblOutput.Caption := '${val}'`);
+            return;
+          }
+          if ((nameLower === 'redoutput' || nameLower === 'memoutput') && prop1 === 'lines' && this.match('SYM', '.')) {
+            const method = this.consume('IDENT').value.toLowerCase();
+            if (method === 'add') {
+              this.consume('SYM', '(');
+              const val = this.evalExpression();
+              this.consume('SYM', ')');
+              this.hooks.onMemoAdd(val);
+              this.hooks.onTrace(identTok.line, `${identTok.value}.Lines.Add('${val}')`);
+              return;
+            }
+            if (method === 'clear') return;
+          }
+          throw new DelphiError(`Line ${identTok.line}: Unknown component member '${identTok.value}.${prop1}'`, 'Syntax Error');
+        }
+
+        // Built-in Procedures
+        if (nameLower === 'showmessage') {
+          this.consume('SYM', '(');
+          const msg = this.evalExpression();
+          this.consume('SYM', ')');
+          this.hooks.onShowMessage(msg);
+          this.hooks.onTrace(identTok.line, `ShowMessage('${msg}')`);
+          return;
+        }
+
+        if (nameLower === 'inc' || nameLower === 'dec') {
+          this.consume('SYM', '(');
+          const targetTok = this.consume('IDENT');
+          const key = targetTok.value.toLowerCase();
+          if (this.consts[key]) {
+            throw new DelphiError(`Line ${targetTok.line}: Left side cannot be assigned to — '${targetTok.value}' is a CONST!`, 'Syntax Error');
+          }
+          if (!this.vars[key]) {
+            throw new DelphiError(`Line ${targetTok.line}: Undeclared identifier '${targetTok.value}'`, 'Syntax Error');
+          }
+          this.consume('SYM', ')');
+          this.vars[key].value = Math.trunc(Number(this.vars[key].value)) + (nameLower === 'inc' ? 1 : -1);
+          this.vars[key].initialized = true;
+          this.vars[key].modifiedCount++;
+          this.hooks.onTrace(identTok.line, `${identTok.value}(${targetTok.value}) -> ${this.vars[key].value}`);
+          return;
+        }
+
+        // Assignment Statement (:=)
+        if (this.match('SYM', ':=')) {
+          if (this.consts[nameLower]) {
+            throw new DelphiError(
+              `[dcc32 Error] Line ${identTok.line}: Left side cannot be assigned to — '${identTok.value}' was declared as a CONST (read-only)!`,
+              'Syntax Error'
+            );
+          }
+          if (!this.vars[nameLower]) {
+            throw new DelphiError(
+              `[dcc32 Error] Line ${identTok.line}: Undeclared identifier '${identTok.value}'. Declare it in the 'var' section first!`,
+              'Syntax Error'
+            );
+          }
+
+          const val = this.evalExpression();
+          const target = this.vars[nameLower];
+          this.assignTypedValue(target, val, identTok.line);
+          this.hooks.onTrace(identTok.line, `${target.name} := ${JSON.stringify(target.value)}`);
+          return;
+        }
+
+        throw new DelphiError(`Line ${identTok.line}: Invalid statement near '${identTok.value}'`, 'Syntax Error');
+      }
+
+      assignTypedValue(target, val, line) {
+        const dt = target.type;
+        if (dt === 'integer' || dt === 'byte') {
+          if (typeof val !== 'number' || !Number.isInteger(val)) {
+            throw new DelphiError(
+              `[dcc32 Error] Line ${line}: Incompatible types: '${dt}' and '${typeof val === 'number' ? 'Real/Extended' : typeof val}' when assigning to '${target.name}'`,
+              'Syntax Error'
+            );
+          }
+          target.value = val;
+        } else if (dt === 'real' || dt === 'double' || dt === 'float') {
+          if (typeof val !== 'number') {
+            throw new DelphiError(
+              `[dcc32 Error] Line ${line}: Incompatible types: 'Real' and '${typeof val}' when assigning to '${target.name}'`,
+              'Syntax Error'
+            );
+          }
+          target.value = val;
+        } else if (dt === 'boolean') {
+          if (typeof val !== 'boolean') {
+            throw new DelphiError(
+              `[dcc32 Error] Line ${line}: Incompatible types: 'Boolean' and '${typeof val}' when assigning to '${target.name}'`,
+              'Syntax Error'
+            );
+          }
+          target.value = val;
+        } else if (dt === 'char') {
+          if (typeof val !== 'string' || val.length !== 1) {
+            throw new DelphiError(
+              `[dcc32 Error] Line ${line}: Incompatible types: 'Char' requires a single character (length 1), got '${val}'`,
+              'Syntax Error'
+            );
+          }
+          target.value = val;
+        } else if (dt === 'string') {
+          if (typeof val !== 'string') {
+            throw new DelphiError(
+              `[dcc32 Error] Line ${line}: Incompatible types: 'String' and '${typeof val}'. Use IntToStr / FloatToStr!`,
+              'Syntax Error'
+            );
+          }
+          target.value = val;
+          target.bytes = 12 + val.length * 2;
+        }
+
+        target.initialized = true;
+        target.modifiedCount++;
+      }
+
+      // Expression Evaluation
+      evalExpression() { return this.evalOr(); }
+
+      evalOr() {
+        let left = this.evalAnd();
+        while (this.peek().type === 'KW' && this.peek().value === 'or') {
+          this.consume();
+          left = Boolean(left) || Boolean(this.evalAnd());
+        }
+        return left;
+      }
+
+      evalAnd() {
+        let left = this.evalRelational();
+        while (this.peek().type === 'KW' && this.peek().value === 'and') {
+          this.consume();
+          left = Boolean(left) && Boolean(this.evalRelational());
+        }
+        return left;
+      }
+
+      evalRelational() {
+        let left = this.evalAdditive();
+        const tok = this.peek();
+        const relOps = ['=', '<>', '<', '>', '<=', '>='];
+        if (tok.type === 'SYM' && relOps.includes(tok.value)) {
+          const op = this.consume().value;
+          const right = this.evalAdditive();
+          switch (op) {
+            case '=': return left === right;
+            case '<>': return left !== right;
+            case '<': return left < right;
+            case '>': return left > right;
+            case '<=': return left <= right;
+            case '>=': return left >= right;
+          }
+        }
+        return left;
+      }
+
+      evalAdditive() {
+        let left = this.evalMultiplicative();
+        while (this.peek().type === 'SYM' && (this.peek().value === '+' || this.peek().value === '-')) {
+          const opTok = this.consume();
+          const right = this.evalMultiplicative();
+          if (opTok.value === '+') {
+            if (typeof left === 'string' && typeof right === 'string') {
+              left = left + right;
+            } else if (typeof left === 'number' && typeof right === 'number') {
+              left = left + right;
+            } else {
+              throw new DelphiError(
+                `[dcc32 Error] Line ${opTok.line}: Operator '+' not applicable to '${typeof left}' and '${typeof right}'. Use IntToStr/FloatToStr!`,
+                'Syntax Error'
+              );
+            }
+          } else {
+            if (typeof left !== 'number' || typeof right !== 'number') {
+              throw new DelphiError(`Line ${opTok.line}: Operator '-' requires numeric operands`, 'Syntax Error');
+            }
+            left = left - right;
+          }
+        }
+        return left;
+      }
+
+      evalMultiplicative() {
+        let left = this.evalUnary();
+        while (true) {
+          const tok = this.peek();
+          if (tok.type === 'SYM' && (tok.value === '*' || tok.value === '/')) {
+            const op = this.consume();
+            const right = this.evalUnary();
+            if (typeof left !== 'number' || typeof right !== 'number') {
+              throw new DelphiError(`Line ${op.line}: Numeric operands required for '${op.value}'`, 'Syntax Error');
+            }
+            if (op.value === '/') {
+              if (right === 0) {
+                throw new DelphiError(`Project raised exception class EZeroDivide (Division by zero on line ${op.line})!`, 'Runtime Error');
+              }
+              left = left / right;
+            } else {
+              left = left * right;
+            }
+          } else if (tok.type === 'KW' && (tok.value === 'div' || tok.value === 'mod')) {
+            const op = this.consume();
+            const right = this.evalUnary();
+            if (!Number.isInteger(left) || !Number.isInteger(right)) {
+              throw new DelphiError(`Line ${op.line}: '${op.raw}' requires Integer operands`, 'Syntax Error');
+            }
+            if (right === 0) {
+              throw new DelphiError(`Project raised exception class EDivByZero (Integer division by zero on line ${op.line})!`, 'Runtime Error');
+            }
+            left = op.value === 'div' ? Math.trunc(left / right) : (left % right);
+          } else {
+            break;
+          }
+        }
+        return left;
+      }
+
+      evalUnary() {
+        if (this.match('KW', 'not')) return !Boolean(this.evalUnary());
+        if (this.match('SYM', '-')) return -Number(this.evalUnary());
+        if (this.match('SYM', '+')) return +Number(this.evalUnary());
+        return this.evalPrimary();
+      }
+
+      evalPrimary() {
+        const tok = this.peek();
+        if (tok.type === 'NUMBER') { this.consume(); return tok.value; }
+        if (tok.type === 'STRING') { this.consume(); return tok.value; }
+        if (tok.type === 'KW' && (tok.value === 'true' || tok.value === 'false')) {
+          this.consume();
+          return tok.value === 'true';
+        }
+        if (this.match('SYM', '(')) {
+          const val = this.evalExpression();
+          this.consume('SYM', ')');
+          return val;
+        }
+
+        if (tok.type === 'IDENT') {
+          const ident = this.consume('IDENT');
+          const lower = ident.value.toLowerCase();
+
+          if (['fffixed', 'ffcurrency', 'ffgeneral'].includes(lower)) return lower;
+
+          // VCL TEdit properties
+          if (this.match('SYM', '.')) {
+            const prop = this.consume('IDENT').value.toLowerCase();
+            let compVal = '';
+            if ((lower === 'edtinput1' || lower === 'edtinput') && prop === 'text') compVal = this.hooks.edtInput1;
+            else if ((lower === 'edtinput2' || lower === 'edtsecond') && prop === 'text') compVal = this.hooks.edtInput2;
+            else throw new DelphiError(`Line ${ident.line}: Unknown component '${ident.value}.${prop}'`, 'Syntax Error');
+
+            if (this.match('SYM', '[')) {
+              const idx = this.evalExpression();
+              this.consume('SYM', ']');
+              if (idx < 1 || idx > compVal.length) {
+                throw new DelphiError(`Project raised exception class ERangeError: String index ${idx} out of bounds (1..${compVal.length})`, 'Runtime Error');
+              }
+              return compVal.charAt(idx - 1);
+            }
+            return compVal;
+          }
+
+          // Built-in Functions
+          if (this.match('SYM', '(')) {
+            const args = [];
+            if (this.peek().value !== ')') {
+              args.push(this.evalExpression());
+              while (this.match('SYM', ',')) args.push(this.evalExpression());
+            }
+            this.consume('SYM', ')');
+            return this.callBuiltinFunc(lower, args, ident.line);
+          }
+
+          // CONST lookup
+          if (this.consts[lower]) {
+            let val = this.consts[lower].value;
+            if (this.match('SYM', '[')) {
+              const idx = this.evalExpression();
+              this.consume('SYM', ']');
+              val = String(val).charAt(idx - 1) || '';
+            }
+            return val;
+          }
+
+          // VAR lookup
+          if (!this.vars[lower]) {
+            throw new DelphiError(`Line ${ident.line}: Undeclared identifier '${ident.value}'`, 'Syntax Error');
+          }
+          let val = this.vars[lower].value;
+          if (this.match('SYM', '[')) {
+            const idx = this.evalExpression();
+            this.consume('SYM', ']');
+            const s = String(val);
+            if (idx < 1 || idx > s.length) {
+              throw new DelphiError(`Project raised exception class ERangeError: String index ${idx} out of bounds (1..${s.length})`, 'Runtime Error');
+            }
+            val = s.charAt(idx - 1);
+          }
+          return val;
+        }
+
+        throw new DelphiError(`Line ${tok.line}: Invalid expression near '${tok.raw || tok.value}'`, 'Syntax Error');
+      }
+
+      callBuiltinFunc(fn, args, line) {
+        switch (fn) {
+          case 'strtoint': {
+            const s = String(args[0] ?? '').trim();
+            if (!/^-?\d+$/.test(s)) {
+              throw new DelphiError(`Project raised exception class EConvertError: '${s}' is not a valid integer value (Line ${line})`, 'Runtime Error');
+            }
+            return parseInt(s, 10);
+          }
+          case 'strtofloat': {
+            const s = String(args[0] ?? '').trim();
+            if (!/^-?\d+(\.\d+)?$/.test(s)) {
+              throw new DelphiError(`Project raised exception class EConvertError: '${s}' is not a valid floating-point value (Line ${line})`, 'Runtime Error');
+            }
+            return parseFloat(s);
+          }
+          case 'inttostr': {
+            if (typeof args[0] !== 'number' || !Number.isInteger(args[0])) {
+              throw new DelphiError(`Line ${line}: IntToStr expects an Integer argument`, 'Syntax Error');
+            }
+            return String(args[0]);
+          }
+          case 'floattostr': {
+            if (typeof args[0] !== 'number') {
+              throw new DelphiError(`Line ${line}: FloatToStr expects a numeric argument`, 'Syntax Error');
+            }
+            return String(args[0]);
+          }
+          case 'floattostrf': {
+            const val = Number(args[0]);
+            const fmt = String(args[1] || '').toLowerCase();
+            const decimals = args[3] !== undefined ? Math.trunc(Number(args[3])) : 2;
+            if (fmt === 'ffcurrency') return 'R' + val.toFixed(decimals);
+            return val.toFixed(decimals);
+          }
+          case 'booltostr': {
+            const b = Boolean(args[0]);
+            const useWords = Boolean(args[1]);
+            if (useWords) return b ? 'True' : 'False';
+            return b ? '-1' : '0';
+          }
+          case 'upcase':
+            return String(args[0] ?? '').charAt(0).toUpperCase();
+          case 'uppercase':
+            return String(args[0] ?? '').toUpperCase();
+          case 'lowercase':
+            return String(args[0] ?? '').toLowerCase();
+          case 'length':
+            return String(args[0] ?? '').length;
+          case 'round':
+            return Math.round(Number(args[0]));
+          case 'trunc':
+            return Math.trunc(Number(args[0]));
+          case 'sqr':
+            return Number(args[0]) * Number(args[0]);
+          case 'sqrt': {
+            const n = Number(args[0]);
+            if (n < 0) throw new DelphiError(`EInvalidOp: Sqrt of negative number (${n}) on line ${line}`, 'Runtime Error');
+            return Math.sqrt(n);
+          }
+          default:
+            throw new DelphiError(`Line ${line}: Undeclared function '${fn}'`, 'Syntax Error');
+        }
+      }
+
+      getMemoryReport() {
+        const list = [];
+        for (const k of this.constOrder) {
+          const c = this.consts[k];
+          list.push({
+            kind: 'CONST',
+            name: c.name,
+            type: c.type,
+            bytes: c.bytes,
+            value: c.value,
+            status: 'Locked (Read-Only)'
+          });
+        }
+        for (const k of this.varOrder) {
+          const v = this.vars[k];
+          list.push({
+            kind: 'VAR',
+            name: v.name,
+            type: v.type,
+            bytes: v.bytes,
+            value: v.initialized ? v.value : '(Uninitialized)',
+            status: v.initialized ? (v.modifiedCount > 1 ? `Modified (${v.modifiedCount}x)` : 'Initialized') : 'Garbage / Default'
+          });
+        }
+        return list;
+      }
+
+      getUserVars() {
+        const out = {};
+        for (const k of this.varOrder) {
+          out[this.vars[k].name] = this.vars[k].value;
+        }
+        return out;
+      }
+    }
+
+    // =========================================================================
+    // 6. UI CONTROLLERS, SYNTAX HIGHLIGHTING, TRACE SIMULATOR & AUTO-GRADER
+    // =========================================================================
+    let currentChallengeIdx = 0;
+    const completedChallenges = [false, false, false, false, false];
+    const challengeUserCodes = CHALLENGES.map(c => c.starter);
+    const quizSelections = new Array(QUIZ_QUESTIONS.length).fill(null);
+    const bugDrillAnswered = new Array(BUG_SNIPPETS.length).fill(false);
+
+    // Trace Simulator State
+    let traceStepIdx = 0;
+    let traceAutoTimer = null;
+
+    function highlightDelphiHTML(code) {
+      const escaped = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const pattern = /(\/\/[^\n]*|\{[\s\S]*?\}|'(?:''|[^'])*'|\b(?:const|var|begin|end|if|then|else|and|or|not|div|mod|in|True|False)\b|\b(?:Integer|Real|Double|Float|String|Char|Boolean|Byte)\b|\b(?:ShowMessage|StrToInt|IntToStr|StrToFloat|FloatToStr|FloatToStrF|BoolToStr|Inc|Dec|UpCase|UpperCase|LowerCase|Length|Sqr|Sqrt|Round|Trunc|ffCurrency|ffFixed)\b|\b\d+(?:\.\d+)?\b|:=|<>|<=|>=|\.\.)/gi;
+
+      return escaped.replace(pattern, (match) => {
+        if (match.startsWith('//') || match.startsWith('{')) return `<span class="tok-com">${match}</span>`;
+        if (match.startsWith("'")) return `<span class="tok-str">${match}</span>`;
+        if (/^(const|var|begin|end|if|then|else|and|or|not|div|mod|in|true|false)$/i.test(match)) {
+          return `<span class="tok-kw">${match}</span>`;
+        }
+        if (/^(integer|real|double|float|string|char|boolean|byte)$/i.test(match)) {
+          return `<span class="tok-type">${match}</span>`;
+        }
+        if (/^(showmessage|strtoint|inttostr|strtofloat|floattostr|floattostrf|booltostr|inc|dec|upcase|uppercase|lowercase|length|sqr|sqrt|round|trunc|ffcurrency|fffixed)$/i.test(match)) {
+          return `<span class="tok-func">${match}</span>`;
+        }
+        if (/^\d/.test(match)) return `<span class="tok-num">${match}</span>`;
+        return `<span class="tok-op">${match}</span>`;
+      }) + (code.endsWith('\n') ? ' ' : '');
+    }
+
+    function syncEditor(textareaEl, highlightEl, linesEl) {
+      const val = textareaEl.value;
+      highlightEl.innerHTML = highlightDelphiHTML(val);
+      const lineCount = val.split('\n').length;
+      linesEl.innerHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+    }
+
+    function setupEditorBindings(textareaId, highlightId, linesId, onRunShortcut = null) {
+      const ta = document.getElementById(textareaId);
+      const hl = document.getElementById(highlightId);
+      const ln = document.getElementById(linesId);
+
+      ta.addEventListener('input', () => syncEditor(ta, hl, ln));
+      ta.addEventListener('scroll', () => {
+        hl.scrollTop = ta.scrollTop;
+        hl.scrollLeft = ta.scrollLeft;
+        ln.scrollTop = ta.scrollTop;
+      });
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          ta.value = ta.value.substring(0, start) + '  ' + ta.value.substring(end);
+          ta.selectionStart = ta.selectionEnd = start + 2;
+          syncEditor(ta, hl, ln);
+        } else if (e.key === 'F9' && onRunShortcut) {
+          e.preventDefault();
+          onRunShortcut();
+        }
+      });
+    }
+
+    function switchMainTab(tabId) {
+      document.querySelectorAll('.main-tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.main-nav-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-[#1E293B]', 'text-sky-600', 'dark:text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'dark:text-[#94A3B8]');
+      });
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-white', 'dark:bg-[#1E293B]', 'text-sky-600', 'dark:text-white', 'shadow-sm');
+        activeNav.classList.remove('text-slate-600', 'dark:text-[#94A3B8]');
+      }
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-600', 'text-white');
+        btn.classList.add('bg-slate-200/70', 'dark:bg-[#1E293B]', 'text-slate-700', 'dark:text-slate-300');
+      });
+      const activeMNav = document.getElementById(`mnav-${tabId}`);
+      if (activeMNav) {
+        activeMNav.classList.add('bg-sky-600', 'text-white');
+        activeMNav.classList.remove('bg-slate-200/70', 'dark:bg-[#1E293B]', 'text-slate-700', 'dark:text-slate-300');
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // Sandbox Controls
+    function loadSelectedSample() {
+      const key = document.getElementById('sample-select').value;
+      const sample = SAMPLE_PROGRAMS[key];
+      if (!sample) return;
+
+      document.getElementById('vcl-edtInput1').value = sample.input1;
+      document.getElementById('vcl-edtInput2').value = sample.input2;
+
+      const ta = document.getElementById('sandbox-code');
+      ta.value = sample.code;
+      syncEditor(ta, document.getElementById('sandbox-highlight'), document.getElementById('sandbox-lines'));
+      runSandboxCode();
+    }
+
+    function runSandboxCode() {
+      const code = document.getElementById('sandbox-code').value;
+      const edtInput1 = document.getElementById('vcl-edtInput1').value;
+      const edtInput2 = document.getElementById('vcl-edtInput2').value;
+
+      const result = executeDelphi(code, { edtInput1, edtInput2 });
+
+      const statusPill = document.getElementById('compile-status-pill');
+      const lblOutEl = document.getElementById('vcl-lblOutput');
+      const showMsgBox = document.getElementById('showmessage-container');
+      const memoEl = document.getElementById('memo-output');
+      const memTableEl = document.getElementById('memory-report-table');
+      const ramBytesEl = document.getElementById('sandbox-ram-bytes');
+      const traceLogEl = document.getElementById('exec-trace-log');
+      const timeEl = document.getElementById('exec-time');
+
+      timeEl.textContent = `${result.elapsed} ms`;
+      showMsgBox.innerHTML = '';
+
+      if (!result.success) {
+        const isRuntime = result.errorKind === 'Runtime Error';
+        statusPill.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isRuntime ? 'bg-amber-500/20 text-amber-400' : 'bg-rose-500/20 text-[#F43F5E]'}`;
+        statusPill.textContent = result.errorKind;
+        lblOutEl.textContent = '(Execution Halted)';
+        memoEl.className = 'p-3.5 rounded-xl bg-[#0B1120] text-[#F43F5E] font-mono text-xs min-h-[120px] max-h-[180px] overflow-auto border border-rose-500/40 whitespace-pre-wrap';
+        memoEl.textContent = `✗ [${result.errorKind}] ${result.error}`;
+        ramBytesEl.textContent = '0 Bytes';
+        memTableEl.innerHTML = `<div class="p-3 text-xs text-rose-400 font-mono">Memory allocation halted due to ${escapeHtml(result.errorKind)}.</div>`;
+        traceLogEl.innerHTML = `<span class="text-rose-400">Fix the error above and click Run Code (F9).</span>`;
+        return;
+      }
+
+      statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-[#34D399]';
+      statusPill.textContent = 'Compiled & Executed ✓';
+      lblOutEl.textContent = result.lblOutput || '(Not set)';
+      ramBytesEl.textContent = `${result.totalBytes} Bytes Allocated`;
+
+      result.showMessages.forEach((msg, i) => {
+        const dialog = document.createElement('div');
+        dialog.className = 'animate-pop rounded-xl border border-sky-500/40 bg-sky-500/10 p-2.5 flex items-center justify-between gap-2';
+        dialog.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-sky-500 text-slate-950 flex items-center justify-center font-extrabold text-[11px] shrink-0">i</span>
+            <span class="text-xs font-medium text-slate-800 dark:text-slate-100">${escapeHtml(msg)}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-[#1E293B] text-[10px] font-mono">ShowMessage #${i + 1}</span>
+        `;
+        showMsgBox.appendChild(dialog);
+      });
+
+      memoEl.className = 'p-3.5 rounded-xl bg-[#0B1120] text-[#34D399] font-mono text-xs min-h-[120px] max-h-[180px] overflow-auto border border-[#334155] leading-relaxed';
+      memoEl.textContent = result.memoLines.length > 0
+        ? result.memoLines.join('\n')
+        : '// Executed cleanly with 0 errors. (No lines written to redOutput)';
+
+      // Memory Table Report
+      if (result.memReport.length === 0) {
+        memTableEl.innerHTML = `<div class="p-3 text-xs text-slate-400 font-mono">No CONST or VAR blocks declared.</div>`;
+      } else {
+        memTableEl.innerHTML = `
+          <table class="w-full text-left font-mono text-[11px] border-collapse">
+            <thead class="sticky top-0 bg-slate-200 dark:bg-[#1E293B] text-slate-700 dark:text-slate-200">
+              <tr>
+                <th class="px-2.5 py-1.5 border-b border-slate-300 dark:border-[#334155]">Kind</th>
+                <th class="px-2.5 py-1.5 border-b border-slate-300 dark:border-[#334155]">Identifier</th>
+                <th class="px-2.5 py-1.5 border-b border-slate-300 dark:border-[#334155]">Type</th>
+                <th class="px-2.5 py-1.5 border-b border-slate-300 dark:border-[#334155]">Size</th>
+                <th class="px-2.5 py-1.5 border-b border-slate-300 dark:border-[#334155]">Value</th>
+                <th class="px-2.5 py-1.5 border-b border-slate-300 dark:border-[#334155]">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/60 dark:divide-slate-800">
+              ${result.memReport.map(item => `
+                <tr>
+                  <td class="px-2.5 py-1.5 font-bold ${item.kind === 'CONST' ? 'text-amber-400' : 'text-sky-400'}">${item.kind}</td>
+                  <td class="px-2.5 py-1.5 font-bold text-slate-900 dark:text-white">${escapeHtml(item.name)}</td>
+                  <td class="px-2.5 py-1.5 text-violet-400">${escapeHtml(item.type)}</td>
+                  <td class="px-2.5 py-1.5 text-slate-400">${item.bytes}B</td>
+                  <td class="px-2.5 py-1.5 text-[#34D399] font-semibold">${escapeHtml(JSON.stringify(item.value))}</td>
+                  <td class="px-2.5 py-1.5 text-slate-400">${escapeHtml(item.status)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      }
+
+      traceLogEl.innerHTML = result.traceLog.length > 0
+        ? result.traceLog.map(line => `<div>&gt; ${escapeHtml(line)}</div>`).join('')
+        : `<span class="text-slate-400">No runtime assignments recorded.</span>`;
+    }
+
+    // =========================================================================
+    // 7. TRACE TABLE SIMULATOR & BUG CLASSIFIER (TAB 3)
+    // =========================================================================
+    function initTraceSimulator() {
+      if (traceAutoTimer) {
+        clearInterval(traceAutoTimer);
+        traceAutoTimer = null;
+        document.getElementById('btn-trace-auto').textContent = '▶ Auto-Play';
+      }
+      traceStepIdx = 0;
+      renderTraceSimulator();
+    }
+
+    function stepTraceSimulator() {
+      const key = document.getElementById('trace-scenario-select').value;
+      const scenario = TRACE_SCENARIOS[key];
+      if (traceStepIdx < scenario.lines.length) {
+        traceStepIdx++;
+        renderTraceSimulator();
+      }
+    }
+
+    function toggleTraceAutoPlay() {
+      const btn = document.getElementById('btn-trace-auto');
+      if (traceAutoTimer) {
+        clearInterval(traceAutoTimer);
+        traceAutoTimer = null;
+        btn.textContent = '▶ Auto-Play';
+        return;
+      }
+      btn.textContent = '⏸ Pause';
+      traceAutoTimer = setInterval(() => {
+        const key = document.getElementById('trace-scenario-select').value;
+        const scenario = TRACE_SCENARIOS[key];
+        if (traceStepIdx < scenario.lines.length) {
+          traceStepIdx++;
+          renderTraceSimulator();
+        } else {
+          clearInterval(traceAutoTimer);
+          traceAutoTimer = null;
+          btn.textContent = '▶ Auto-Play';
+        }
+      }, 1200);
+    }
+
+    function renderTraceSimulator() {
+      const key = document.getElementById('trace-scenario-select').value;
+      const scenario = TRACE_SCENARIOS[key];
+      const codeContainer = document.getElementById('trace-code-lines');
+      const tableEl = document.getElementById('sim-trace-table');
+      const expBox = document.getElementById('trace-explanation-box');
+      const counterEl = document.getElementById('trace-step-counter');
+
+      counterEl.textContent = `Step ${traceStepIdx} / ${scenario.lines.length}`;
+
+      codeContainer.innerHTML = scenario.lines.map((ln, idx) => {
+        const isCurrent = idx === traceStepIdx - 1;
+        return `
+          <div class="px-2.5 py-1.5 rounded-lg flex items-center gap-2.5 ${isCurrent ? 'bg-sky-500/20 border border-sky-500/50 text-white' : 'text-slate-400'}">
+            <span class="w-4 text-right text-slate-500 select-none">${ln.num}</span>
+            <span class="w-3 text-sky-400 font-bold">${isCurrent ? '▶' : ''}</span>
+            <code class="flex-1">${escapeHtml(ln.code)}</code>
+          </div>
+        `;
+      }).join('');
+
+      const executedRows = scenario.lines.slice(0, traceStepIdx);
+      const thead = `
+        <thead class="bg-slate-200 dark:bg-[#1E293B] text-slate-700 dark:text-slate-200">
+          <tr>
+            <th class="px-3 py-2 border-b border-slate-300 dark:border-[#334155]">Line #</th>
+            ${scenario.vars.map(v => `<th class="px-3 py-2 border-b border-slate-300 dark:border-[#334155]">${escapeHtml(v)}</th>`).join('')}
+          </tr>
+        </thead>
+      `;
+
+      const tbody = executedRows.length === 0
+        ? `<tbody><tr><td colspan="${scenario.vars.length + 1}" class="px-3 py-4 text-slate-400 italic">Click "Step Next Line →" to begin tracing...</td></tr></tbody>`
+        : `<tbody>${executedRows.map((r, rIdx) => `
+            <tr class="${rIdx === executedRows.length - 1 ? 'bg-sky-500/10 font-bold' : ''}">
+              <td class="px-3 py-2 border-b border-slate-200/50 dark:border-slate-800 text-sky-400">${r.num}</td>
+              ${scenario.vars.map(v => `<td class="px-3 py-2 border-b border-slate-200/50 dark:border-slate-800 text-[#34D399]">${escapeHtml(r.vals[v])}</td>`).join('')}
+            </tr>
+          `).join('')}</tbody>`;
+
+      tableEl.innerHTML = thead + tbody;
+
+      if (traceStepIdx === 0) {
+        expBox.innerHTML = `Click <strong>Step Next Line →</strong> to step through the code and watch the Paper 2 Trace Table populate.`;
+      } else {
+        expBox.innerHTML = `<strong>Line ${executedRows[traceStepIdx - 1].num} Trace Note:</strong> ${escapeHtml(executedRows[traceStepIdx - 1].note)}`;
+      }
+    }
+
+    function renderBugClassifier() {
+      const grid = document.getElementById('bug-classifier-grid');
+      grid.innerHTML = BUG_SNIPPETS.map((item, idx) => `
+        <div class="rounded-xl p-4 bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] flex flex-col justify-between space-y-3">
+          <pre class="p-3 rounded-lg bg-[#111827] text-slate-200 font-mono text-xs overflow-x-auto border border-[#334155]"><code>${escapeHtml(item.code)}</code></pre>
+          <div class="flex gap-1.5">
+            ${['Syntax', 'Runtime', 'Logical'].map(cat => `
+              <button onclick="classifyBugSnippet(${idx}, '${cat}')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-300 dark:border-[#334155] hover:bg-sky-500/15 hover:border-sky-500 transition-colors">
+                ${cat}
+              </button>
+            `).join('')}
+          </div>
+          <div id="bug-fb-${idx}" class="hidden p-2.5 rounded-lg text-xs leading-relaxed"></div>
+        </div>
+      `).join('');
+    }
+
+    function classifyBugSnippet(idx, chosen) {
+      const item = BUG_SNIPPETS[idx];
+      const fb = document.getElementById(`bug-fb-${idx}`);
+      fb.classList.remove('hidden');
+      if (chosen === item.answer) {
+        bugDrillAnswered[idx] = true;
+        fb.className = 'animate-pop p-2.5 rounded-lg text-xs bg-emerald-500/15 border border-emerald-500/30 text-[#34D399]';
+        fb.textContent = `✓ Correct (${item.answer} Error)! ${item.explanation}`;
+      } else {
+        fb.className = 'animate-pop p-2.5 rounded-lg text-xs bg-rose-500/15 border border-rose-500/30 text-[#F43F5E]';
+        fb.textContent = `✗ Not quite (${chosen}). It is a ${item.answer} Error: ${item.explanation}`;
+      }
+      const solvedCount = bugDrillAnswered.filter(Boolean).length;
+      document.getElementById('bug-drill-score').textContent = `Classified: ${solvedCount} / ${BUG_SNIPPETS.length}`;
+    }
+
+    // =========================================================================
+    // 8. PRACTICE CHALLENGES & AUTO-GRADER (TAB 4)
+    // =========================================================================
+    function selectChallenge(idx) {
+      if (currentChallengeIdx < 4) {
+        challengeUserCodes[currentChallengeIdx] = document.getElementById('chal-code').value;
+      }
+      currentChallengeIdx = idx;
+
+      document.querySelectorAll('.chal-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('border-sky-500', 'bg-sky-500/10', 'ring-1', 'ring-sky-500');
+          btn.classList.remove('border-slate-200', 'dark:border-[#334155]', 'bg-white', 'dark:bg-[#111827]');
+        } else {
+          btn.classList.remove('border-sky-500', 'bg-sky-500/10', 'ring-1', 'ring-sky-500');
+          btn.classList.add('border-slate-200', 'dark:border-[#334155]', 'bg-white', 'dark:bg-[#111827]');
+        }
+      });
+
+      const codingPanel = document.getElementById('coding-challenge-panel');
+      const quizPanel = document.getElementById('quiz-challenge-panel');
+
+      if (idx === 4) {
+        codingPanel.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        renderQuizQuestions();
+        return;
+      }
+
+      quizPanel.classList.add('hidden');
+      codingPanel.classList.remove('hidden');
+
+      const ch = CHALLENGES[idx];
+      document.getElementById('chal-badge').textContent = ch.badge;
+      document.getElementById('chal-title').textContent = ch.title;
+      document.getElementById('chal-desc').textContent = ch.desc;
+      document.getElementById('chal-specs').textContent = ch.specs;
+      document.getElementById('chal-hint-box').textContent = ch.hint;
+      document.getElementById('chal-hint-box').classList.add('hidden');
+      document.getElementById('chal-results').innerHTML = `<div class="text-slate-400 italic">Click "Submit &amp; Verify Code" to run automated test cases.</div>`;
+
+      const ta = document.getElementById('chal-code');
+      ta.value = challengeUserCodes[idx];
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function toggleChallengeHint() {
+      document.getElementById('chal-hint-box').classList.toggle('hidden');
+    }
+
+    function loadChallengeSolution() {
+      const ch = CHALLENGES[currentChallengeIdx];
+      const ta = document.getElementById('chal-code');
+      ta.value = ch.solution;
+      challengeUserCodes[currentChallengeIdx] = ch.solution;
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function resetChallengeCode() {
+      const ch = CHALLENGES[currentChallengeIdx];
+      const ta = document.getElementById('chal-code');
+      ta.value = ch.starter;
+      challengeUserCodes[currentChallengeIdx] = ch.starter;
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function gradeCurrentChallenge() {
+      const idx = currentChallengeIdx;
+      const ch = CHALLENGES[idx];
+      const code = document.getElementById('chal-code').value;
+      challengeUserCodes[idx] = code;
+
+      const resultsEl = document.getElementById('chal-results');
+      let allPassed = true;
+      const rows = [];
+
+      for (const tc of ch.tests) {
+        const execRes = executeDelphi(code, { edtInput1: tc.input1, edtInput2: tc.input2 || '' });
+        if (!execRes.success) {
+          allPassed = false;
+          rows.push(`<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[#F43F5E] font-semibold">✗ [${escapeHtml(execRes.errorKind)}] ${escapeHtml(execRes.error)}</div>`);
+          break;
+        }
+        const passed = Boolean(tc.check(execRes));
+        if (!passed) allPassed = false;
+        rows.push(`
+          <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2 ${passed ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-[#34D399]' : 'bg-rose-500/10 border-rose-500/30 text-[#F43F5E]'}">
+            <span>${passed ? '✓' : '✗'} ${escapeHtml(tc.desc)}</span>
+            <span class="font-mono text-[11px]">Got: "${escapeHtml(execRes.lblOutput)}"</span>
+          </div>
+        `);
+      }
+
+      if (allPassed) {
+        completedChallenges[idx] = true;
+        updateProgressBadges();
+        rows.unshift(`<div class="p-3 rounded-xl bg-emerald-600 text-white font-bold text-center">🎉 +100 XP Earned! All Test Cases Passed!</div>`);
+      }
+
+      resultsEl.innerHTML = rows.join('');
+    }
+
+    function renderQuizQuestions() {
+      const container = document.getElementById('quiz-questions-container');
+      container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-[#334155] space-y-3">
+          <pre class="font-mono text-xs whitespace-pre-wrap text-slate-800 dark:text-slate-200 leading-relaxed">${escapeHtml(item.q)}</pre>
+          <div class="space-y-1.5">
+            ${item.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 dark:border-[#334155] hover:bg-slate-100 dark:hover:bg-[#111827] cursor-pointer text-xs">
+                <input type="radio" name="quiz-q-${qIdx}" value="${oIdx}" ${quizSelections[qIdx] === oIdx ? 'checked' : ''} onchange="quizSelections[${qIdx}] = ${oIdx}" class="accent-sky-500" />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="quiz-exp-${qIdx}" class="hidden text-xs p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, qIdx) => {
+        const expEl = document.getElementById(`quiz-exp-${qIdx}`);
+        expEl.classList.remove('hidden');
+        if (quizSelections[qIdx] === item.correct) {
+          score++;
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-[#34D399] border border-emerald-500/30';
+          expEl.textContent = `✓ Correct! ${item.explanation}`;
+        } else {
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-rose-500/15 text-[#F43F5E] border border-rose-500/30';
+          expEl.textContent = `✗ Incorrect. ${item.explanation}`;
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      if (score === QUIZ_QUESTIONS.length) {
+        completedChallenges[4] = true;
+        updateProgressBadges();
+        fb.className = 'p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-[#34D399] text-sm font-bold';
+        fb.textContent = `🎉 5 / 5! +100 XP Earned! You mastered Grade 10 Delphi Data Types & Errors!`;
+      } else {
+        fb.className = 'p-4 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-sm font-bold';
+        fb.textContent = `You scored ${score} / ${QUIZ_QUESTIONS.length}. Review the explanations above and aim for 5/5!`;
+      }
+    }
+
+    function updateProgressBadges() {
+      const count = completedChallenges.filter(Boolean).length;
+      const xp = count * 100;
+      document.getElementById('xp-badge').textContent = `${xp} XP (${count}/5)`;
+      document.getElementById('mobile-xp-badge').textContent = `${xp} XP`;
+      document.getElementById('practice-progress-text').textContent = `${xp} / 500 XP (${count}/5)`;
+      document.getElementById('mnav-practice').textContent = `4. Practice (${count}/5)`;
+      completedChallenges.forEach((done, i) => {
+        const st = document.getElementById(`chal-status-${i}`);
+        if (done) {
+          st.textContent = '✓';
+          st.className = 'text-xs font-extrabold text-[#34D399]';
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      setupEditorBindings('sandbox-code', 'sandbox-highlight', 'sandbox-lines', runSandboxCode);
+      setupEditorBindings('chal-code', 'chal-highlight', 'chal-lines', gradeCurrentChallenge);
+
+      renderRamVisualizer();
+      initTraceSimulator();
+      renderBugClassifier();
+
+      // Preload first sample into sandbox
+      const firstSample = SAMPLE_PROGRAMS.zarTuckshop;
+      const sandboxTa = document.getElementById('sandbox-code');
+      sandboxTa.value = firstSample.code;
+      syncEditor(sandboxTa, document.getElementById('sandbox-highlight'), document.getElementById('sandbox-lines'));
+
+      selectChallenge(0);
+      switchMainTab('theory');
+    });
+  </script>
+</body>
+</html>

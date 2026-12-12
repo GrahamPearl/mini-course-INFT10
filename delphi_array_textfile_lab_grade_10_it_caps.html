@@ -1,0 +1,3233 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delphi Array &amp; TextFile Lab — Grade 10 IT (CAPS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+          },
+          colors: {
+            delphi: {
+              bg: '#0B1120',
+              surface: '#111827',
+              panel: '#1E293B',
+              border: '#334155',
+              emerald: '#10B981',
+              sky: '#38BDF8',
+              amber: '#F59E0B',
+              violet: '#A78BFA',
+              rose: '#F43F5E'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+    .code-editor-wrap {
+      position: relative;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .code-textarea, .code-highlight {
+      margin: 0;
+      padding: 14px 16px;
+      border: 0;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+    }
+
+    .code-textarea {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: #38BDF8;
+      resize: none;
+      z-index: 2;
+      outline: none;
+    }
+
+    .code-highlight {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      min-height: 100%;
+    }
+
+    /* Delphi IDE Syntax Tokens */
+    .tok-kw { color: #38BDF8; font-weight: 700; }
+    .tok-type { color: #A78BFA; font-weight: 600; }
+    .tok-func { color: #F59E0B; }
+    .tok-str { color: #10B981; }
+    .tok-num { color: #F43F5E; }
+    .tok-com { color: #64748B; font-style: italic; }
+    .tok-op { color: #94A3B8; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-[#0B1120] text-slate-100 min-h-screen flex flex-col selection:bg-sky-500/30">
+
+  <!-- Top Navigation & XP Header -->
+  <header class="sticky top-0 z-40 border-b border-[#334155] bg-[#111827]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#38BDF8] via-[#A78BFA] to-[#10B981] flex items-center justify-center shadow-lg shadow-sky-500/20 text-[#0B1120] font-mono font-extrabold text-sm shrink-0">
+          [1..N]
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight leading-none text-white">
+              Delphi Array &amp; TextFile Lab
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30">
+              Grade 10 IT (CAPS)
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+            <code class="font-mono text-[#38BDF8]">1D Arrays</code> • <code class="font-mono text-[#F59E0B]">Search &amp; Sort</code> • <code class="font-mono text-[#A78BFA]">TextFile I/O</code>
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop 4-Tab Navigation -->
+      <nav class="hidden lg:flex items-center bg-[#0B1120] p-1 rounded-xl border border-[#334155]" aria-label="Main sections">
+        <button onclick="switchMainTab('theory')" id="nav-theory" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          1. Theory &amp; Visualizers
+        </button>
+        <button onclick="switchMainTab('sandbox')" id="nav-sandbox" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+          2. Live Delphi Sandbox
+        </button>
+        <button onclick="switchMainTab('stepper')" id="nav-stepper" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          3. Algorithm &amp; File Stepper
+        </button>
+        <button onclick="switchMainTab('practice')" id="nav-practice" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          4. Practice &amp; Paper 1/2 Quiz
+        </button>
+      </nav>
+
+      <!-- XP & Progress Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1E293B] border border-[#334155] shadow-inner">
+          <div class="text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none">CAPS Mastery</div>
+            <div class="font-mono text-xs font-extrabold text-[#10B981] mt-0.5">
+              <span id="xp-points">0</span> XP • <span id="tasks-done">0/5</span>
+            </div>
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center text-[#10B981] font-mono text-xs font-extrabold" id="rank-badge">
+            L1
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Navigation Bar -->
+    <div class="lg:hidden flex overflow-x-auto gap-1.5 px-4 py-2 border-t border-[#334155] bg-[#0B1120]">
+      <button onclick="switchMainTab('theory')" id="mnav-theory" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">1. Theory &amp; Visualizers</button>
+      <button onclick="switchMainTab('sandbox')" id="mnav-sandbox" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">2. Live Sandbox</button>
+      <button onclick="switchMainTab('stepper')" id="mnav-stepper" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">3. Trace &amp; File Stepper</button>
+      <button onclick="switchMainTab('practice')" id="mnav-practice" class="mnav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold">4. Practice &amp; Quiz</button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: CAPS THEORY & INTERACTIVE VISUALIZERS                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-theory" class="main-tab-section space-y-6">
+      <!-- Hero Banner -->
+      <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-[#111827] via-[#1E293B] to-[#0B1120] border border-[#334155] shadow-xl">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8]/30 text-[#38BDF8] text-xs font-semibold mb-3">
+            <span>Term 3 &amp; 4 • CAPS Solution Development: Data Structures &amp; External Storage</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            1D Arrays, Search &amp; Sort Algorithms &amp; <span class="text-[#A78BFA] font-mono">TextFile</span> Handling
+          </h2>
+          <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+            In Grade 10 IT, programs move beyond single variables to process entire lists of learner records using <strong>one-dimensional static arrays</strong>, organize data with <strong>Linear Search, Selection Sort, and Bubble Sort</strong>, and persist data permanently on disk using <strong>Delphi TextFiles</strong>.
+          </p>
+        </div>
+
+        <!-- Theory Sub-Navigation Pills -->
+        <div class="mt-6 flex flex-wrap gap-2">
+          <button onclick="switchTheorySub('arrays')" id="subbtn-arrays" class="sub-theory-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">
+            Part A: 1D Arrays &amp; Parallel Arrays
+          </button>
+          <button onclick="switchTheorySub('algos')" id="subbtn-algos" class="sub-theory-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">
+            Part B: Linear Search, Selection &amp; Bubble Sort
+          </button>
+          <button onclick="switchTheorySub('textfile')" id="subbtn-textfile" class="sub-theory-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all">
+            Part C: TextFile Handling (5-Step Pattern)
+          </button>
+        </div>
+      </div>
+
+      <!-- PART A: 1D ARRAYS IN DELPHI -->
+      <div id="subpanel-arrays" class="subtheory-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 rounded-2xl p-6 bg-[#111827] border border-[#334155] shadow-sm space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-lg font-extrabold text-[#38BDF8]">Static 1D Arrays &amp; Parallel Arrays</h3>
+              <button onclick="loadSampleIntoSandbox('arrayBasics')" class="px-3.5 py-1.5 rounded-xl bg-[#38BDF8] text-[#0B1120] text-xs font-extrabold hover:bg-sky-300 transition-colors">
+                Run 1D Array Sample →
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              A <strong>1D array</strong> stores a fixed-size list of elements of the <strong>same data type</strong> in contiguous RAM slots, accessed via a <strong>1-based index</strong> (<code class="font-mono text-[#38BDF8]">[1..50]</code>). Because real-world records often combine text and numbers (e.g., Name + Mark), Grade 10 Delphi uses <strong>parallel arrays</strong> that share the same index <code class="font-mono text-[#10B981]">i</code> and logical counter <code class="font-mono text-[#F59E0B]">iCount</code>.
+            </p>
+            <pre class="p-4 rounded-xl bg-[#0B1120] border border-[#334155] font-mono text-xs overflow-x-auto leading-relaxed"><code><span class="tok-kw">var</span>
+  arrNames : <span class="tok-kw">array</span>[<span class="tok-num">1</span>..<span class="tok-num">50</span>] <span class="tok-kw">of</span> <span class="tok-type">String</span>;   <span class="tok-com">// Parallel array 1: Learner names</span>
+  arrMarks : <span class="tok-kw">array</span>[<span class="tok-num">1</span>..<span class="tok-num">50</span>] <span class="tok-kw">of</span> <span class="tok-type">Integer</span>;  <span class="tok-com">// Parallel array 2: Corresponding marks</span>
+  iCount, i, iSum, iHighIdx : <span class="tok-type">Integer</span>;
+<span class="tok-kw">begin</span>
+  iCount := <span class="tok-num">3</span>;                       <span class="tok-com">// Logical size (3 of 50 slots used)</span>
+  arrNames[<span class="tok-num">1</span>] := <span class="tok-str">'Thabo'</span>;  arrMarks[<span class="tok-num">1</span>] := <span class="tok-num">78</span>;
+  arrNames[<span class="tok-num">2</span>] := <span class="tok-str">'Anika'</span>;  arrMarks[<span class="tok-num">2</span>] := <span class="tok-num">92</span>;
+  arrNames[<span class="tok-num">3</span>] := <span class="tok-str">'Sipho'</span>;  arrMarks[<span class="tok-num">3</span>] := <span class="tok-num">65</span>;
+
+  <span class="tok-com">// Finding Highest Mark &amp; Tracking Index</span>
+  iHighIdx := <span class="tok-num">1</span>;
+  <span class="tok-kw">for</span> i := <span class="tok-num">2</span> <span class="tok-kw">to</span> iCount <span class="tok-kw">do</span>
+    <span class="tok-kw">if</span> arrMarks[i] &gt; arrMarks[iHighIdx] <span class="tok-kw">then</span>
+      iHighIdx := i;
+<span class="tok-kw">end</span>;</code></pre>
+          </div>
+
+          <!-- Classic Grade 10 Array Pitfalls -->
+          <div class="lg:col-span-5 rounded-2xl p-6 bg-[#111827] border border-[#334155] shadow-sm space-y-3.5">
+            <h3 class="text-base font-extrabold text-[#F43F5E]">Top 3 Grade 10 Array Exam Pitfalls</h3>
+            <div class="p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-xs space-y-1">
+              <div class="font-bold text-[#F43F5E]">1. Range Check Error (Index 0 or &gt; N)</div>
+              <p class="text-slate-300">South African CAPS arrays start at index <code class="font-mono">1</code> (<code class="font-mono">array[1..50]</code>). Accessing <code class="font-mono">arrMarks[0]</code> or <code class="font-mono">arrMarks[51]</code> triggers a runtime <strong>Range Check Error</strong>.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-xs space-y-1">
+              <div class="font-bold text-[#F59E0B]">2. Confusing Index <code class="font-mono">i</code> vs Element <code class="font-mono">arrMarks[i]</code></div>
+              <p class="text-slate-300"><code class="font-mono">i</code> is the <em>position</em> (e.g., 2), whereas <code class="font-mono">arrMarks[i]</code> is the <em>value stored</em> at position 2 (e.g., 92). Writing <code class="font-mono">iSum := iSum + i</code> sums the indices instead of the marks!</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#38BDF8]/10 border border-[#38BDF8]/30 text-xs space-y-1">
+              <div class="font-bold text-[#38BDF8]">3. Forgetting <code class="font-mono">Inc(iCount)</code> Before Inserting</div>
+              <p class="text-slate-300">When adding a new element to a partially filled array, always check <code class="font-mono">if iCount &lt; 50</code>, call <code class="font-mono">Inc(iCount)</code>, and assign to <code class="font-mono">arrNames[iCount]</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: SEARCHING & SORTING ALGORITHMS -->
+      <div id="subpanel-algos" class="subtheory-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Linear Search -->
+          <div class="rounded-2xl p-5 bg-[#111827] border border-[#334155] flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-[#10B981]/15 text-[#10B981] font-mono text-xs font-bold">1. Linear Search</span>
+              <h3 class="text-base font-extrabold text-white">Early-Exit <code class="font-mono text-[#10B981]">WHILE</code> Search</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Uses a <code class="font-mono">WHILE</code> loop and a <code class="font-mono">bFound : Boolean</code> flag so it stops immediately once the target is found (unlike a <code class="font-mono">FOR</code> loop which wastes iterations checking remaining elements).
+              </p>
+              <pre class="p-3 rounded-xl bg-[#0B1120] border border-[#334155] font-mono text-[11px] overflow-x-auto"><code>i := <span class="tok-num">1</span>;
+bFound := <span class="tok-kw">False</span>;
+<span class="tok-kw">while</span> (i &lt;= iCount) <span class="tok-kw">and</span> (bFound = <span class="tok-kw">False</span>) <span class="tok-kw">do</span>
+<span class="tok-kw">begin</span>
+  <span class="tok-kw">if</span> <span class="tok-func">UpperCase</span>(arrNames[i]) = <span class="tok-func">UpperCase</span>(sFind) <span class="tok-kw">then</span>
+    bFound := <span class="tok-kw">True</span>
+  <span class="tok-kw">else</span>
+    <span class="tok-func">Inc</span>(i);
+<span class="tok-kw">end</span>;</code></pre>
+            </div>
+            <button onclick="loadSampleIntoSandbox('linearSearch')" class="w-full py-2 rounded-xl bg-[#10B981]/15 hover:bg-[#10B981]/25 border border-[#10B981]/30 text-[#10B981] text-xs font-bold">
+              Run Linear Search Sample →
+            </button>
+          </div>
+
+          <!-- Selection Sort -->
+          <div class="rounded-2xl p-5 bg-[#111827] border border-[#334155] flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-[#F59E0B]/15 text-[#F59E0B] font-mono text-xs font-bold">2. Selection Sort</span>
+              <h3 class="text-base font-extrabold text-white">Parallel Array Selection Sort</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Outer loop <code class="font-mono">i := 1 to iCount - 1</code> compares slot <code class="font-mono">i</code> with every subsequent slot <code class="font-mono">j := i + 1 to iCount</code>, swapping <strong>both parallel arrays</strong> whenever out of order.
+              </p>
+              <pre class="p-3 rounded-xl bg-[#0B1120] border border-[#334155] font-mono text-[11px] overflow-x-auto"><code><span class="tok-kw">for</span> i := <span class="tok-num">1</span> <span class="tok-kw">to</span> iCount - <span class="tok-num">1</span> <span class="tok-kw">do</span>
+  <span class="tok-kw">for</span> j := i + <span class="tok-num">1</span> <span class="tok-kw">to</span> iCount <span class="tok-kw">do</span>
+    <span class="tok-kw">if</span> arrMarks[j] &gt; arrMarks[i] <span class="tok-kw">then</span>
+    <span class="tok-kw">begin</span>
+      iTemp := arrMarks[i]; arrMarks[i] := arrMarks[j]; arrMarks[j] := iTemp;
+      sTemp := arrNames[i]; arrNames[i] := arrNames[j]; arrNames[j] := sTemp;
+    <span class="tok-kw">end</span>;</code></pre>
+            </div>
+            <button onclick="loadSampleIntoSandbox('selectionSort')" class="w-full py-2 rounded-xl bg-[#F59E0B]/15 hover:bg-[#F59E0B]/25 border border-[#F59E0B]/30 text-[#F59E0B] text-xs font-bold">
+              Run Selection Sort Sample →
+            </button>
+          </div>
+
+          <!-- Bubble Sort -->
+          <div class="rounded-2xl p-5 bg-[#111827] border border-[#334155] flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-[#38BDF8]/15 text-[#38BDF8] font-mono text-xs font-bold">3. Bubble Sort</span>
+              <h3 class="text-base font-extrabold text-white">Adjacent Swap Bubble Sort</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Compares adjacent pairs <code class="font-mono">arrMarks[j]</code> and <code class="font-mono">arrMarks[j + 1]</code>, bubbling the largest element to the end of the unsorted portion on each pass.
+              </p>
+              <pre class="p-3 rounded-xl bg-[#0B1120] border border-[#334155] font-mono text-[11px] overflow-x-auto"><code><span class="tok-kw">for</span> i := <span class="tok-num">1</span> <span class="tok-kw">to</span> iCount - <span class="tok-num">1</span> <span class="tok-kw">do</span>
+  <span class="tok-kw">for</span> j := <span class="tok-num">1</span> <span class="tok-kw">to</span> iCount - i <span class="tok-kw">do</span>
+    <span class="tok-kw">if</span> arrMarks[j] &gt; arrMarks[j + <span class="tok-num">1</span>] <span class="tok-kw">then</span>
+    <span class="tok-kw">begin</span>
+      iTemp := arrMarks[j];
+      arrMarks[j] := arrMarks[j + <span class="tok-num">1</span>];
+      arrMarks[j + <span class="tok-num">1</span>] := iTemp;
+    <span class="tok-kw">end</span>;</code></pre>
+            </div>
+            <button onclick="loadSampleIntoSandbox('bubbleSort')" class="w-full py-2 rounded-xl bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 border border-[#38BDF8]/30 text-[#38BDF8] text-xs font-bold">
+              Run Bubble Sort Sample →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART C: TEXTFILE HANDLING -->
+      <div id="subpanel-textfile" class="subtheory-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 rounded-2xl p-6 bg-[#111827] border border-[#334155] space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-lg font-extrabold text-[#A78BFA]">The 5-Step CAPS <code class="font-mono">TextFile</code> Pattern</h3>
+              <div class="flex gap-2">
+                <button onclick="loadSampleIntoSandbox('textfileRead')" class="px-3 py-1.5 rounded-xl bg-[#A78BFA] text-[#0B1120] text-xs font-extrabold hover:bg-violet-300">
+                  Run Read &amp; Parse →
+                </button>
+                <button onclick="loadSampleIntoSandbox('textfileWrite')" class="px-3 py-1.5 rounded-xl bg-[#1E293B] border border-[#334155] text-xs font-bold hover:border-[#A78BFA]">
+                  Run Write/Append →
+                </button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              RAM is volatile—data disappears when the program closes. A <code class="font-mono text-[#A78BFA]">TextFile</code> stores plain ASCII/UTF-8 lines permanently on secondary storage. Always follow the 5-step exam structure:
+            </p>
+            <pre class="p-4 rounded-xl bg-[#0B1120] border border-[#334155] font-mono text-xs overflow-x-auto leading-relaxed"><code><span class="tok-kw">var</span>
+  tFile : <span class="tok-type">TextFile</span>;                                   <span class="tok-com">// 1. Declare TextFile variable</span>
+  sLine, sName : <span class="tok-type">String</span>;
+  iPos, iMark, iCount : <span class="tok-type">Integer</span>;
+<span class="tok-kw">begin</span>
+  <span class="tok-kw">if</span> <span class="tok-func">FileExists</span>(<span class="tok-str">'marks.txt'</span>) = <span class="tok-kw">False</span> <span class="tok-kw">then</span>           <span class="tok-com">// 2. Prevent I/O Error 2 crash</span>
+  <span class="tok-kw">begin</span>
+    <span class="tok-func">ShowMessage</span>(<span class="tok-str">'File marks.txt not found!'</span>);
+    <span class="tok-kw">Exit</span>;
+  <span class="tok-kw">end</span>;
+
+  <span class="tok-func">AssignFile</span>(tFile, <span class="tok-str">'marks.txt'</span>);                   <span class="tok-com">// 3a. Link variable to filename</span>
+  <span class="tok-func">Reset</span>(tFile);                                     <span class="tok-com">// 3b. Open for reading from line 1</span>
+  iCount := <span class="tok-num">0</span>;
+
+  <span class="tok-kw">while</span> <span class="tok-kw">not</span> <span class="tok-func">Eof</span>(tFile) <span class="tok-kw">do</span>                           <span class="tok-com">// 4. Loop until End-Of-File</span>
+  <span class="tok-kw">begin</span>
+    <span class="tok-func">Readln</span>(tFile, sLine);
+    iPos := <span class="tok-func">Pos</span>(<span class="tok-str">'#'</span>, sLine);                        <span class="tok-com">// Split 'Thabo#78' at '#'</span>
+    <span class="tok-func">Inc</span>(iCount);
+    arrNames[iCount] := <span class="tok-func">Copy</span>(sLine, <span class="tok-num">1</span>, iPos - <span class="tok-num">1</span>);
+    <span class="tok-func">Delete</span>(sLine, <span class="tok-num">1</span>, iPos);
+    arrMarks[iCount] := <span class="tok-func">StrToInt</span>(sLine);
+  <span class="tok-kw">end</span>;
+
+  <span class="tok-func">CloseFile</span>(tFile);                                 <span class="tok-com">// 5. Always close &amp; unlock file!</span>
+<span class="tok-kw">end</span>;</code></pre>
+          </div>
+
+          <!-- File Modes & String Parsing Reference -->
+          <div class="lg:col-span-5 rounded-2xl p-6 bg-[#111827] border border-[#334155] space-y-4">
+            <h3 class="text-base font-extrabold text-white">File Opening Modes &amp; String Splitting</h3>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-[#0B1120] border border-[#334155]">
+                <span class="font-mono font-bold text-[#38BDF8]">Reset(tFile)</span>
+                <p class="text-slate-300 mt-1">Opens an <strong>existing</strong> file for <strong>reading</strong> from the top. Crashes with <code class="font-mono text-[#F43F5E]">I/O Error 2</code> if the file does not exist.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#0B1120] border border-[#334155]">
+                <span class="font-mono font-bold text-[#F59E0B]">Rewrite(tFile)</span>
+                <p class="text-slate-300 mt-1">Creates a brand-new file for <strong>writing</strong>. <strong>Warning:</strong> Erases all existing content if the file already exists!</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#0B1120] border border-[#334155]">
+                <span class="font-mono font-bold text-[#10B981]">Append(tFile)</span>
+                <p class="text-slate-300 mt-1">Opens an existing file to <strong>add new lines at the bottom</strong> without deleting old lines.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#A78BFA]/10 border border-[#A78BFA]/30">
+                <span class="font-mono font-bold text-[#A78BFA]">Pos / Copy / Delete Trio</span>
+                <p class="text-slate-300 mt-1">For <code class="font-mono">sLine := 'Anika#92'</code>: <code class="font-mono">Pos('#', sLine)</code> returns <code class="font-mono">6</code>. <code class="font-mono">Copy(sLine, 1, 5)</code> extracts <code class="font-mono">'Anika'</code>, and <code class="font-mono">Delete(sLine, 1, 6)</code> leaves <code class="font-mono">'92'</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PARALLEL ARRAY & ALGORITHM VISUALIZER -->
+      <div class="rounded-2xl p-6 bg-[#111827] border border-[#334155] shadow-lg space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#334155] pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Interactive Algorithm &amp; Parallel Array Visualizer</span>
+            <h3 class="text-lg font-extrabold text-white mt-0.5">Watch Linear Search, Selection Sort &amp; Bubble Sort in Memory</h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="viz-algo-select" onchange="initVizArray()" class="px-3 py-2 rounded-xl bg-[#0B1120] border border-[#334155] text-xs font-semibold text-white outline-none focus:ring-2 focus:ring-[#38BDF8]">
+              <option value="linear">Linear Search (Find 'Zinhle')</option>
+              <option value="selection">Selection Sort (Ascending by Mark)</option>
+              <option value="bubble">Bubble Sort (Descending by Mark)</option>
+            </select>
+
+            <button onclick="stepViz()" class="px-3.5 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-xs font-bold text-white">
+              Step →
+            </button>
+            <button onclick="toggleAutoPlayViz()" id="viz-play-btn" class="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#0B1120] text-xs font-extrabold shadow">
+              ▶ Auto-Play
+            </button>
+            <button onclick="initVizArray()" class="px-3 py-2 rounded-xl border border-[#334155] text-xs font-semibold text-slate-300 hover:bg-[#1E293B]">
+              Reset Array
+            </button>
+          </div>
+        </div>
+
+        <!-- Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+          <div class="p-3 rounded-xl bg-[#0B1120] border border-[#334155]">
+            <span class="text-slate-400 block text-[10px]">POINTERS</span>
+            <span id="viz-pointers" class="font-bold text-[#38BDF8]">i = 1, j = -</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0B1120] border border-[#334155]">
+            <span class="text-slate-400 block text-[10px]">COMPARISONS</span>
+            <span id="viz-comps" class="font-bold text-[#F59E0B]">0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0B1120] border border-[#334155]">
+            <span class="text-slate-400 block text-[10px]">PARALLEL SWAPS</span>
+            <span id="viz-swaps" class="font-bold text-[#A78BFA]">0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0B1120] border border-[#334155]">
+            <span class="text-slate-400 block text-[10px]">STATUS</span>
+            <span id="viz-status" class="font-bold text-[#10B981]">Ready</span>
+          </div>
+        </div>
+
+        <!-- Visual Parallel Array Slots -->
+        <div id="viz-array-container" class="grid grid-cols-5 gap-3"></div>
+
+        <!-- Narration Banner -->
+        <div id="viz-narration" class="p-3.5 rounded-xl bg-[#1E293B] border border-[#334155] font-mono text-xs text-slate-200">
+          Click "Step →" or "▶ Auto-Play" to trace how Delphi compares and swaps parallel arrays arrNames[1..5] and arrMarks[1..5].
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: LIVE DELPHI SANDBOX & EXECUTION REPORTER                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-sandbox" class="main-tab-section hidden space-y-5">
+      <!-- Top Sandbox Toolbar -->
+      <div class="rounded-2xl p-4 bg-[#111827] border border-[#334155] shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="sample-select" class="text-xs font-bold uppercase tracking-wider text-slate-400">Load Sample:</label>
+          <select id="sample-select" onchange="loadSelectedSample()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#0B1120] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-[#38BDF8]">
+            <option value="arrayBasics">1. 1D Array Basics: Highest Mark &amp; Average</option>
+            <option value="linearSearch">2. Parallel Arrays &amp; Linear Search (WHILE + bFound)</option>
+            <option value="selectionSort">3. Selection Sort on Parallel Arrays (Top Achievers)</option>
+            <option value="bubbleSort">4. Bubble Sort (Ascending Order)</option>
+            <option value="textfileRead">5. TextFile Read &amp; Delimiter Parsing (marks.txt)</option>
+            <option value="textfileWrite">6. TextFile Write &amp; Append (Rewrite vs Append)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="loadSelectedSample()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#334155] text-slate-300 hover:bg-[#1E293B] transition-colors">
+            Reset Code
+          </button>
+          <button onclick="runSandboxCode()" class="px-5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#0B1120] text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Run Program (F9)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main 12-Col IDE & Virtual File System Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left 7 Cols: Delphi Code Editor + VCL Inputs + Virtual File System -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="rounded-2xl overflow-hidden border border-[#334155] bg-[#111827] shadow-md flex flex-col">
+            <!-- Editor Header -->
+            <div class="px-4 py-2.5 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#F43F5E]"></span>
+                <span class="w-3 h-3 rounded-full bg-[#F59E0B]"></span>
+                <span class="w-3 h-3 rounded-full bg-[#10B981]"></span>
+                <span class="ml-2 font-mono text-xs font-semibold text-slate-200">frmArraysFiles_u.pas — btnExecuteClick</span>
+              </div>
+              <span class="text-[11px] font-mono text-[#38BDF8]">Object Pascal (Delphi)</span>
+            </div>
+
+            <!-- Simulated VCL Form Inputs -->
+            <div class="px-4 py-2.5 bg-[#0B1120] border-b border-[#334155] flex flex-wrap items-center gap-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">VCL Inputs:</span>
+              <div class="flex items-center gap-1.5">
+                <label for="vcl-edtInput" class="font-mono text-xs text-slate-400">edtInput.Text =</label>
+                <input id="vcl-edtInput" type="text" value="Zinhle" class="w-28 px-2.5 py-1 rounded-lg font-mono text-xs bg-[#1E293B] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-[#38BDF8]" />
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label for="vcl-inputQueue" class="font-mono text-xs text-slate-400">InputBox Queue =</label>
+                <input id="vcl-inputQueue" type="text" value="80, 95, 70" class="w-36 px-2.5 py-1 rounded-lg font-mono text-xs bg-[#1E293B] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
+              </div>
+            </div>
+
+            <!-- Code Editor -->
+            <div class="flex min-h-[330px] max-h-[430px] overflow-auto relative bg-[#0B1120]">
+              <div id="sandbox-lines" class="select-none py-3.5 px-3 text-right font-mono text-xs leading-[1.6] text-slate-600 bg-[#0B1120] border-r border-[#1E293B]">
+                1
+              </div>
+              <div class="code-editor-wrap flex-1 min-w-0">
+                <pre id="sandbox-highlight" class="code-highlight" aria-hidden="true"></pre>
+                <textarea id="sandbox-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Virtual File System Panel -->
+          <div class="rounded-2xl overflow-hidden border border-[#334155] bg-[#111827] shadow-md">
+            <div class="px-4 py-2.5 bg-[#1E293B] border-b border-[#334155] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#A78BFA]">Virtual Disk / TextFile Manager</span>
+                <span class="text-[11px] text-slate-400 font-mono">(Project Folder)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="vfs-file-select" onchange="selectVfsFile()" class="px-2.5 py-1 rounded-lg bg-[#0B1120] border border-[#334155] font-mono text-xs text-white outline-none"></select>
+                <button onclick="promptNewVfsFile()" class="px-2.5 py-1 rounded-lg bg-[#A78BFA]/20 hover:bg-[#A78BFA]/30 border border-[#A78BFA]/40 text-[#A78BFA] text-xs font-bold">
+                  + New .txt
+                </button>
+                <button onclick="resetVirtualFileSystem()" class="px-2.5 py-1 rounded-lg border border-[#334155] text-slate-400 hover:text-white text-xs">
+                  Reset Files
+                </button>
+              </div>
+            </div>
+            <div class="p-3 bg-[#0B1120]">
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+                <span>Editing: <strong id="vfs-current-filename" class="text-[#A78BFA]">marks.txt</strong></span>
+                <span id="vfs-line-count">5 lines</span>
+              </div>
+              <textarea id="vfs-editor" oninput="saveCurrentVfsEdit()" rows="4" class="w-full p-2.5 rounded-xl bg-[#111827] border border-[#334155] font-mono text-xs text-emerald-300 focus:outline-none focus:ring-2 focus:ring-[#A78BFA]" spellcheck="false"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Output, 1D Array State Inspector & TextFile Audit Report -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- VCL Output Card -->
+          <div class="rounded-2xl overflow-hidden border border-[#334155] bg-[#111827] shadow-md flex flex-col">
+            <div class="px-4 py-2.5 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-200">VCL Output &amp; Diagnostics</span>
+              <span id="compile-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-300">
+                Ready
+              </span>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="p-2.5 rounded-xl bg-[#0B1120] border border-[#334155] flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">lblOutput.Caption:</span>
+                <span id="vcl-lblOutput" class="font-mono text-xs font-bold text-[#38BDF8] truncate">(Not set)</span>
+              </div>
+
+              <div id="showmessage-container" class="space-y-2"></div>
+
+              <div>
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  <span>redOutput.Lines (TRichEdit)</span>
+                  <span id="exec-time" class="font-mono text-[#10B981]">0 ms</span>
+                </div>
+                <pre id="memo-output" class="p-3 rounded-xl bg-[#0B1120] text-[#10B981] font-mono text-xs min-h-[120px] max-h-[175px] overflow-auto border border-[#334155] leading-relaxed whitespace-pre-wrap">// Click "Run Program (F9)" to compile &amp; execute...</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1D Array State Inspector -->
+          <div class="rounded-2xl overflow-hidden border border-[#334155] bg-[#111827] shadow-md">
+            <div class="px-4 py-2.5 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">1D Array State Inspector</span>
+              <span id="array-logical-badge" class="font-mono text-[11px] text-slate-400">Parallel View</span>
+            </div>
+            <div id="array-inspector-body" class="p-3 overflow-auto max-h-44">
+              <div class="text-xs text-slate-400 font-mono p-1">Run code to inspect populated 1D array indices [1..N]...</div>
+            </div>
+          </div>
+
+          <!-- TextFile Operation & File State Audit -->
+          <div class="rounded-2xl overflow-hidden border border-[#334155] bg-[#111827] shadow-md flex-1">
+            <div class="px-4 py-2.5 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#A78BFA]">TextFile Operation Audit</span>
+              <span id="file-close-badge" class="font-mono text-[11px] text-slate-400">Idle</span>
+            </div>
+            <div id="file-audit-body" class="p-3 overflow-auto max-h-44 space-y-1.5 font-mono text-[11px]">
+              <div class="text-slate-400 p-1">No TextFile operations executed yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: ALGORITHM & FILE STEPPER + CAPS ERROR SPOTTER                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-stepper" class="main-tab-section hidden space-y-8">
+      <!-- Top Section: Paper 2 Trace Table Simulator -->
+      <div class="space-y-4">
+        <div class="rounded-2xl p-6 bg-[#111827] border border-[#334155] shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">CAPS Paper 2 Algorithm &amp; String Parsing Verification</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Step-by-Step Trace Table Simulator</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Trace Linear Search, Selection Sort, and TextFile delimiter parsing (<code class="font-mono text-[#A78BFA]">Pos / Copy / Delete</code>) line-by-line.
+            </p>
+          </div>
+
+          <select id="trace-scenario-select" onchange="loadTraceScenario()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#0B1120] border border-[#334155] text-white outline-none focus:ring-2 focus:ring-[#F59E0B]">
+            <option value="0">1. Linear Search with bFound Flag (WHILE Loop)</option>
+            <option value="1">2. Selection Sort Pass-by-Pass (arrMarks[1..4])</option>
+            <option value="2">3. TextFile Delimiter Parsing ('Sipho#85' with Pos/Copy/Delete)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 rounded-2xl overflow-hidden bg-[#111827] border border-[#334155]">
+            <div class="px-4 py-3 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-[#F59E0B]" id="trace-code-title">LinearSearch.pas</span>
+              <span id="trace-step-indicator" class="font-mono text-xs text-slate-400">Step 1 / 6</span>
+            </div>
+            <div id="trace-code-lines" class="p-4 font-mono text-xs space-y-1 bg-[#0B1120] text-slate-200 overflow-x-auto"></div>
+            <div class="p-3.5 bg-[#1E293B]/70 border-t border-[#334155] flex items-center justify-between gap-2">
+              <div class="flex gap-2">
+                <button onclick="stepTrace(-1)" class="px-3 py-1.5 rounded-lg border border-[#334155] text-xs font-bold text-slate-200 hover:bg-[#1E293B]">← Prev</button>
+                <button onclick="stepTrace(1)" class="px-3.5 py-1.5 rounded-lg bg-[#F59E0B] text-[#0B1120] text-xs font-extrabold hover:bg-amber-400">Next Step →</button>
+              </div>
+              <button onclick="stepTraceAll()" class="px-3 py-1.5 rounded-lg bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30 text-xs font-bold">Show Full Table</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="rounded-2xl overflow-hidden bg-[#111827] border border-[#334155]">
+              <div class="px-4 py-3 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#10B981]">Paper 2 Trace Table</span>
+                <span class="text-[11px] text-slate-400">Tracks variable state per execution step</span>
+              </div>
+              <div id="trace-table-container" class="overflow-x-auto"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#111827] border border-[#334155] space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">Step Explanation</div>
+              <p id="trace-step-note" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: Interactive CAPS Error Spotter (6 Realistic Bugs) -->
+      <div class="rounded-2xl p-6 bg-[#111827] border border-[#334155] space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#334155] pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#F43F5E]">Interactive Exam Diagnostic Trainer</span>
+            <h3 class="text-lg font-extrabold text-white mt-0.5">Grade 10 Array &amp; TextFile Bug Spotter (6 Classic Exam Traps)</h3>
+          </div>
+          <span id="bug-spotter-score" class="font-mono text-xs font-bold px-3 py-1.5 rounded-xl bg-[#1E293B] border border-[#334155] text-[#10B981]">
+            Diagnosed: 0 / 6
+          </span>
+        </div>
+
+        <div id="bug-spotter-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: PRACTICE CODING CHALLENGES & PAPER 1/2 QUIZ                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-practice" class="main-tab-section hidden space-y-6">
+      <div class="rounded-2xl p-6 bg-[#111827] border border-[#334155] shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Grade 10 IT Auto-Graded Practical &amp; Theory Lab</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Complete all 4 hands-on Delphi coding challenges and the 5-question Paper 1/2 quiz to earn 500 XP!
+          </p>
+        </div>
+        <div class="px-4 py-2.5 rounded-xl bg-[#0B1120] border border-[#334155] font-mono text-xs sm:text-sm font-extrabold text-[#10B981]" id="practice-summary-pill">
+          0 / 5 Completed (0 XP)
+        </div>
+      </div>
+
+      <!-- 5 Challenge Selector Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <button onclick="selectChallenge(0)" id="chal-btn-0" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-[#38BDF8]">Challenge 1 • 100 XP</span>
+            <span id="chal-status-0" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-white mt-1">1D Array Sum &amp; Over-R100</div>
+        </button>
+
+        <button onclick="selectChallenge(1)" id="chal-btn-1" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-[#10B981]">Challenge 2 • 100 XP</span>
+            <span id="chal-status-1" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-white mt-1">Linear Search for 'Zinhle'</div>
+        </button>
+
+        <button onclick="selectChallenge(2)" id="chal-btn-2" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-[#F59E0B]">Challenge 3 • 100 XP</span>
+            <span id="chal-status-2" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-white mt-1">Ascending Array Sort</div>
+        </button>
+
+        <button onclick="selectChallenge(3)" id="chal-btn-3" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-[#A78BFA]">Challenge 4 • 100 XP</span>
+            <span id="chal-status-3" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-white mt-1">TextFile Parser &amp; Average</div>
+        </button>
+
+        <button onclick="selectChallenge(4)" id="chal-btn-4" class="chal-tab p-3.5 rounded-xl border text-left transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase text-[#F43F5E]">Challenge 5 • 100 XP</span>
+            <span id="chal-status-4" class="text-xs font-bold text-slate-400">○</span>
+          </div>
+          <div class="font-bold text-xs sm:text-sm text-white mt-1">Paper 1/2 Mastery Quiz</div>
+        </button>
+      </div>
+
+      <!-- Coding Challenge Workspace (0..3) -->
+      <div id="coding-challenge-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 rounded-2xl p-6 bg-[#111827] border border-[#334155] flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#38BDF8]/15 text-[#38BDF8] text-xs font-bold" id="chal-badge">
+              Challenge 1
+            </div>
+            <h3 id="chal-title" class="text-lg font-extrabold text-white">Title</h3>
+            <p id="chal-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+            <div id="chal-specs" class="p-3.5 rounded-xl bg-[#0B1120] border border-[#334155] text-xs font-mono space-y-1 text-slate-300 whitespace-pre-line"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleChallengeHint()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30 hover:bg-[#F59E0B]/25">
+                💡 Toggle Hint
+              </button>
+              <button onclick="loadChallengeSolution()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1E293B] border border-[#334155] text-slate-200 hover:bg-slate-700">
+                Load Model Solution
+              </button>
+            </div>
+            <div id="chal-hint-box" class="hidden p-3 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-xs text-amber-200 whitespace-pre-line"></div>
+          </div>
+
+          <div class="border-t border-[#334155] pt-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Automated Test Cases</div>
+            <div id="chal-results" class="space-y-2 text-xs">
+              <div class="text-slate-400 italic">Click "Submit &amp; Verify Code" to test your solution.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Challenge Editor -->
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden border border-[#334155] bg-[#111827] shadow-md flex flex-col">
+          <div class="px-4 py-2.5 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between">
+            <span class="font-mono text-xs font-semibold text-slate-200">PracticalTask_u.pas</span>
+            <div class="flex items-center gap-2">
+              <button onclick="resetChallengeCode()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#334155] text-slate-300 hover:bg-slate-700">
+                Reset
+              </button>
+              <button onclick="gradeCurrentChallenge()" class="px-4 py-1.5 rounded-lg bg-[#10B981] hover:bg-emerald-400 text-[#0B1120] text-xs font-extrabold shadow">
+                ✓ Submit &amp; Verify Code
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-1 min-h-[360px] overflow-auto relative bg-[#0B1120]">
+            <div id="chal-lines" class="select-none py-3.5 px-3 text-right font-mono text-xs leading-[1.6] text-slate-600 bg-[#0B1120] border-r border-[#1E293B]">1</div>
+            <div class="code-editor-wrap flex-1 min-w-0">
+              <pre id="chal-highlight" class="code-highlight" aria-hidden="true"></pre>
+              <textarea id="chal-code" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Challenge 5 (Index 4): 5-Question Paper 1/2 Quiz -->
+      <div id="quiz-challenge-panel" class="hidden rounded-2xl p-6 bg-[#111827] border border-[#334155] shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#334155] pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-[#F43F5E]">Challenge 5 • CAPS Paper 1 &amp; Paper 2 Exam Check</span>
+            <h3 class="text-lg font-extrabold text-white mt-0.5">5-Question 1D Arrays, Sorting &amp; TextFile Quiz</h3>
+          </div>
+          <button onclick="gradeQuiz()" class="px-5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#0B1120] text-xs sm:text-sm font-extrabold shadow">
+            Check Quiz Answers
+          </button>
+        </div>
+        <div id="quiz-questions-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#334155] bg-[#111827] py-5 px-4 text-center text-xs text-slate-400">
+    Delphi Array &amp; TextFile Lab — Built for South African Grade 10 Information Technology (CAPS) Learners
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. VIRTUAL FILE SYSTEM (PRE-POPULATED WITH SA CAPS .TXT FILES)
+    // =========================================================================
+    const DEFAULT_VFS = {
+      'marks.txt': 'Thabo#78\nAnika#92\nSipho#65\nZinhle#84\nLiam#51',
+      'learners.txt': 'Thabo Mokoena\nAnika Naidoo\nSipho Ndlovu\nZinhle Dlamini\nLiam van der Merwe'
+    };
+
+    let virtualFiles = { ...DEFAULT_VFS };
+    let selectedVfsName = 'marks.txt';
+
+    function refreshVfsUI() {
+      const sel = document.getElementById('vfs-file-select');
+      const names = Object.keys(virtualFiles);
+      if (!names.includes(selectedVfsName)) {
+        selectedVfsName = names[0] || 'marks.txt';
+      }
+      sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === selectedVfsName ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+      document.getElementById('vfs-current-filename').textContent = selectedVfsName;
+      const content = virtualFiles[selectedVfsName] ?? '';
+      document.getElementById('vfs-editor').value = content;
+      const lineCount = content === '' ? 0 : content.split('\n').length;
+      document.getElementById('vfs-line-count').textContent = `${lineCount} line(s)`;
+    }
+
+    function selectVfsFile() {
+      selectedVfsName = document.getElementById('vfs-file-select').value;
+      refreshVfsUI();
+    }
+
+    function saveCurrentVfsEdit() {
+      virtualFiles[selectedVfsName] = document.getElementById('vfs-editor').value;
+      const content = virtualFiles[selectedVfsName];
+      const lineCount = content === '' ? 0 : content.split('\n').length;
+      document.getElementById('vfs-line-count').textContent = `${lineCount} line(s)`;
+    }
+
+    function promptNewVfsFile() {
+      let idx = 1;
+      let candidate = `notes${idx}.txt`;
+      while (virtualFiles[candidate] !== undefined) {
+        idx++;
+        candidate = `notes${idx}.txt`;
+      }
+      virtualFiles[candidate] = 'Sample Line 1\nSample Line 2';
+      selectedVfsName = candidate;
+      refreshVfsUI();
+    }
+
+    function resetVirtualFileSystem() {
+      virtualFiles = { ...DEFAULT_VFS };
+      selectedVfsName = 'marks.txt';
+      refreshVfsUI();
+    }
+
+    // =========================================================================
+    // 2. 6 PRE-LOADED SOUTH AFRICAN CAPS SAMPLE PROGRAMS
+    // =========================================================================
+    const SAMPLE_PROGRAMS = {
+      arrayBasics: {
+        edtInput: '5',
+        queue: '78, 92, 65, 84, 51',
+        code: `// Sample 1: 1D Array Basics — Highest Mark & Class Average
+var
+  arrMarks : array[1..10] of Integer;
+  iCount, i, iSum, iHighIdx : Integer;
+  rAvg : Real;
+begin
+  iCount := 5;
+  arrMarks[1] := 78;
+  arrMarks[2] := 92;
+  arrMarks[3] := 65;
+  arrMarks[4] := 84;
+  arrMarks[5] := 51;
+
+  iSum := 0;
+  iHighIdx := 1;
+  redOutput.Clear;
+
+  for i := 1 to iCount do
+  begin
+    redOutput.Lines.Add('Learner #' + IntToStr(i) + ': ' + IntToStr(arrMarks[i]) + '%');
+    iSum := iSum + arrMarks[i];
+    if arrMarks[i] > arrMarks[iHighIdx] then
+      iHighIdx := i;
+  end;
+
+  rAvg := iSum / iCount;
+  lblOutput.Caption := 'Avg: ' + FloatToStrF(rAvg, ffFixed, 8, 1) + '% | Top: ' + IntToStr(arrMarks[iHighIdx]) + '%';
+end;`
+      },
+      linearSearch: {
+        edtInput: 'Zinhle',
+        queue: '1, 2, 3',
+        code: `// Sample 2: Parallel Arrays & Early-Exit Linear Search (WHILE + bFound)
+var
+  arrNames : array[1..10] of String;
+  arrMarks : array[1..10] of Integer;
+  iCount, i : Integer;
+  sSearch : String;
+  bFound : Boolean;
+begin
+  iCount := 5;
+  arrNames[1] := 'Thabo';  arrMarks[1] := 78;
+  arrNames[2] := 'Anika';  arrMarks[2] := 92;
+  arrNames[3] := 'Sipho';  arrMarks[3] := 65;
+  arrNames[4] := 'Zinhle'; arrMarks[4] := 84;
+  arrNames[5] := 'Liam';   arrMarks[5] := 51;
+
+  sSearch := edtInput.Text;
+  i := 1;
+  bFound := False;
+
+  while (i <= iCount) and (bFound = False) do
+  begin
+    if UpperCase(arrNames[i]) = UpperCase(sSearch) then
+      bFound := True
+    else
+      Inc(i);
+  end;
+
+  redOutput.Clear;
+  if bFound then
+  begin
+    redOutput.Lines.Add('FOUND ' + arrNames[i] + ' at index [' + IntToStr(i) + ']!');
+    redOutput.Lines.Add('IT Term Mark: ' + IntToStr(arrMarks[i]) + '%');
+    lblOutput.Caption := arrNames[i] + ': ' + IntToStr(arrMarks[i]) + '% (Index ' + IntToStr(i) + ')';
+  end
+  else
+  begin
+    redOutput.Lines.Add('Learner "' + sSearch + '" not found after ' + IntToStr(iCount) + ' checks.');
+    lblOutput.Caption := 'Not Found';
+  end;
+end;`
+      },
+      selectionSort: {
+        edtInput: 'Top',
+        queue: '1, 2',
+        code: `// Sample 3: Selection Sort (Descending) on Parallel Arrays
+var
+  arrNames : array[1..10] of String;
+  arrMarks : array[1..10] of Integer;
+  iCount, i, j, iTemp : Integer;
+  sTemp : String;
+begin
+  iCount := 5;
+  arrNames[1] := 'Thabo';  arrMarks[1] := 78;
+  arrNames[2] := 'Anika';  arrMarks[2] := 92;
+  arrNames[3] := 'Sipho';  arrMarks[3] := 65;
+  arrNames[4] := 'Zinhle'; arrMarks[4] := 84;
+  arrNames[5] := 'Liam';   arrMarks[5] := 51;
+
+  // Selection Sort: Highest mark first (Descending)
+  for i := 1 to iCount - 1 do
+    for j := i + 1 to iCount do
+      if arrMarks[j] > arrMarks[i] then
+      begin
+        // Swap BOTH parallel arrays to keep records aligned!
+        iTemp := arrMarks[i];
+        arrMarks[i] := arrMarks[j];
+        arrMarks[j] := iTemp;
+
+        sTemp := arrNames[i];
+        arrNames[i] := arrNames[j];
+        arrNames[j] := sTemp;
+      end;
+
+  redOutput.Clear;
+  redOutput.Lines.Add('=== Grade 10 IT Merit List ===');
+  for i := 1 to iCount do
+    redOutput.Lines.Add(IntToStr(i) + '. ' + arrNames[i] + ' - ' + IntToStr(arrMarks[i]) + '%');
+
+  lblOutput.Caption := '1st Place: ' + arrNames[1] + ' (' + IntToStr(arrMarks[1]) + '%)';
+end;`
+      },
+      bubbleSort: {
+        edtInput: 'Asc',
+        queue: '1, 2',
+        code: `// Sample 4: Bubble Sort (Ascending Order)
+var
+  arrScores : array[1..10] of Integer;
+  iCount, i, j, iTemp : Integer;
+begin
+  iCount := 5;
+  arrScores[1] := 88;
+  arrScores[2] := 42;
+  arrScores[3] := 95;
+  arrScores[4] := 61;
+  arrScores[5] := 73;
+
+  // Bubble Sort: Adjacent comparisons bubble largest to the right
+  for i := 1 to iCount - 1 do
+    for j := 1 to iCount - i do
+      if arrScores[j] > arrScores[j + 1] then
+      begin
+        iTemp := arrScores[j];
+        arrScores[j] := arrScores[j + 1];
+        arrScores[j + 1] := iTemp;
+      end;
+
+  redOutput.Clear;
+  for i := 1 to iCount do
+    redOutput.Lines.Add('Slot [' + IntToStr(i) + '] = ' + IntToStr(arrScores[i]));
+
+  lblOutput.Caption := 'Lowest: ' + IntToStr(arrScores[1]) + ' | Highest: ' + IntToStr(arrScores[iCount]);
+end;`
+      },
+      textfileRead: {
+        edtInput: 'marks.txt',
+        queue: '1, 2',
+        code: `// Sample 5: TextFile Read & Delimiter Parsing ('Name#Mark' in marks.txt)
+var
+  tFile : TextFile;
+  arrNames : array[1..50] of String;
+  arrMarks : array[1..50] of Integer;
+  sLine : String;
+  iPos, iCount, iSum : Integer;
+begin
+  if FileExists('marks.txt') = False then
+  begin
+    ShowMessage('Error: marks.txt does not exist!');
+    Exit;
+  end;
+
+  AssignFile(tFile, 'marks.txt');
+  Reset(tFile);
+  iCount := 0;
+  iSum := 0;
+
+  while not Eof(tFile) do
+  begin
+    Readln(tFile, sLine);
+    iPos := Pos('#', sLine);
+    if iPos > 0 then
+    begin
+      Inc(iCount);
+      arrNames[iCount] := Copy(sLine, 1, iPos - 1);
+      Delete(sLine, 1, iPos);
+      arrMarks[iCount] := StrToInt(sLine);
+      iSum := iSum + arrMarks[iCount];
+    end;
+  end;
+
+  CloseFile(tFile);
+
+  redOutput.Clear;
+  redOutput.Lines.Add('Loaded ' + IntToStr(iCount) + ' learners from marks.txt:');
+  for iPos := 1 to iCount do
+    redOutput.Lines.Add('  ' + arrNames[iPos] + ' -> ' + IntToStr(arrMarks[iPos]) + '%');
+
+  lblOutput.Caption := 'Class Avg: ' + FloatToStrF(iSum / iCount, ffFixed, 8, 1) + '%';
+end;`
+      },
+      textfileWrite: {
+        edtInput: 'Kabelo#89',
+        queue: '1, 2',
+        code: `// Sample 6: TextFile Append & Report Generation (Append + Rewrite)
+// Appends edtInput.Text to marks.txt, then writes summary to report.txt
+var
+  tMarks, tReport : TextFile;
+  sNewRecord : String;
+begin
+  sNewRecord := edtInput.Text;
+
+  // 1. Append new learner line to existing marks.txt
+  AssignFile(tMarks, 'marks.txt');
+  if FileExists('marks.txt') then
+    Append(tMarks)
+  else
+    Rewrite(tMarks);
+  Writeln(tMarks, sNewRecord);
+  CloseFile(tMarks);
+
+  // 2. Create/Overwrite report.txt using Rewrite
+  AssignFile(tReport, 'report.txt');
+  Rewrite(tReport);
+  Writeln(tReport, '=== CAPS IT AUDIT LOG ===');
+  Writeln(tReport, 'Appended record: ' + sNewRecord);
+  CloseFile(tReport);
+
+  redOutput.Clear;
+  redOutput.Lines.Add('Appended "' + sNewRecord + '" to marks.txt');
+  redOutput.Lines.Add('Generated report.txt (check Virtual Disk Manager!)');
+  lblOutput.Caption := 'Saved & Closed Files ✓';
+end;`
+      }
+    };
+
+    // =========================================================================
+    // 3. INTERACTIVE ALGORITHM VISUALIZER (TAB 1)
+    // =========================================================================
+    const BASE_VIZ_DATA = [
+      { name: 'Thabo', mark: 72 },
+      { name: 'Sipho', mark: 88 },
+      { name: 'Anika', mark: 64 },
+      { name: 'Liam', mark: 91 },
+      { name: 'Zinhle', mark: 55 }
+    ];
+
+    let vizItems = [];
+    let vizAlgo = 'linear';
+    let vizState = {};
+    let vizTimer = null;
+
+    function initVizArray() {
+      stopAutoPlayViz();
+      vizAlgo = document.getElementById('viz-algo-select').value;
+      vizItems = BASE_VIZ_DATA.map(d => ({ ...d }));
+      vizState = {
+        i: 1,
+        j: vizAlgo === 'selection' ? 2 : 1,
+        comps: 0,
+        swaps: 0,
+        done: false,
+        activeA: -1,
+        activeB: -1,
+        foundIdx: -1,
+        sortedBoundary: vizAlgo === 'selection' ? 0 : 6
+      };
+      document.getElementById('viz-pointers').textContent = `i = 1, j = ${vizAlgo === 'linear' ? '-' : vizState.j}`;
+      document.getElementById('viz-comps').textContent = '0';
+      document.getElementById('viz-swaps').textContent = '0';
+      document.getElementById('viz-status').textContent = 'Ready';
+      document.getElementById('viz-narration').textContent = 'Initialized arrNames[1..5] and arrMarks[1..5]. Press "Step →" or "▶ Auto-Play".';
+      renderVizCards();
+    }
+
+    function renderVizCards() {
+      const wrap = document.getElementById('viz-array-container');
+      wrap.innerHTML = vizItems.map((item, idx0) => {
+        const idx1 = idx0 + 1;
+        let borderCls = 'border-[#334155] bg-[#0B1120]';
+        let tag = '';
+        if (vizState.foundIdx === idx1) {
+          borderCls = 'border-[#10B981] bg-[#10B981]/15 ring-2 ring-[#10B981]';
+          tag = '<span class="text-[10px] font-bold text-[#10B981]">FOUND!</span>';
+        } else if (idx1 === vizState.activeA || idx1 === vizState.activeB) {
+          borderCls = 'border-[#F59E0B] bg-[#F59E0B]/15 ring-1 ring-[#F59E0B]';
+          tag = `<span class="text-[10px] font-bold text-[#F59E0B]">${idx1 === vizState.activeA ? 'Ptr A' : 'Ptr B'}</span>`;
+        } else if ((vizAlgo === 'selection' && idx1 <= vizState.sortedBoundary) || (vizAlgo === 'bubble' && idx1 >= vizState.sortedBoundary)) {
+          borderCls = 'border-[#10B981]/50 bg-[#10B981]/5';
+          tag = '<span class="text-[10px] font-bold text-[#10B981]">Sorted</span>';
+        }
+
+        return `
+          <div class="p-3 rounded-xl border ${borderCls} transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between font-mono text-[11px]">
+              <span class="text-[#38BDF8] font-bold">[${idx1}]</span>
+              ${tag}
+            </div>
+            <div class="mt-2 font-mono text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(item.name)}</div>
+            <div class="mt-1 font-mono text-base sm:text-lg font-extrabold text-[#10B981]">${item.mark}%</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function stepViz() {
+      if (vizState.done) {
+        stopAutoPlayViz();
+        return;
+      }
+      const n = vizItems.length;
+
+      if (vizAlgo === 'linear') {
+        const i = vizState.i;
+        if (i > n) {
+          vizState.done = true;
+          vizState.activeA = -1;
+          document.getElementById('viz-status').textContent = 'Not Found';
+          document.getElementById('viz-narration').textContent = 'Loop ended (i > 5). Target not found.';
+          renderVizCards();
+          return;
+        }
+        vizState.activeA = i;
+        vizState.comps++;
+        document.getElementById('viz-pointers').textContent = `i = ${i}, bFound = False`;
+        document.getElementById('viz-comps').textContent = vizState.comps;
+
+        if (vizItems[i - 1].name === 'Zinhle') {
+          vizState.foundIdx = i;
+          vizState.done = true;
+          document.getElementById('viz-pointers').textContent = `i = ${i}, bFound = True`;
+          document.getElementById('viz-status').textContent = `Found at [${i}]`;
+          document.getElementById('viz-narration').textContent = `Match! arrNames[${i}] = 'Zinhle' (Mark: ${vizItems[i - 1].mark}%). bFound := True exits WHILE immediately!`;
+          stopAutoPlayViz();
+        } else {
+          document.getElementById('viz-narration').textContent = `Checked arrNames[${i}] ('${vizItems[i - 1].name}') <> 'Zinhle'. Incrementing i to ${i + 1}.`;
+          vizState.i++;
+        }
+        renderVizCards();
+        return;
+      }
+
+      if (vizAlgo === 'selection') {
+        let { i, j } = vizState;
+        if (i >= n) {
+          vizState.done = true;
+          vizState.activeA = vizState.activeB = -1;
+          vizState.sortedBoundary = n;
+          document.getElementById('viz-status').textContent = 'Sorted ✓';
+          document.getElementById('viz-narration').textContent = 'Selection Sort complete! Both parallel arrays are sorted ascending by mark.';
+          stopAutoPlayViz();
+          renderVizCards();
+          return;
+        }
+        vizState.activeA = i;
+        vizState.activeB = j;
+        vizState.comps++;
+        document.getElementById('viz-pointers').textContent = `i = ${i}, j = ${j}`;
+        document.getElementById('viz-comps').textContent = vizState.comps;
+
+        if (vizItems[j - 1].mark < vizItems[i - 1].mark) {
+          const tmp = vizItems[i - 1];
+          vizItems[i - 1] = vizItems[j - 1];
+          vizItems[j - 1] = tmp;
+          vizState.swaps++;
+          document.getElementById('viz-swaps').textContent = vizState.swaps;
+          document.getElementById('viz-narration').textContent = `Swapped [${i}] and [${j}] in BOTH parallel arrays (${vizItems[i - 1].name}: ${vizItems[i - 1].mark}% <-> ${vizItems[j - 1].name}: ${vizItems[j - 1].mark}%).`;
+        } else {
+          document.getElementById('viz-narration').textContent = `Compared arrMarks[${j}] (${vizItems[j - 1].mark}) >= arrMarks[${i}] (${vizItems[i - 1].mark}) — no swap.`;
+        }
+
+        j++;
+        if (j > n) {
+          vizState.sortedBoundary = i;
+          i++;
+          j = i + 1;
+        }
+        vizState.i = i;
+        vizState.j = j;
+        renderVizCards();
+        return;
+      }
+
+      if (vizAlgo === 'bubble') {
+        let { i, j } = vizState;
+        if (i >= n) {
+          vizState.done = true;
+          vizState.activeA = vizState.activeB = -1;
+          vizState.sortedBoundary = 1;
+          document.getElementById('viz-status').textContent = 'Sorted ✓';
+          document.getElementById('viz-narration').textContent = 'Bubble Sort complete! Highest marks bubbled to the front (Descending).';
+          stopAutoPlayViz();
+          renderVizCards();
+          return;
+        }
+        vizState.activeA = j;
+        vizState.activeB = j + 1;
+        vizState.comps++;
+        document.getElementById('viz-pointers').textContent = `Pass i = ${i}, j = ${j}`;
+        document.getElementById('viz-comps').textContent = vizState.comps;
+
+        if (vizItems[j - 1].mark < vizItems[j].mark) {
+          const tmp = vizItems[j - 1];
+          vizItems[j - 1] = vizItems[j];
+          vizItems[j] = tmp;
+          vizState.swaps++;
+          document.getElementById('viz-swaps').textContent = vizState.swaps;
+          document.getElementById('viz-narration').textContent = `Adjacent swap [${j}] <-> [${j + 1}]: ${vizItems[j - 1].name} (${vizItems[j - 1].mark}%) moved ahead of ${vizItems[j].name} (${vizItems[j].mark}%).`;
+        } else {
+          document.getElementById('viz-narration').textContent = `Adjacent [${j}] (${vizItems[j - 1].mark}%) >= [${j + 1}] (${vizItems[j].mark}%) — already in descending order.`;
+        }
+
+        j++;
+        if (j > n - i) {
+          vizState.sortedBoundary = n - i + 1;
+          i++;
+          j = 1;
+        }
+        vizState.i = i;
+        vizState.j = j;
+        renderVizCards();
+      }
+    }
+
+    function toggleAutoPlayViz() {
+      if (vizTimer) {
+        stopAutoPlayViz();
+      } else {
+        if (vizState.done) initVizArray();
+        document.getElementById('viz-play-btn').textContent = '⏸ Pause';
+        vizTimer = setInterval(stepViz, 850);
+      }
+    }
+
+    function stopAutoPlayViz() {
+      if (vizTimer) {
+        clearInterval(vizTimer);
+        vizTimer = null;
+      }
+      const btn = document.getElementById('viz-play-btn');
+      if (btn) btn.textContent = '▶ Auto-Play';
+    }
+
+    // =========================================================================
+    // 4. CLIENT-SIDE OBJECT PASCAL INTERPRETER (1D ARRAYS + TEXTFILE I/O)
+    // =========================================================================
+    class DelphiError extends Error {
+      constructor(msg, kind = 'SYNTAX ERROR', line = null) {
+        super(msg);
+        this.kind = kind;
+        this.line = line;
+      }
+    }
+
+    function executeDelphi(sourceCode, env = { edtInput: '', inputQueue: [], vfs: null }) {
+      const startTime = performance.now();
+      const memoLines = [];
+      const showMessages = [];
+      const fileAudit = [];
+      let lblOutput = '';
+
+      // Clone VFS so test runs or failed runs can isolate or commit cleanly
+      const activeVfs = env.vfs ? env.vfs : { ...virtualFiles };
+
+      try {
+        const cleaned = stripComments(sourceCode);
+        checkGrade10Pitfalls(cleaned);
+        const tokens = tokenizeDelphi(cleaned);
+
+        const queueCopy = Array.isArray(env.inputQueue)
+          ? [...env.inputQueue]
+          : String(env.inputQueue || '').split(',').map(s => s.trim()).filter(Boolean);
+
+        const interp = new DelphiInterpreter(tokens, {
+          edtInput: String(env.edtInput ?? ''),
+          inputQueue: queueCopy,
+          vfs: activeVfs,
+          onShowMessage: (m) => showMessages.push(String(m)),
+          onMemoAdd: (m) => memoLines.push(String(m)),
+          onMemoClear: () => { memoLines.length = 0; },
+          onSetCaption: (v) => { lblOutput = String(v); },
+          onFileAudit: (entry) => fileAudit.push(entry)
+        });
+
+        interp.run();
+
+        // Check for unclosed TextFiles at end of procedure
+        const unclosed = interp.getUnclosedFiles();
+        if (unclosed.length > 0) {
+          fileAudit.push({
+            type: 'WARN',
+            msg: `Warning: CloseFile(${unclosed.join(', ')}) was NOT called! Always close TextFiles to flush output buffers.`
+          });
+        }
+
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        return {
+          success: true,
+          errorKind: null,
+          error: null,
+          memoLines,
+          showMessages,
+          lblOutput,
+          vars: interp.getPlainVars(),
+          arrays: interp.getArraysSnapshot(),
+          fileAudit,
+          unclosedFiles: unclosed,
+          elapsed
+        };
+      } catch (err) {
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        return {
+          success: false,
+          errorKind: err.kind || 'SYNTAX ERROR',
+          error: err.message || String(err),
+          memoLines,
+          showMessages,
+          lblOutput,
+          vars: {},
+          arrays: [],
+          fileAudit,
+          unclosedFiles: [],
+          elapsed
+        };
+      }
+    }
+
+    function stripComments(code) {
+      let out = '';
+      let i = 0;
+      let inStr = false;
+      while (i < code.length) {
+        const ch = code[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "'" && code[i + 1] === "'") {
+            out += "'";
+            i += 2;
+            continue;
+          } else if (ch === "'") {
+            inStr = false;
+          }
+          i++;
+        } else {
+          if (ch === "'") {
+            inStr = true;
+            out += ch;
+            i++;
+          } else if (ch === '/' && code[i + 1] === '/') {
+            while (i < code.length && code[i] !== '\n') i++;
+          } else if (ch === '{') {
+            while (i < code.length && code[i] !== '}') {
+              if (code[i] === '\n') out += '\n';
+              i++;
+            }
+            i++;
+          } else {
+            out += ch;
+            i++;
+          }
+        }
+      }
+      return out;
+    }
+
+    function checkGrade10Pitfalls(code) {
+      const noStrings = code.replace(/'([^']|'')*'/g, "''");
+      if (/;\s*\belse\b/i.test(noStrings)) {
+        throw new DelphiError("[dcc32 Error] ';' not allowed before 'ELSE'.", 'SYNTAX ERROR');
+      }
+      if (/\b(for|while)\b[^\n;]*\bdo\s*;/i.test(noStrings)) {
+        throw new DelphiError("[dcc32 Warning] Stray ';' immediately after 'DO' creates an empty loop body!", 'SYNTAX ERROR');
+      }
+    }
+
+    function tokenizeDelphi(code) {
+      const tokens = [];
+      let i = 0;
+      let line = 1;
+
+      const keywords = new Set([
+        'const', 'var', 'begin', 'end', 'if', 'then', 'else', 'case', 'of',
+        'for', 'to', 'downto', 'do', 'while', 'repeat', 'until', 'array',
+        'and', 'or', 'not', 'div', 'mod', 'in', 'true', 'false',
+        'integer', 'real', 'double', 'string', 'char', 'boolean', 'byte', 'textfile'
+      ]);
+
+      while (i < code.length) {
+        const ch = code[i];
+        if (ch === '\n') { line++; i++; continue; }
+        if (/\s/.test(ch)) { i++; continue; }
+
+        if (ch === "'") {
+          let val = '';
+          let closed = false;
+          i++;
+          while (i < code.length) {
+            if (code[i] === "'" && code[i + 1] === "'") {
+              val += "'";
+              i += 2;
+            } else if (code[i] === "'") {
+              i++;
+              closed = true;
+              break;
+            } else {
+              if (code[i] === '\n') break;
+              val += code[i++];
+            }
+          }
+          if (!closed) throw new DelphiError(`Line ${line}: Unterminated string literal.`, 'SYNTAX ERROR', line);
+          tokens.push({ type: 'STRING', value: val, line });
+          continue;
+        }
+
+        if (/[0-9]/.test(ch)) {
+          let numStr = '';
+          while (i < code.length && /[0-9]/.test(code[i])) numStr += code[i++];
+          if (code[i] === '.' && code[i + 1] !== '.' && /[0-9]/.test(code[i + 1])) {
+            numStr += '.';
+            i++;
+            while (i < code.length && /[0-9]/.test(code[i])) numStr += code[i++];
+            tokens.push({ type: 'NUMBER', value: parseFloat(numStr), isFloat: true, line });
+          } else {
+            tokens.push({ type: 'NUMBER', value: parseInt(numStr, 10), isFloat: false, line });
+          }
+          continue;
+        }
+
+        if (/[a-zA-Z_]/.test(ch)) {
+          let id = '';
+          while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) id += code[i++];
+          const lower = id.toLowerCase();
+          if (keywords.has(lower)) {
+            tokens.push({ type: 'KW', value: lower, raw: id, line });
+          } else {
+            tokens.push({ type: 'IDENT', value: id, line });
+          }
+          continue;
+        }
+
+        const two = code.slice(i, i + 2);
+        if ([':=', '<>', '<=', '>=', '..'].includes(two)) {
+          tokens.push({ type: 'SYM', value: two, line });
+          i += 2;
+          continue;
+        }
+
+        if ('+-*/=<>:;,.()[]'.includes(ch)) {
+          tokens.push({ type: 'SYM', value: ch, line });
+          i++;
+          continue;
+        }
+
+        throw new DelphiError(`Line ${line}: Illegal character '${ch}'.`, 'SYNTAX ERROR', line);
+      }
+      tokens.push({ type: 'EOF', value: 'EOF', line });
+      return tokens;
+    }
+
+    class ExitProcedureSignal {}
+
+    class DelphiInterpreter {
+      constructor(tokens, hooks) {
+        this.tokens = tokens;
+        this.pos = 0;
+        this.hooks = hooks;
+        this.consts = {};
+        this.vars = {};
+        this.varOrder = [];
+        this.arrays = {};     // lower -> { name, low, high, elemType, data: {} }
+        this.arrayOrder = [];
+        this.files = {};      // lower -> { name, filename, mode: null|'read'|'write'|'append', lines: [], ptr: 0, isOpen: false }
+        this.queueIdx = 0;
+        this.iterCount = 0;
+      }
+
+      tickLoop(line) {
+        this.iterCount++;
+        if (this.iterCount > 3000) {
+          throw new DelphiError(
+            `Line ${line}: Infinite Loop Protection! Exceeded 3000 iterations (check Readln(tFile, sLine) inside While not Eof or loop counters).`,
+            'RUNTIME ERROR',
+            line
+          );
+        }
+      }
+
+      peek(offset = 0) {
+        return this.tokens[this.pos + offset] || { type: 'EOF', value: 'EOF', line: 0 };
+      }
+
+      consume(expectedType = null, expectedVal = null) {
+        const tok = this.peek();
+        if (expectedType && tok.type !== expectedType) {
+          throw new DelphiError(`Line ${tok.line}: Expected ${expectedVal || expectedType}, found '${tok.raw || tok.value}'.`, 'SYNTAX ERROR', tok.line);
+        }
+        if (expectedVal !== null && tok.value !== expectedVal) {
+          throw new DelphiError(`Line ${tok.line}: Expected '${expectedVal}', found '${tok.raw || tok.value}'.`, 'SYNTAX ERROR', tok.line);
+        }
+        this.pos++;
+        return tok;
+      }
+
+      match(type, val = null) {
+        const tok = this.peek();
+        if (tok.type !== type) return false;
+        if (val !== null && tok.value !== val) return false;
+        this.pos++;
+        return true;
+      }
+
+      run() {
+        while (this.peek().type === 'KW' && (this.peek().value === 'const' || this.peek().value === 'var')) {
+          if (this.match('KW', 'const')) this.parseConstSection();
+          else if (this.match('KW', 'var')) this.parseVarSection();
+        }
+
+        try {
+          if (this.match('KW', 'begin')) {
+            this.parseStatementList('end');
+            this.consume('KW', 'end');
+            if (!this.match('SYM', ';')) this.match('SYM', '.');
+          } else {
+            while (this.peek().type !== 'EOF') {
+              this.parseStatement();
+              this.match('SYM', ';');
+            }
+          }
+        } catch (sig) {
+          if (!(sig instanceof ExitProcedureSignal)) throw sig;
+        }
+      }
+
+      parseConstSection() {
+        while (this.peek().type === 'IDENT') {
+          const nameTok = this.consume('IDENT');
+          this.consume('SYM', '=');
+          const val = this.evalExpression();
+          this.consume('SYM', ';');
+          this.consts[nameTok.value.toLowerCase()] = { name: nameTok.value, value: val };
+        }
+      }
+
+      parseVarSection() {
+        while (this.peek().type === 'IDENT') {
+          const names = [this.consume('IDENT').value];
+          while (this.match('SYM', ',')) names.push(this.consume('IDENT').value);
+          this.consume('SYM', ':');
+
+          // Check for 1D array[low..high] of DataType
+          if (this.match('KW', 'array')) {
+            this.consume('SYM', '[');
+            const low = Math.trunc(Number(this.evalExpression()));
+            this.consume('SYM', '..');
+            const high = Math.trunc(Number(this.evalExpression()));
+            this.consume('SYM', ']');
+            this.consume('KW', 'of');
+            const elemTok = this.consume('KW');
+            const elemType = elemTok.value;
+            this.consume('SYM', ';');
+
+            for (const n of names) {
+              const key = n.toLowerCase();
+              this.arrays[key] = { name: n, low, high, elemType, data: {} };
+              if (!this.arrayOrder.includes(key)) this.arrayOrder.push(key);
+            }
+            continue;
+          }
+
+          const typeTok = this.consume('KW');
+          const dtype = typeTok.value;
+          this.consume('SYM', ';');
+
+          for (const n of names) {
+            const key = n.toLowerCase();
+            if (dtype === 'textfile') {
+              this.files[key] = { name: n, filename: '', mode: null, lines: [], ptr: 0, isOpen: false };
+            } else {
+              let defVal = 0;
+              if (dtype === 'string' || dtype === 'char') defVal = '';
+              else if (dtype === 'boolean') defVal = false;
+              this.vars[key] = { name: n, type: dtype, value: defVal };
+              if (!this.varOrder.includes(key)) this.varOrder.push(key);
+            }
+          }
+        }
+      }
+
+      parseStatementList(stopKeyword) {
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && this.peek().value === stopKeyword) break;
+          if (this.match('SYM', ';')) continue;
+          this.parseStatement();
+          this.match('SYM', ';');
+        }
+      }
+
+      parseStatement() {
+        const tok = this.peek();
+
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume('KW', 'begin');
+          this.parseStatementList('end');
+          this.consume('KW', 'end');
+          return;
+        }
+        if (tok.type === 'KW' && tok.value === 'if') { this.parseIfStatement(); return; }
+        if (tok.type === 'KW' && tok.value === 'for') { this.parseForStatement(); return; }
+        if (tok.type === 'KW' && tok.value === 'while') { this.parseWhileStatement(); return; }
+        if (tok.type === 'KW' && tok.value === 'repeat') { this.parseRepeatStatement(); return; }
+        if (tok.type === 'IDENT') { this.parseIdentStatement(); return; }
+
+        throw new DelphiError(`Line ${tok.line}: Unexpected token '${tok.raw || tok.value}'.`, 'SYNTAX ERROR', tok.line);
+      }
+
+      parseIfStatement() {
+        this.consume('KW', 'if');
+        const cond = Boolean(this.evalExpression());
+        this.consume('KW', 'then');
+        if (cond) {
+          this.parseStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.skipStatement();
+          }
+        } else {
+          this.skipStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.parseStatement();
+          }
+        }
+      }
+
+      parseForStatement() {
+        const forTok = this.consume('KW', 'for');
+        const varTok = this.consume('IDENT');
+        const key = varTok.value.toLowerCase();
+        if (!this.vars[key]) throw new DelphiError(`Line ${varTok.line}: Undeclared loop counter '${varTok.value}'.`, 'SYNTAX ERROR', varTok.line);
+        this.consume('SYM', ':=');
+        const startVal = Math.trunc(Number(this.evalExpression()));
+        const isDown = this.match('KW', 'downto') ? true : (this.consume('KW', 'to'), false);
+        const endVal = Math.trunc(Number(this.evalExpression()));
+        this.consume('KW', 'do');
+
+        const bodyPos = this.pos;
+        let cur = startVal;
+        const cond = (v) => isDown ? v >= endVal : v <= endVal;
+
+        if (!cond(cur)) {
+          this.skipStatement();
+          return;
+        }
+        while (cond(cur)) {
+          this.tickLoop(forTok.line);
+          this.vars[key].value = cur;
+          this.pos = bodyPos;
+          this.parseStatement();
+          cur += isDown ? -1 : 1;
+        }
+      }
+
+      parseWhileStatement() {
+        const whileTok = this.consume('KW', 'while');
+        const condPos = this.pos;
+        let condVal = Boolean(this.evalExpression());
+        this.consume('KW', 'do');
+        const bodyPos = this.pos;
+
+        if (!condVal) {
+          this.skipStatement();
+          return;
+        }
+        while (condVal) {
+          this.tickLoop(whileTok.line);
+          this.pos = bodyPos;
+          this.parseStatement();
+          this.pos = condPos;
+          condVal = Boolean(this.evalExpression());
+          this.consume('KW', 'do');
+        }
+        this.pos = bodyPos;
+        this.skipStatement();
+      }
+
+      parseRepeatStatement() {
+        const repTok = this.consume('KW', 'repeat');
+        const bodyPos = this.pos;
+        while (true) {
+          this.tickLoop(repTok.line);
+          this.pos = bodyPos;
+          this.parseStatementList('until');
+          this.consume('KW', 'until');
+          if (Boolean(this.evalExpression())) break;
+        }
+      }
+
+      skipStatement() {
+        const tok = this.peek();
+        if (tok.type === 'KW' && tok.value === 'begin') {
+          this.consume('KW', 'begin');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'end')) {
+            if (this.match('SYM', ';')) continue;
+            this.skipStatement();
+            this.match('SYM', ';');
+          }
+          this.consume('KW', 'end');
+          return;
+        }
+        if (tok.type === 'KW' && tok.value === 'if') {
+          this.consume('KW', 'if');
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'then')) this.pos++;
+          this.consume('KW', 'then');
+          this.skipStatement();
+          if (this.peek().type === 'KW' && this.peek().value === 'else') {
+            this.consume('KW', 'else');
+            this.skipStatement();
+          }
+          return;
+        }
+        if (tok.type === 'KW' && (tok.value === 'for' || tok.value === 'while')) {
+          this.consume();
+          while (this.peek().type !== 'EOF' && !(this.peek().type === 'KW' && this.peek().value === 'do')) this.pos++;
+          this.consume('KW', 'do');
+          this.skipStatement();
+          return;
+        }
+        let depth = 0;
+        while (this.peek().type !== 'EOF') {
+          const t = this.peek();
+          if (t.type === 'SYM' && t.value === '(') depth++;
+          if (t.type === 'SYM' && t.value === ')') depth--;
+          if (depth === 0) {
+            if (t.type === 'SYM' && t.value === ';') break;
+            if (t.type === 'KW' && (t.value === 'else' || t.value === 'end' || t.value === 'until')) break;
+          }
+          this.pos++;
+        }
+      }
+
+      getFileHandle(tok) {
+        const key = tok.value.toLowerCase();
+        if (!this.files[key]) {
+          throw new DelphiError(`Line ${tok.line}: '${tok.value}' is not a declared TextFile variable.`, 'SYNTAX ERROR', tok.line);
+        }
+        return this.files[key];
+      }
+
+      parseIdentStatement() {
+        const identTok = this.consume('IDENT');
+        const lower = identTok.value.toLowerCase();
+
+        if (lower === 'exit') throw new ExitProcedureSignal();
+
+        // VCL Component calls: redOutput.Clear, redOutput.Lines.Add, lblOutput.Caption :=
+        if (this.match('SYM', '.')) {
+          const prop1 = this.consume('IDENT').value.toLowerCase();
+          if ((lower === 'redoutput' || lower === 'memoutput') && prop1 === 'clear') {
+            this.hooks.onMemoClear();
+            return;
+          }
+          if ((lower === 'redoutput' || lower === 'memoutput') && prop1 === 'lines' && this.match('SYM', '.')) {
+            const m = this.consume('IDENT').value.toLowerCase();
+            if (m === 'add') {
+              this.consume('SYM', '(');
+              const val = this.evalExpression();
+              this.consume('SYM', ')');
+              this.hooks.onMemoAdd(val);
+              return;
+            }
+            if (m === 'clear') { this.hooks.onMemoClear(); return; }
+          }
+          if (lower === 'lbloutput' && prop1 === 'caption') {
+            this.consume('SYM', ':=');
+            this.hooks.onSetCaption(this.evalExpression());
+            return;
+          }
+          throw new DelphiError(`Line ${identTok.line}: Unknown component property '${identTok.value}.${prop1}'.`, 'SYNTAX ERROR', identTok.line);
+        }
+
+        // TextFile Procedures: AssignFile, Reset, Rewrite, Append, Readln, Writeln, CloseFile
+        if (lower === 'assignfile') {
+          this.consume('SYM', '(');
+          const fTok = this.consume('IDENT');
+          const fh = this.getFileHandle(fTok);
+          this.consume('SYM', ',');
+          const fname = String(this.evalExpression());
+          this.consume('SYM', ')');
+          fh.filename = fname;
+          this.hooks.onFileAudit({ type: 'INFO', msg: `AssignFile(${fh.name}, '${fname}')` });
+          return;
+        }
+
+        if (lower === 'reset') {
+          this.consume('SYM', '(');
+          const fTok = this.consume('IDENT');
+          const fh = this.getFileHandle(fTok);
+          this.consume('SYM', ')');
+          if (!fh.filename) throw new DelphiError(`Line ${identTok.line}: I/O Error 102 — File not assigned before Reset(${fh.name}).`, 'RUNTIME ERROR', identTok.line);
+          if (this.hooks.vfs[fh.filename] === undefined) {
+            throw new DelphiError(`Line ${identTok.line}: I/O Error 2 — File '${fh.filename}' not found! Always check FileExists('${fh.filename}') first.`, 'RUNTIME ERROR', identTok.line);
+          }
+          const raw = this.hooks.vfs[fh.filename];
+          fh.lines = raw === '' ? [] : raw.split('\n');
+          fh.ptr = 0;
+          fh.mode = 'read';
+          fh.isOpen = true;
+          this.hooks.onFileAudit({ type: 'READ', msg: `Reset(${fh.name}) -> Opened '${fh.filename}' (${fh.lines.length} lines)` });
+          return;
+        }
+
+        if (lower === 'rewrite') {
+          this.consume('SYM', '(');
+          const fTok = this.consume('IDENT');
+          const fh = this.getFileHandle(fTok);
+          this.consume('SYM', ')');
+          if (!fh.filename) throw new DelphiError(`Line ${identTok.line}: I/O Error 102 — File not assigned before Rewrite(${fh.name}).`, 'RUNTIME ERROR', identTok.line);
+          fh.lines = [];
+          fh.ptr = 0;
+          fh.mode = 'write';
+          fh.isOpen = true;
+          this.hooks.vfs[fh.filename] = '';
+          this.hooks.onFileAudit({ type: 'WRITE', msg: `Rewrite(${fh.name}) -> Created/Overwrote '${fh.filename}'` });
+          return;
+        }
+
+        if (lower === 'append') {
+          this.consume('SYM', '(');
+          const fTok = this.consume('IDENT');
+          const fh = this.getFileHandle(fTok);
+          this.consume('SYM', ')');
+          if (!fh.filename) throw new DelphiError(`Line ${identTok.line}: I/O Error 102 — File not assigned before Append(${fh.name}).`, 'RUNTIME ERROR', identTok.line);
+          if (this.hooks.vfs[fh.filename] === undefined) {
+            throw new DelphiError(`Line ${identTok.line}: I/O Error 2 — Cannot Append to missing file '${fh.filename}'.`, 'RUNTIME ERROR', identTok.line);
+          }
+          const existing = this.hooks.vfs[fh.filename];
+          fh.lines = existing === '' ? [] : existing.split('\n');
+          fh.mode = 'append';
+          fh.isOpen = true;
+          this.hooks.onFileAudit({ type: 'WRITE', msg: `Append(${fh.name}) -> Positioned at end of '${fh.filename}'` });
+          return;
+        }
+
+        if (lower === 'readln') {
+          this.consume('SYM', '(');
+          const fTok = this.consume('IDENT');
+          const fh = this.getFileHandle(fTok);
+          this.consume('SYM', ',');
+          const targetTok = this.consume('IDENT');
+          const targetKey = targetTok.value.toLowerCase();
+          this.consume('SYM', ')');
+          if (!fh.isOpen || fh.mode !== 'read') {
+            throw new DelphiError(`Line ${identTok.line}: I/O Error 104 — File '${fh.name}' not open for input (call Reset first).`, 'RUNTIME ERROR', identTok.line);
+          }
+          if (!this.vars[targetKey]) {
+            throw new DelphiError(`Line ${targetTok.line}: Undeclared variable '${targetTok.value}'.`, 'SYNTAX ERROR', targetTok.line);
+          }
+          const lineVal = fh.ptr < fh.lines.length ? fh.lines[fh.ptr++] : '';
+          this.vars[targetKey].value = this.vars[targetKey].type === 'integer' ? parseInt(lineVal, 10) || 0 : lineVal;
+          this.hooks.onFileAudit({ type: 'READ', msg: `Readln(${fh.name}, ${targetTok.value}) -> '${lineVal}'` });
+          return;
+        }
+
+        if (lower === 'writeln') {
+          this.consume('SYM', '(');
+          const firstTok = this.peek();
+          if (firstTok.type === 'IDENT' && this.files[firstTok.value.toLowerCase()]) {
+            const fTok = this.consume('IDENT');
+            const fh = this.getFileHandle(fTok);
+            if (!fh.isOpen || (fh.mode !== 'write' && fh.mode !== 'append')) {
+              throw new DelphiError(`Line ${identTok.line}: I/O Error 105 — File '${fh.name}' not open for output (call Rewrite/Append first).`, 'RUNTIME ERROR', identTok.line);
+            }
+            let outLine = '';
+            if (this.match('SYM', ',')) {
+              outLine = String(this.evalExpression());
+            }
+            this.consume('SYM', ')');
+            fh.lines.push(outLine);
+            this.hooks.vfs[fh.filename] = fh.lines.join('\n');
+            this.hooks.onFileAudit({ type: 'WRITE', msg: `Writeln(${fh.name}, '${outLine}')` });
+            return;
+          }
+          // Standard Writeln to memo
+          const val = firstTok.value !== ')' ? this.evalExpression() : '';
+          this.consume('SYM', ')');
+          this.hooks.onMemoAdd(val);
+          return;
+        }
+
+        if (lower === 'closefile') {
+          this.consume('SYM', '(');
+          const fTok = this.consume('IDENT');
+          const fh = this.getFileHandle(fTok);
+          this.consume('SYM', ')');
+          if (!fh.isOpen) {
+            throw new DelphiError(`Line ${identTok.line}: I/O Error 103 — Cannot CloseFile(${fh.name}); file is not open.`, 'RUNTIME ERROR', identTok.line);
+          }
+          fh.isOpen = false;
+          if (fh.mode === 'write' || fh.mode === 'append') {
+            this.hooks.vfs[fh.filename] = fh.lines.join('\n');
+          }
+          this.hooks.onFileAudit({ type: 'OK', msg: `CloseFile(${fh.name}) -> Saved & unlocked '${fh.filename}' ✓` });
+          return;
+        }
+
+        // String / Numeric Procedures: Delete(s, idx, count), Inc, Dec, ShowMessage
+        if (lower === 'delete') {
+          this.consume('SYM', '(');
+          const sTok = this.consume('IDENT');
+          const sKey = sTok.value.toLowerCase();
+          if (!this.vars[sKey]) throw new DelphiError(`Line ${sTok.line}: Undeclared string '${sTok.value}'.`, 'SYNTAX ERROR', sTok.line);
+          this.consume('SYM', ',');
+          const startIdx = Math.trunc(Number(this.evalExpression()));
+          this.consume('SYM', ',');
+          const count = Math.trunc(Number(this.evalExpression()));
+          this.consume('SYM', ')');
+          const str = String(this.vars[sKey].value);
+          const zeroIdx = Math.max(0, startIdx - 1);
+          this.vars[sKey].value = str.slice(0, zeroIdx) + str.slice(zeroIdx + Math.max(0, count));
+          return;
+        }
+
+        if (lower === 'inc' || lower === 'dec') {
+          this.consume('SYM', '(');
+          const targetTok = this.consume('IDENT');
+          const key = targetTok.value.toLowerCase();
+          if (!this.vars[key]) throw new DelphiError(`Line ${targetTok.line}: Undeclared variable '${targetTok.value}'.`, 'SYNTAX ERROR', targetTok.line);
+          let step = 1;
+          if (this.match('SYM', ',')) step = Math.trunc(Number(this.evalExpression()));
+          this.consume('SYM', ')');
+          this.vars[key].value += (lower === 'inc' ? step : -step);
+          return;
+        }
+
+        if (lower === 'showmessage') {
+          this.consume('SYM', '(');
+          const msg = this.evalExpression();
+          this.consume('SYM', ')');
+          this.hooks.onShowMessage(msg);
+          return;
+        }
+
+        // 1D Array Element Assignment: arrMarks[i] := ...
+        if (this.match('SYM', '[')) {
+          const arrObj = this.arrays[lower];
+          if (!arrObj) throw new DelphiError(`Line ${identTok.line}: '${identTok.value}' is not a declared array.`, 'SYNTAX ERROR', identTok.line);
+          const idx = Math.trunc(Number(this.evalExpression()));
+          this.consume('SYM', ']');
+          this.consume('SYM', ':=');
+          if (idx < arrObj.low || idx > arrObj.high) {
+            throw new DelphiError(
+              `Line ${identTok.line}: Range Check Error — Index ${idx} is out of bounds [${arrObj.low}..${arrObj.high}] for '${arrObj.name}'!`,
+              'RUNTIME ERROR',
+              identTok.line
+            );
+          }
+          const val = this.evalExpression();
+          arrObj.data[idx] = this.coerceType(arrObj.elemType, val, identTok.line);
+          return;
+        }
+
+        // Scalar Variable Assignment: x := ...
+        if (this.match('SYM', ':=')) {
+          if (this.consts[lower]) {
+            throw new DelphiError(`Line ${identTok.line}: Cannot assign to constant '${identTok.value}'.`, 'SYNTAX ERROR', identTok.line);
+          }
+          if (!this.vars[lower]) {
+            throw new DelphiError(`Line ${identTok.line}: Undeclared identifier '${identTok.value}'.`, 'SYNTAX ERROR', identTok.line);
+          }
+          const val = this.evalExpression();
+          this.vars[lower].value = this.coerceType(this.vars[lower].type, val, identTok.line);
+          return;
+        }
+
+        throw new DelphiError(`Line ${identTok.line}: Invalid statement near '${identTok.value}'.`, 'SYNTAX ERROR', identTok.line);
+      }
+
+      coerceType(dtype, val, line) {
+        if (dtype === 'integer' || dtype === 'byte') {
+          if (typeof val !== 'number' || !Number.isInteger(val)) {
+            throw new DelphiError(`Line ${line}: Type mismatch — Expected Integer.`, 'SYNTAX ERROR', line);
+          }
+          return val;
+        }
+        if (dtype === 'real' || dtype === 'double') {
+          if (typeof val !== 'number') throw new DelphiError(`Line ${line}: Type mismatch — Expected Real.`, 'SYNTAX ERROR', line);
+          return val;
+        }
+        if (dtype === 'boolean') {
+          if (typeof val !== 'boolean') throw new DelphiError(`Line ${line}: Type mismatch — Expected Boolean.`, 'SYNTAX ERROR', line);
+          return val;
+        }
+        if (dtype === 'char') return String(val).charAt(0);
+        return String(val);
+      }
+
+      // Expressions
+      evalExpression() { return this.evalOr(); }
+
+      evalOr() {
+        let left = this.evalAnd();
+        while (this.peek().type === 'KW' && this.peek().value === 'or') {
+          this.consume();
+          left = Boolean(left) || Boolean(this.evalAnd());
+        }
+        return left;
+      }
+
+      evalAnd() {
+        let left = this.evalRelational();
+        while (this.peek().type === 'KW' && this.peek().value === 'and') {
+          this.consume();
+          left = Boolean(left) && Boolean(this.evalRelational());
+        }
+        return left;
+      }
+
+      evalRelational() {
+        let left = this.evalAdditive();
+        const tok = this.peek();
+        const relOps = ['=', '<>', '<', '>', '<=', '>='];
+        if (tok.type === 'SYM' && relOps.includes(tok.value)) {
+          const op = this.consume().value;
+          const right = this.evalAdditive();
+          switch (op) {
+            case '=': return left === right;
+            case '<>': return left !== right;
+            case '<': return left < right;
+            case '>': return left > right;
+            case '<=': return left <= right;
+            case '>=': return left >= right;
+          }
+        }
+        return left;
+      }
+
+      evalAdditive() {
+        let left = this.evalMultiplicative();
+        while (this.peek().type === 'SYM' && (this.peek().value === '+' || this.peek().value === '-')) {
+          const op = this.consume().value;
+          const right = this.evalMultiplicative();
+          if (op === '+') {
+            left = (typeof left === 'string' || typeof right === 'string') ? String(left) + String(right) : left + right;
+          } else {
+            left = left - right;
+          }
+        }
+        return left;
+      }
+
+      evalMultiplicative() {
+        let left = this.evalUnary();
+        while (true) {
+          const tok = this.peek();
+          if (tok.type === 'SYM' && (tok.value === '*' || tok.value === '/')) {
+            const opTok = this.consume();
+            const right = this.evalUnary();
+            if (opTok.value === '*') left = left * right;
+            else {
+              if (right === 0) throw new DelphiError(`Line ${opTok.line}: Division by zero!`, 'RUNTIME ERROR', opTok.line);
+              left = left / right;
+            }
+          } else if (tok.type === 'KW' && (tok.value === 'div' || tok.value === 'mod')) {
+            const opTok = this.consume();
+            const right = this.evalUnary();
+            if (right === 0) throw new DelphiError(`Line ${opTok.line}: DIV/MOD by zero!`, 'RUNTIME ERROR', opTok.line);
+            left = opTok.value === 'div' ? Math.trunc(left / right) : (left % right);
+          } else {
+            break;
+          }
+        }
+        return left;
+      }
+
+      evalUnary() {
+        if (this.match('KW', 'not')) return !Boolean(this.evalUnary());
+        if (this.match('SYM', '-')) return -Number(this.evalUnary());
+        if (this.match('SYM', '+')) return +Number(this.evalUnary());
+        return this.evalPrimary();
+      }
+
+      evalPrimary() {
+        const tok = this.peek();
+
+        if (tok.type === 'NUMBER') { this.consume(); return tok.value; }
+        if (tok.type === 'STRING') { this.consume(); return tok.value; }
+        if (tok.type === 'KW' && (tok.value === 'true' || tok.value === 'false')) {
+          this.consume();
+          return tok.value === 'true';
+        }
+        if (this.match('SYM', '(')) {
+          const val = this.evalExpression();
+          this.consume('SYM', ')');
+          return val;
+        }
+
+        if (tok.type === 'IDENT') {
+          const ident = this.consume('IDENT');
+          const lower = ident.value.toLowerCase();
+
+          if (['fffixed', 'ffcurrency', 'ffgeneral'].includes(lower)) return lower;
+
+          // Component property: edtInput.Text
+          if (this.match('SYM', '.')) {
+            const prop = this.consume('IDENT').value.toLowerCase();
+            if ((lower === 'edtinput' || lower === 'edtinput1') && prop === 'text') return this.hooks.edtInput;
+            throw new DelphiError(`Line ${ident.line}: Unknown property '${ident.value}.${prop}'.`, 'SYNTAX ERROR', ident.line);
+          }
+
+          // Array Element Read: arrMarks[i]
+          if (this.match('SYM', '[')) {
+            const arrObj = this.arrays[lower];
+            if (!arrObj) {
+              // String 1-based indexing fallback
+              if (this.vars[lower]) {
+                const idx = Math.trunc(Number(this.evalExpression()));
+                this.consume('SYM', ']');
+                return String(this.vars[lower].value).charAt(idx - 1) || '';
+              }
+              throw new DelphiError(`Line ${ident.line}: '${ident.value}' is not a declared array.`, 'SYNTAX ERROR', ident.line);
+            }
+            const idx = Math.trunc(Number(this.evalExpression()));
+            this.consume('SYM', ']');
+            if (idx < arrObj.low || idx > arrObj.high) {
+              throw new DelphiError(
+                `Line ${ident.line}: Range Check Error — Index ${idx} out of bounds [${arrObj.low}..${arrObj.high}] for '${arrObj.name}'!`,
+                'RUNTIME ERROR',
+                ident.line
+              );
+            }
+            if (arrObj.data[idx] === undefined) {
+              return (arrObj.elemType === 'string' || arrObj.elemType === 'char') ? '' : 0;
+            }
+            return arrObj.data[idx];
+          }
+
+          // Function Calls
+          if (this.match('SYM', '(')) {
+            const args = [];
+            if (this.peek().value !== ')') {
+              // Special handling for Eof(tFile) where argument is a TextFile identifier
+              if (lower === 'eof' && this.peek().type === 'IDENT' && this.files[this.peek().value.toLowerCase()]) {
+                const fTok = this.consume('IDENT');
+                this.consume('SYM', ')');
+                const fh = this.getFileHandle(fTok);
+                if (!fh.isOpen || fh.mode !== 'read') {
+                  throw new DelphiError(`Line ${ident.line}: I/O Error 104 — File '${fh.name}' not open for reading in Eof().`, 'RUNTIME ERROR', ident.line);
+                }
+                return fh.ptr >= fh.lines.length;
+              }
+              args.push(this.evalExpression());
+              while (this.match('SYM', ',')) args.push(this.evalExpression());
+            }
+            this.consume('SYM', ')');
+            return this.callBuiltinFunc(lower, args, ident.line);
+          }
+
+          if (this.consts[lower]) return this.consts[lower].value;
+          if (this.vars[lower]) return this.vars[lower].value;
+
+          throw new DelphiError(`Line ${ident.line}: Undeclared identifier '${ident.value}'.`, 'SYNTAX ERROR', ident.line);
+        }
+
+        throw new DelphiError(`Line ${tok.line}: Invalid expression near '${tok.raw || tok.value}'.`, 'SYNTAX ERROR', tok.line);
+      }
+
+      callBuiltinFunc(fn, args, line) {
+        switch (fn) {
+          case 'fileexists': {
+            const fname = String(args[0] ?? '');
+            const exists = this.hooks.vfs[fname] !== undefined;
+            this.hooks.onFileAudit({ type: exists ? 'OK' : 'WARN', msg: `FileExists('${fname}') -> ${exists ? 'True' : 'False'}` });
+            return exists;
+          }
+          case 'pos': {
+            const sub = String(args[0] ?? '');
+            const str = String(args[1] ?? '');
+            const idx0 = str.indexOf(sub);
+            return idx0 === -1 ? 0 : idx0 + 1; // 1-based in Delphi!
+          }
+          case 'copy': {
+            const str = String(args[0] ?? '');
+            const start = Math.max(1, Math.trunc(Number(args[1])));
+            const len = Math.max(0, Math.trunc(Number(args[2])));
+            return str.substr(start - 1, len);
+          }
+          case 'length':
+            return String(args[0] ?? '').length;
+          case 'uppercase':
+            return String(args[0] ?? '').toUpperCase();
+          case 'lowercase':
+            return String(args[0] ?? '').toLowerCase();
+          case 'upcase':
+            return String(args[0] ?? '').charAt(0).toUpperCase();
+          case 'strtoint': {
+            const s = String(args[0] ?? '').trim();
+            if (!/^-?\d+$/.test(s)) throw new DelphiError(`Line ${line}: EConvertError — '${s}' is not a valid Integer!`, 'RUNTIME ERROR', line);
+            return parseInt(s, 10);
+          }
+          case 'strtofloat': {
+            const s = String(args[0] ?? '').trim();
+            if (s === '' || isNaN(Number(s))) throw new DelphiError(`Line ${line}: EConvertError — '${s}' is not a valid Real!`, 'RUNTIME ERROR', line);
+            return parseFloat(s);
+          }
+          case 'inttostr':
+            return String(Math.trunc(Number(args[0])));
+          case 'floattostr':
+            return String(Number(args[0]));
+          case 'floattostrf': {
+            const val = Number(args[0]);
+            const fmt = String(args[1] || '').toLowerCase();
+            const dec = args[3] !== undefined ? Math.trunc(Number(args[3])) : 2;
+            return fmt === 'ffcurrency' ? 'R' + val.toFixed(dec) : val.toFixed(dec);
+          }
+          case 'booltostr':
+            return Boolean(args[0]) ? 'True' : 'False';
+          case 'round':
+            return Math.round(Number(args[0]));
+          case 'trunc':
+            return Math.trunc(Number(args[0]));
+          case 'random':
+            return args.length === 0 ? Math.random() : Math.floor(Math.random() * Math.trunc(Number(args[0])));
+          case 'randomrange': {
+            const mn = Math.trunc(Number(args[0]));
+            const mx = Math.trunc(Number(args[1]));
+            return Math.floor(Math.random() * (mx - mn)) + mn;
+          }
+          case 'inputbox':
+            return this.queueIdx < this.hooks.inputQueue.length ? this.hooks.inputQueue[this.queueIdx++] : String(args[2] ?? '');
+          default:
+            throw new DelphiError(`Line ${line}: Unknown function '${fn}'.`, 'SYNTAX ERROR', line);
+        }
+      }
+
+      getPlainVars() {
+        const res = {};
+        for (const k of this.varOrder) res[this.vars[k].name] = this.vars[k].value;
+        return res;
+      }
+
+      getArraysSnapshot() {
+        return this.arrayOrder.map(k => {
+          const a = this.arrays[k];
+          const keys = Object.keys(a.data).map(Number).sort((x, y) => x - y);
+          return {
+            name: a.name,
+            low: a.low,
+            high: a.high,
+            elemType: a.elemType,
+            indices: keys,
+            data: { ...a.data }
+          };
+        });
+      }
+
+      getUnclosedFiles() {
+        return Object.values(this.files).filter(f => f.isOpen).map(f => f.name);
+      }
+    }
+
+    // =========================================================================
+    // 5. SANDBOX UI & EXECUTION REPORTING
+    // =========================================================================
+    function loadSampleIntoSandbox(key) {
+      switchMainTab('sandbox');
+      document.getElementById('sample-select').value = key;
+      loadSelectedSample();
+    }
+
+    function loadSelectedSample() {
+      const key = document.getElementById('sample-select').value;
+      const sample = SAMPLE_PROGRAMS[key];
+      if (!sample) return;
+
+      document.getElementById('vcl-edtInput').value = sample.edtInput;
+      document.getElementById('vcl-inputQueue').value = sample.queue;
+
+      const ta = document.getElementById('sandbox-code');
+      ta.value = sample.code;
+      syncEditor(ta, document.getElementById('sandbox-highlight'), document.getElementById('sandbox-lines'));
+      runSandboxCode();
+    }
+
+    function runSandboxCode() {
+      const code = document.getElementById('sandbox-code').value;
+      const edtInput = document.getElementById('vcl-edtInput').value;
+      const inputQueue = document.getElementById('vcl-inputQueue').value;
+
+      const result = executeDelphi(code, { edtInput, inputQueue, vfs: virtualFiles });
+
+      // Refresh Virtual File System UI in case Rewrite/Append updated files
+      refreshVfsUI();
+
+      const statusPill = document.getElementById('compile-status-pill');
+      const lblOutEl = document.getElementById('vcl-lblOutput');
+      const showMsgBox = document.getElementById('showmessage-container');
+      const memoEl = document.getElementById('memo-output');
+      const arrayBody = document.getElementById('array-inspector-body');
+      const fileBody = document.getElementById('file-audit-body');
+      const fileBadge = document.getElementById('file-close-badge');
+      const timeEl = document.getElementById('exec-time');
+
+      timeEl.textContent = `${result.elapsed} ms`;
+      showMsgBox.innerHTML = '';
+
+      if (!result.success) {
+        statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F43F5E]/20 text-[#F43F5E]';
+        statusPill.textContent = result.errorKind;
+        lblOutEl.textContent = '(Execution halted)';
+        memoEl.className = 'p-3 rounded-xl bg-[#0B1120] text-[#F43F5E] font-mono text-xs min-h-[120px] max-h-[175px] overflow-auto border border-[#F43F5E]/40 leading-relaxed whitespace-pre-wrap';
+        memoEl.textContent = `✗ [${result.errorKind}]\n${result.error}`;
+        arrayBody.innerHTML = `<div class="text-xs text-slate-400 font-mono p-1">Array inspection unavailable due to error.</div>`;
+        renderFileAudit(fileBody, fileBadge, result.fileAudit, result.unclosedFiles);
+        return;
+      }
+
+      statusPill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#10B981]/20 text-[#10B981]';
+      statusPill.textContent = 'Executed ✓';
+      lblOutEl.textContent = result.lblOutput || '(Not set)';
+
+      result.showMessages.forEach((msg, idx) => {
+        const dialog = document.createElement('div');
+        dialog.className = 'animate-pop rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 p-2.5 flex items-center justify-between gap-2';
+        dialog.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[#38BDF8] text-[#0B1120] flex items-center justify-center font-extrabold text-[11px] shrink-0">i</span>
+            <span class="text-xs font-medium text-white">${escapeHtml(msg)}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-[#0B1120] text-[10px] font-mono text-slate-300">ShowMessage #${idx + 1}</span>
+        `;
+        showMsgBox.appendChild(dialog);
+      });
+
+      memoEl.className = 'p-3 rounded-xl bg-[#0B1120] text-[#10B981] font-mono text-xs min-h-[120px] max-h-[175px] overflow-auto border border-[#334155] leading-relaxed whitespace-pre-wrap';
+      memoEl.textContent = result.memoLines.length > 0
+        ? result.memoLines.join('\n')
+        : '// Executed cleanly with 0 errors. (No lines written to redOutput)';
+
+      // Render 1D Array Parallel Table
+      if (result.arrays.length === 0) {
+        arrayBody.innerHTML = `<div class="text-xs text-slate-400 font-mono p-1">No 1D arrays declared in this snippet.</div>`;
+      } else {
+        const allIndicesSet = new Set();
+        result.arrays.forEach(a => a.indices.forEach(idx => allIndicesSet.add(idx)));
+        const sortedIndices = Array.from(allIndicesSet).sort((a, b) => a - b);
+
+        if (sortedIndices.length === 0) {
+          arrayBody.innerHTML = `<div class="text-xs text-slate-400 font-mono p-1">Arrays declared (${result.arrays.map(a => a.name).join(', ')}), 0 elements assigned yet.</div>`;
+        } else {
+          arrayBody.innerHTML = `
+            <table class="w-full text-left font-mono text-[11px] border-collapse">
+              <thead>
+                <tr class="border-b border-[#334155] text-slate-400">
+                  <th class="py-1.5 pr-3">Index</th>
+                  ${result.arrays.map(a => `<th class="py-1.5 pr-3 text-[#38BDF8]">${escapeHtml(a.name)}[${a.low}..${a.high}]</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#1E293B]">
+                ${sortedIndices.map(idx => `
+                  <tr>
+                    <td class="py-1.5 pr-3 font-bold text-[#F59E0B]">[${idx}]</td>
+                    ${result.arrays.map(a => `<td class="py-1.5 pr-3 text-[#10B981]">${a.data[idx] !== undefined ? escapeHtml(JSON.stringify(a.data[idx])) : '<span class="text-slate-600">empty</span>'}</td>`).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+
+      renderFileAudit(fileBody, fileBadge, result.fileAudit, result.unclosedFiles);
+    }
+
+    function renderFileAudit(container, badge, auditList, unclosedFiles) {
+      if (!auditList || auditList.length === 0) {
+        badge.textContent = 'No File I/O';
+        badge.className = 'font-mono text-[11px] text-slate-400';
+        container.innerHTML = `<div class="text-slate-400 p-1">No TextFile operations executed.</div>`;
+        return;
+      }
+      if (unclosedFiles.length > 0) {
+        badge.textContent = '⚠ Unclosed File';
+        badge.className = 'font-mono text-[11px] text-[#F59E0B] font-bold';
+      } else {
+        badge.textContent = 'Closed Cleanly ✓';
+        badge.className = 'font-mono text-[11px] text-[#10B981] font-bold';
+      }
+
+      container.innerHTML = auditList.map(item => {
+        const color = item.type === 'OK' ? 'text-[#10B981]'
+          : item.type === 'WARN' ? 'text-[#F59E0B]'
+          : item.type === 'WRITE' ? 'text-[#A78BFA]'
+          : 'text-[#38BDF8]';
+        return `<div class="${color}">• ${escapeHtml(item.msg)}</div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. TAB 3: TRACE TABLE STEPPER & 6 CAPS ERROR SPOTTER CARDS
+    // =========================================================================
+    const TRACE_SCENARIOS = [
+      {
+        title: 'LinearSearch.pas (arrNames = [Thabo, Anika, Sipho], sSearch = "Anika")',
+        code: [
+          '1: i := 1;',
+          '2: bFound := False;',
+          '3: while (i <= 3) and (bFound = False) do',
+          '4: begin',
+          '5:   if arrNames[i] = sSearch then',
+          '6:     bFound := True',
+          '7:   else',
+          '8:     Inc(i);',
+          '9: end;'
+        ],
+        cols: ['i', 'bFound', 'arrNames[i]', 'Condition'],
+        steps: [
+          { line: '1', vals: { i: '1', bFound: '?', 'arrNames[i]': 'Thabo', Condition: '-' }, note: 'Line 1: Counter i initialized to 1 (first element).' },
+          { line: '2', vals: { i: '1', bFound: 'False', 'arrNames[i]': 'Thabo', Condition: '-' }, note: 'Line 2: Boolean flag bFound initialized to False.' },
+          { line: '3', vals: { i: '1', bFound: 'False', 'arrNames[i]': 'Thabo', Condition: 'True' }, note: 'Line 3: (1 <= 3) and (False = False) is True -> enter WHILE body.' },
+          { line: '8', vals: { i: '2', bFound: 'False', 'arrNames[i]': 'Anika', Condition: 'False' }, note: 'Line 5-8: "Thabo" <> "Anika", so else branch runs Inc(i) -> i becomes 2.' },
+          { line: '3', vals: { i: '2', bFound: 'False', 'arrNames[i]': 'Anika', Condition: 'True' }, note: 'Line 3: (2 <= 3) and (False = False) is True -> continue loop.' },
+          { line: '6', vals: { i: '2', bFound: 'True', 'arrNames[i]': 'Anika', Condition: 'True' }, note: 'Line 5-6: arrNames[2] = "Anika" is True! bFound becomes True.' },
+          { line: '3', vals: { i: '2', bFound: 'True', 'arrNames[i]': 'Anika', Condition: 'False (Exit)' }, note: 'Line 3: (bFound = False) is now False! Loop exits early at i = 2 without checking index 3.' }
+        ]
+      },
+      {
+        title: 'SelectionSort.pas (arrMarks = [78, 92, 65, 84], Ascending)',
+        code: [
+          '1: for i := 1 to 3 do',
+          '2:   for j := i + 1 to 4 do',
+          '3:     if arrMarks[j] < arrMarks[i] then',
+          '4:     begin',
+          '5:       iTemp := arrMarks[i];',
+          '6:       arrMarks[i] := arrMarks[j];',
+          '7:       arrMarks[j] := iTemp;',
+          '8:     end;'
+        ],
+        cols: ['i', 'j', 'iTemp', 'arrMarks[1..4]'],
+        steps: [
+          { line: '3', vals: { i: '1', j: '2', iTemp: '?', 'arrMarks[1..4]': '[78, 92, 65, 84]' }, note: 'Pass i=1, j=2: Compare 92 < 78 -> False (no swap).' },
+          { line: '7', vals: { i: '1', j: '3', iTemp: '78', 'arrMarks[1..4]': '[65, 92, 78, 84]' }, note: 'Pass i=1, j=3: 65 < 78 -> True! Swap [1] and [3] using iTemp = 78.' },
+          { line: '3', vals: { i: '1', j: '4', iTemp: '78', 'arrMarks[1..4]': '[65, 92, 78, 84]' }, note: 'Pass i=1, j=4: Compare 84 < 65 -> False. Slot [1] now holds smallest (65).' },
+          { line: '7', vals: { i: '2', j: '3', iTemp: '92', 'arrMarks[1..4]': '[65, 78, 92, 84]' }, note: 'Pass i=2, j=3: 78 < 92 -> True! Swap [2] and [3].' },
+          { line: '3', vals: { i: '2', j: '4', iTemp: '92', 'arrMarks[1..4]': '[65, 78, 92, 84]' }, note: 'Pass i=2, j=4: 84 < 78 -> False. Slot [2] is locked at 78.' },
+          { line: '7', vals: { i: '3', j: '4', iTemp: '92', 'arrMarks[1..4]': '[65, 78, 84, 92]' }, note: 'Pass i=3, j=4: 84 < 92 -> True! Swap [3] and [4]. Array fully sorted!' }
+        ]
+      },
+      {
+        title: 'DelimiterParse.pas (sLine := "Sipho#85")',
+        code: [
+          '1: Readln(tFile, sLine);',
+          '2: iPos := Pos(\'#\', sLine);',
+          '3: sName := Copy(sLine, 1, iPos - 1);',
+          '4: Delete(sLine, 1, iPos);',
+          '5: iMark := StrToInt(sLine);'
+        ],
+        cols: ['sLine', 'iPos', 'sName', 'iMark'],
+        steps: [
+          { line: '1', vals: { sLine: "'Sipho#85'", iPos: '?', sName: '?', iMark: '?' }, note: 'Line 1: Readln reads the full line "Sipho#85" from TextFile.' },
+          { line: '2', vals: { sLine: "'Sipho#85'", iPos: '6', sName: '?', iMark: '?' }, note: 'Line 2: Pos(\'#\', sLine) finds "#" at 1-based position 6.' },
+          { line: '3', vals: { sLine: "'Sipho#85'", iPos: '6', sName: "'Sipho'", iMark: '?' }, note: 'Line 3: Copy(sLine, 1, 6 - 1) copies 5 characters -> "Sipho".' },
+          { line: '4', vals: { sLine: "'85'", iPos: '6', sName: "'Sipho'", iMark: '?' }, note: 'Line 4: Delete(sLine, 1, 6) removes "Sipho#", leaving "85" in sLine.' },
+          { line: '5', vals: { sLine: "'85'", iPos: '6', sName: "'Sipho'", iMark: '85' }, note: 'Line 5: StrToInt(\'85\') converts the remaining text to Integer 85.' }
+        ]
+      }
+    ];
+
+    const BUG_SPOTTER_CARDS = [
+      {
+        title: 'Trap 1: Infinite EOF Loop',
+        code: `while not Eof(tFile) do\nbegin\n  inc(iCount);\n  memOut.Lines.Add(sLine);\nend;`,
+        options: ['Missing Readln(tFile, sLine)', 'Used Reset instead of Rewrite', 'Off-by-one array index'],
+        correct: 0,
+        explanation: 'Without Readln(tFile, sLine) inside the loop, the file pointer never advances and Eof(tFile) stays False forever!'
+      },
+      {
+        title: 'Trap 2: Crash on Missing File',
+        code: `AssignFile(tFile, 'scores.txt');\nReset(tFile);`,
+        options: ['Forgot AssignFile', 'No FileExists() check before Reset', 'Used CloseFile too early'],
+        correct: 1,
+        explanation: 'Calling Reset() on a non-existent file triggers Runtime I/O Error 2. Always check FileExists() first!'
+      },
+      {
+        title: 'Trap 3: Zero-Index Range Error',
+        code: `var arrNum : array[1..5] of Integer;\nbegin\n  for i := 0 to 5 do\n    arrNum[i] := 0;`,
+        options: ['Loop starts at 0 instead of 1', 'Forgot begin..end', 'Wrong data type'],
+        correct: 0,
+        explanation: 'arrNum is declared [1..5]. Accessing arrNum[0] triggers a Range Check Error.'
+      },
+      {
+        title: 'Trap 4: Data Loss on Disk',
+        code: `AssignFile(tLog, 'log.txt');\nRewrite(tLog);\nWriteln(tLog, 'New Entry');\nCloseFile(tLog);`,
+        options: ['Forgot AssignFile', 'Rewrite erases old lines (use Append)', 'Eof missing'],
+        correct: 1,
+        explanation: 'Rewrite() wipes existing file contents! Use Append(tLog) to add new entries to the end.'
+      },
+      {
+        title: 'Trap 5: Broken Array Swap',
+        code: `if arrA[j] < arrA[i] then\nbegin\n  arrA[i] := arrA[j];\n  arrA[j] := arrA[i];\nend;`,
+        options: ['Overwrites arrA[i] without iTemp', 'Wrong comparison sign', 'Needs While loop'],
+        correct: 0,
+        explanation: 'Without a temporary variable (iTemp := arrA[i]), the original value of arrA[i] is lost forever.'
+      },
+      {
+        title: 'Trap 6: Wasted Search Iterations',
+        code: `for i := 1 to 1000 do\n  if arrNames[i] = sSearch then\n    bFound := True;`,
+        options: ['Syntax Error', 'FOR loop does not stop early (use WHILE)', 'Needs Rewrite'],
+        correct: 1,
+        explanation: 'CAPS Paper 2 tests that Linear Search uses WHILE (i <= iCount) and (not bFound) so it exits immediately when found.'
+      }
+    ];
+
+    let traceScenIdx = 0;
+    let traceStepIdx = 0;
+    const diagnosedBugs = new Array(BUG_SPOTTER_CARDS.length).fill(false);
+
+    function loadTraceScenario() {
+      traceScenIdx = parseInt(document.getElementById('trace-scenario-select').value, 10);
+      traceStepIdx = 0;
+      renderTraceStepper();
+    }
+
+    function stepTrace(delta) {
+      const scen = TRACE_SCENARIOS[traceScenIdx];
+      traceStepIdx = Math.max(0, Math.min(scen.steps.length - 1, traceStepIdx + delta));
+      renderTraceStepper();
+    }
+
+    function stepTraceAll() {
+      traceStepIdx = TRACE_SCENARIOS[traceScenIdx].steps.length - 1;
+      renderTraceStepper();
+    }
+
+    function renderTraceStepper() {
+      const scen = TRACE_SCENARIOS[traceScenIdx];
+      const cur = scen.steps[traceStepIdx];
+      document.getElementById('trace-code-title').textContent = scen.title;
+      document.getElementById('trace-step-indicator').textContent = `Step ${traceStepIdx + 1} / ${scen.steps.length}`;
+
+      document.getElementById('trace-code-lines').innerHTML = scen.code.map(ln => {
+        const lnum = ln.split(':')[0].trim();
+        const active = lnum === cur.line;
+        return `<div class="px-2.5 py-1 rounded-lg ${active ? 'bg-[#F59E0B]/20 border-l-4 border-[#F59E0B] text-white font-bold' : 'text-slate-300'}">${escapeHtml(ln)}</div>`;
+      }).join('');
+
+      const slice = scen.steps.slice(0, traceStepIdx + 1);
+      document.getElementById('trace-table-container').innerHTML = `
+        <table class="w-full text-left font-mono text-xs border-collapse">
+          <thead class="bg-[#0B1120] text-slate-300 border-b border-[#334155]">
+            <tr>
+              <th class="px-3 py-2">Line</th>
+              ${scen.cols.map(c => `<th class="px-3 py-2 text-[#38BDF8]">${escapeHtml(c)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#1E293B]">
+            ${slice.map((st, idx) => `
+              <tr class="${idx === slice.length - 1 ? 'bg-[#F59E0B]/10' : ''}">
+                <td class="px-3 py-2 text-slate-400 font-bold">${st.line}</td>
+                ${scen.cols.map(c => `<td class="px-3 py-2 text-slate-100">${escapeHtml(st.vals[c])}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('trace-step-note').textContent = cur.note;
+    }
+
+    function renderBugSpotter() {
+      const grid = document.getElementById('bug-spotter-grid');
+      grid.innerHTML = BUG_SPOTTER_CARDS.map((card, cIdx) => `
+        <div class="p-4 rounded-xl bg-[#0B1120] border border-[#334155] flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[#F43F5E]">${escapeHtml(card.title)}</span>
+              <span id="bug-badge-${cIdx}" class="text-xs font-mono text-slate-500">Unsolved</span>
+            </div>
+            <pre class="p-2.5 rounded-lg bg-[#111827] border border-[#1E293B] font-mono text-[11px] text-slate-200 overflow-x-auto">${escapeHtml(card.code)}</pre>
+          </div>
+          <div class="space-y-1.5">
+            ${card.options.map((opt, oIdx) => `
+              <button onclick="checkBugSpotter(${cIdx}, ${oIdx})" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-[#1E293B] hover:bg-slate-700 border border-[#334155] text-[11px] text-slate-200 transition-colors">
+                ${escapeHtml(opt)}
+              </button>
+            `).join('')}
+          </div>
+          <div id="bug-fb-${cIdx}" class="hidden text-[11px] p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkBugSpotter(cardIdx, optIdx) {
+      const card = BUG_SPOTTER_CARDS[cardIdx];
+      const fb = document.getElementById(`bug-fb-${cardIdx}`);
+      const badge = document.getElementById(`bug-badge-${cardIdx}`);
+      fb.classList.remove('hidden');
+
+      if (optIdx === card.correct) {
+        diagnosedBugs[cardIdx] = true;
+        badge.textContent = '✓ Fixed';
+        badge.className = 'text-xs font-mono font-bold text-[#10B981]';
+        fb.className = 'text-[11px] p-2.5 rounded-lg bg-[#10B981]/15 border border-[#10B981]/30 text-[#10B981]';
+        fb.textContent = `✓ Spot on! ${card.explanation}`;
+      } else {
+        fb.className = 'text-[11px] p-2.5 rounded-lg bg-[#F43F5E]/15 border border-[#F43F5E]/30 text-[#F43F5E]';
+        fb.textContent = `✗ Not quite — look closely at the array/file logic and try again.`;
+      }
+      const count = diagnosedBugs.filter(Boolean).length;
+      document.getElementById('bug-spotter-score').textContent = `Diagnosed: ${count} / ${BUG_SPOTTER_CARDS.length}`;
+    }
+
+    // =========================================================================
+    // 7. TAB 4: PRACTICE CHALLENGES & AUTO-GRADER + 5-QUESTION QUIZ
+    // =========================================================================
+    const CHALLENGES = [
+      {
+        badge: 'Challenge 1 • 1D Array Sum & Over-R100',
+        title: 'Calculate Tuckshop Array Total & Count Items > R100',
+        desc: 'arrPrices[1..5] is populated with 5 product prices. Loop from 1 to iCount to calculate the sum in iTotal, count how many prices are strictly greater than 100 in iOver100, and display "Total: R" + IntToStr(iTotal) in lblOutput.Caption.',
+        specs: '• Compute iTotal := sum of arrPrices[1..iCount]\n• Compute iOver100 := count of elements > 100\n• Set lblOutput.Caption := \'Total: R\' + IntToStr(iTotal)',
+        hint: 'Initialize iTotal := 0; iOver100 := 0; then use for i := 1 to iCount do begin iTotal := iTotal + arrPrices[i]; if arrPrices[i] > 100 then Inc(iOver100); end;',
+        starter: `var
+  arrPrices : array[1..10] of Integer;
+  iCount, i, iTotal, iOver100 : Integer;
+begin
+  iCount := 5;
+  arrPrices[1] := 45;
+  arrPrices[2] := 120;
+  arrPrices[3] := 85;
+  arrPrices[4] := 150;
+  arrPrices[5] := 100;
+
+  // Calculate iTotal and iOver100 below:
+
+
+  lblOutput.Caption := 'Total: R' + IntToStr(iTotal);
+end;`,
+        solution: `var
+  arrPrices : array[1..10] of Integer;
+  iCount, i, iTotal, iOver100 : Integer;
+begin
+  iCount := 5;
+  arrPrices[1] := 45;
+  arrPrices[2] := 120;
+  arrPrices[3] := 85;
+  arrPrices[4] := 150;
+  arrPrices[5] := 100;
+
+  iTotal := 0;
+  iOver100 := 0;
+  for i := 1 to iCount do
+  begin
+    iTotal := iTotal + arrPrices[i];
+    if arrPrices[i] > 100 then
+      Inc(iOver100);
+  end;
+
+  lblOutput.Caption := 'Total: R' + IntToStr(iTotal);
+end;`,
+        tests: [
+          { check: (res) => res.vars.iTotal === 500 && res.vars.iOver100 === 2 && res.lblOutput === 'Total: R500', desc: 'iTotal = 500, iOver100 = 2 (120 & 150), lblOutput = "Total: R500"' }
+        ]
+      },
+      {
+        badge: 'Challenge 2 • Linear Search',
+        title: 'Early-Exit Linear Search for "Zinhle"',
+        desc: 'Use a WHILE loop with bFound : Boolean to search arrNames[1..5] for \'Zinhle\'. When found, set bFound := True so the loop exits immediately at her index i, and set lblOutput.Caption := IntToStr(i).',
+        specs: '• Search arrNames[1..iCount] for \'Zinhle\'\n• Stop at index i = 4 with bFound = True\n• Set lblOutput.Caption := IntToStr(i)',
+        hint: 'i := 1; bFound := False; while (i <= iCount) and (bFound = False) do if arrNames[i] = \'Zinhle\' then bFound := True else Inc(i);',
+        starter: `var
+  arrNames : array[1..10] of String;
+  iCount, i : Integer;
+  bFound : Boolean;
+begin
+  iCount := 5;
+  arrNames[1] := 'Thabo';
+  arrNames[2] := 'Anika';
+  arrNames[3] := 'Sipho';
+  arrNames[4] := 'Zinhle';
+  arrNames[5] := 'Liam';
+
+  // Write your WHILE linear search for 'Zinhle' below:
+
+
+  if bFound then
+    lblOutput.Caption := IntToStr(i)
+  else
+    lblOutput.Caption := 'Not Found';
+end;`,
+        solution: `var
+  arrNames : array[1..10] of String;
+  iCount, i : Integer;
+  bFound : Boolean;
+begin
+  iCount := 5;
+  arrNames[1] := 'Thabo';
+  arrNames[2] := 'Anika';
+  arrNames[3] := 'Sipho';
+  arrNames[4] := 'Zinhle';
+  arrNames[5] := 'Liam';
+
+  i := 1;
+  bFound := False;
+  while (i <= iCount) and (bFound = False) do
+  begin
+    if arrNames[i] = 'Zinhle' then
+      bFound := True
+    else
+      Inc(i);
+  end;
+
+  if bFound then
+    lblOutput.Caption := IntToStr(i)
+  else
+    lblOutput.Caption := 'Not Found';
+end;`,
+        tests: [
+          { check: (res) => res.vars.bFound === true && res.vars.i === 4 && res.lblOutput.trim() === '4', desc: 'Finds "Zinhle" at index i = 4 with bFound = True' }
+        ]
+      },
+      {
+        badge: 'Challenge 3 • Selection / Bubble Sort',
+        title: 'Sort arrScores[1..5] in Ascending Order',
+        desc: 'Sort arrScores[1..5] from lowest to highest (Ascending) using either Selection Sort or Bubble Sort with iTemp, then assign IntToStr(arrScores[1]) + \' to \' + IntToStr(arrScores[5]) to lblOutput.Caption.',
+        specs: '• Sort arrScores[1..5] ascending ([45, 62, 74, 88, 91])\n• Set lblOutput.Caption := \'45 to 91\'',
+        hint: 'for i := 1 to iCount - 1 do for j := i + 1 to iCount do if arrScores[j] < arrScores[i] then begin iTemp := arrScores[i]; arrScores[i] := arrScores[j]; arrScores[j] := iTemp; end;',
+        starter: `var
+  arrScores : array[1..10] of Integer;
+  iCount, i, j, iTemp : Integer;
+begin
+  iCount := 5;
+  arrScores[1] := 88;
+  arrScores[2] := 45;
+  arrScores[3] := 91;
+  arrScores[4] := 62;
+  arrScores[5] := 74;
+
+  // Sort arrScores[1..iCount] ascending below:
+
+
+  lblOutput.Caption := IntToStr(arrScores[1]) + ' to ' + IntToStr(arrScores[5]);
+end;`,
+        solution: `var
+  arrScores : array[1..10] of Integer;
+  iCount, i, j, iTemp : Integer;
+begin
+  iCount := 5;
+  arrScores[1] := 88;
+  arrScores[2] := 45;
+  arrScores[3] := 91;
+  arrScores[4] := 62;
+  arrScores[5] := 74;
+
+  for i := 1 to iCount - 1 do
+    for j := i + 1 to iCount do
+      if arrScores[j] < arrScores[i] then
+      begin
+        iTemp := arrScores[i];
+        arrScores[i] := arrScores[j];
+        arrScores[j] := iTemp;
+      end;
+
+  lblOutput.Caption := IntToStr(arrScores[1]) + ' to ' + IntToStr(arrScores[5]);
+end;`,
+        tests: [
+          {
+            check: (res) => {
+              const arr = res.arrays.find(a => a.name.toLowerCase() === 'arrscores');
+              return arr && arr.data[1] === 45 && arr.data[2] === 62 && arr.data[3] === 74 && arr.data[4] === 88 && arr.data[5] === 91 && res.lblOutput === '45 to 91';
+            },
+            desc: 'arrScores[1..5] = [45, 62, 74, 88, 91] & lblOutput = "45 to 91"'
+          }
+        ]
+      },
+      {
+        badge: 'Challenge 4 • TextFile Reader & Parser',
+        title: 'Parse marks.txt (Name#Mark) & Compute Average',
+        desc: 'Open "marks.txt" (which contains lines like Thabo#78), read every line using While not Eof(tFile), split each line at "#" into arrNames[iCount] and arrMarks[iCount], close the file with CloseFile(tFile), and display the class average formatted to 1 decimal place in lblOutput.Caption.',
+        specs: '• AssignFile(tFile, \'marks.txt\'); Reset(tFile);\n• Parse Name & Integer Mark into arrNames & arrMarks\n• Call CloseFile(tFile);\n• Set lblOutput.Caption := FloatToStrF(iSum / iCount, ffFixed, 8, 1);',
+        hint: 'Inside while not Eof(tFile) do begin Readln(tFile, sLine); iPos := Pos(\'#\', sLine); Inc(iCount); arrNames[iCount] := Copy(sLine, 1, iPos - 1); Delete(sLine, 1, iPos); arrMarks[iCount] := StrToInt(sLine); iSum := iSum + arrMarks[iCount]; end; CloseFile(tFile);',
+        starter: `var
+  tFile : TextFile;
+  arrNames : array[1..50] of String;
+  arrMarks : array[1..50] of Integer;
+  sLine : String;
+  iPos, iCount, iSum : Integer;
+begin
+  AssignFile(tFile, 'marks.txt');
+  Reset(tFile);
+  iCount := 0;
+  iSum := 0;
+
+  // Read & parse lines from tFile until Eof, then CloseFile:
+
+
+  lblOutput.Caption := FloatToStrF(iSum / iCount, ffFixed, 8, 1);
+end;`,
+        solution: `var
+  tFile : TextFile;
+  arrNames : array[1..50] of String;
+  arrMarks : array[1..50] of Integer;
+  sLine : String;
+  iPos, iCount, iSum : Integer;
+begin
+  AssignFile(tFile, 'marks.txt');
+  Reset(tFile);
+  iCount := 0;
+  iSum := 0;
+
+  while not Eof(tFile) do
+  begin
+    Readln(tFile, sLine);
+    iPos := Pos('#', sLine);
+    Inc(iCount);
+    arrNames[iCount] := Copy(sLine, 1, iPos - 1);
+    Delete(sLine, 1, iPos);
+    arrMarks[iCount] := StrToInt(sLine);
+    iSum := iSum + arrMarks[iCount];
+  end;
+
+  CloseFile(tFile);
+  lblOutput.Caption := FloatToStrF(iSum / iCount, ffFixed, 8, 1);
+end;`,
+        tests: [
+          {
+            vfs: { 'marks.txt': 'Thabo#78\nAnika#92\nSipho#65\nZinhle#84\nLiam#51' },
+            check: (res) => res.vars.iCount === 5 && res.lblOutput.trim() === '74.0' && res.unclosedFiles.length === 0,
+            desc: 'Parses all 5 records from marks.txt, closes file, Avg = "74.0"'
+          },
+          {
+            vfs: { 'marks.txt': 'Kabelo#80\nNaledi#90' },
+            check: (res) => res.vars.iCount === 2 && res.lblOutput.trim() === '85.0' && res.unclosedFiles.length === 0,
+            desc: 'Works dynamically on any file length (2 records -> "85.0")'
+          }
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. Which Delphi statement correctly opens an existing TextFile for reading from the first line?',
+        options: ['Rewrite(tFile);', 'Reset(tFile);', 'Append(tFile);', 'Readln(tFile);'],
+        correct: 1,
+        explanation: 'Reset(tFile) opens an existing file for reading from line 1. Rewrite overwrites it, and Append writes at the end.'
+      },
+      {
+        q: '2. Why is a WHILE loop preferred over a FOR loop when writing a Linear Search in Delphi?',
+        options: [
+          'FOR loops cannot access 1D arrays.',
+          'WHILE can use a Boolean flag (bFound) to stop immediately once the item is found.',
+          'WHILE loops automatically sort the array first.',
+          'FOR loops start at index 0.'
+        ],
+        correct: 1,
+        explanation: 'Using while (i <= iCount) and (bFound = False) stops searching as soon as the target is found, saving CPU cycles.'
+      },
+      {
+        q: '3. Given sLine := \'Anika#92\', what does Copy(sLine, 1, Pos(\'#\', sLine) - 1) return?',
+        options: ['\'Anika#\'', '\'Anika\'', '\'92\'', '\'#92\''],
+        correct: 1,
+        explanation: 'Pos(\'#\', sLine) is 6. Copying 6 - 1 = 5 characters from index 1 extracts \'Anika\'.'
+      },
+      {
+        q: '4. What happens if you call Reset(tFile) on a file that does NOT exist on disk?',
+        options: [
+          'Delphi automatically creates a blank file.',
+          'Eof(tFile) returns False.',
+          'A runtime I/O Error (File not found) crashes the program.',
+          'Nothing happens.'
+        ],
+        correct: 2,
+        explanation: 'Unlike Rewrite(), Reset() requires the file to exist. Always guard it with if FileExists(...) = False.'
+      },
+      {
+        q: '5. When sorting parallel arrays arrNames[1..N] and arrMarks[1..N] by mark, what must you do when two marks are swapped?',
+        options: [
+          'Only swap arrMarks; arrNames updates automatically.',
+          'Swap BOTH arrMarks[i] <-> arrMarks[j] AND arrNames[i] <-> arrNames[j].',
+          'Re-read the TextFile after every swap.',
+          'Delete the smaller element.'
+        ],
+        correct: 1,
+        explanation: 'Parallel arrays rely on matching indices—if you swap marks without swapping names, learners get the wrong marks!'
+      }
+    ];
+
+    let currentChallengeIdx = 0;
+    const completedChallenges = [false, false, false, false, false];
+    const challengeUserCodes = CHALLENGES.map(c => c.starter);
+    const quizSelections = new Array(QUIZ_QUESTIONS.length).fill(null);
+
+    function selectChallenge(idx) {
+      if (currentChallengeIdx < 4) {
+        challengeUserCodes[currentChallengeIdx] = document.getElementById('chal-code').value;
+      }
+      currentChallengeIdx = idx;
+
+      document.querySelectorAll('.chal-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('border-[#38BDF8]', 'bg-[#38BDF8]/10', 'ring-1', 'ring-[#38BDF8]');
+          btn.classList.remove('border-[#334155]', 'bg-[#111827]');
+        } else {
+          btn.classList.remove('border-[#38BDF8]', 'bg-[#38BDF8]/10', 'ring-1', 'ring-[#38BDF8]');
+          btn.classList.add('border-[#334155]', 'bg-[#111827]');
+        }
+      });
+
+      const codingPanel = document.getElementById('coding-challenge-panel');
+      const quizPanel = document.getElementById('quiz-challenge-panel');
+
+      if (idx === 4) {
+        codingPanel.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        renderQuizQuestions();
+        return;
+      }
+
+      quizPanel.classList.add('hidden');
+      codingPanel.classList.remove('hidden');
+
+      const ch = CHALLENGES[idx];
+      document.getElementById('chal-badge').textContent = ch.badge;
+      document.getElementById('chal-title').textContent = ch.title;
+      document.getElementById('chal-desc').textContent = ch.desc;
+      document.getElementById('chal-specs').textContent = ch.specs;
+      document.getElementById('chal-hint-box').textContent = ch.hint;
+      document.getElementById('chal-hint-box').classList.add('hidden');
+      document.getElementById('chal-results').innerHTML = `<div class="text-slate-400 italic">Click "Submit &amp; Verify Code" to run automated test cases.</div>`;
+
+      const ta = document.getElementById('chal-code');
+      ta.value = challengeUserCodes[idx];
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function toggleChallengeHint() {
+      document.getElementById('chal-hint-box').classList.toggle('hidden');
+    }
+
+    function loadChallengeSolution() {
+      const ch = CHALLENGES[currentChallengeIdx];
+      const ta = document.getElementById('chal-code');
+      ta.value = ch.solution;
+      challengeUserCodes[currentChallengeIdx] = ch.solution;
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function resetChallengeCode() {
+      const ch = CHALLENGES[currentChallengeIdx];
+      const ta = document.getElementById('chal-code');
+      ta.value = ch.starter;
+      challengeUserCodes[currentChallengeIdx] = ch.starter;
+      syncEditor(ta, document.getElementById('chal-highlight'), document.getElementById('chal-lines'));
+    }
+
+    function gradeCurrentChallenge() {
+      const idx = currentChallengeIdx;
+      const ch = CHALLENGES[idx];
+      const code = document.getElementById('chal-code').value;
+      challengeUserCodes[idx] = code;
+
+      const resultsEl = document.getElementById('chal-results');
+      let allPassed = true;
+      const rows = [];
+
+      for (const tc of ch.tests) {
+        const testVfs = tc.vfs ? { ...tc.vfs } : { ...DEFAULT_VFS };
+        const execRes = executeDelphi(code, { edtInput: tc.input1 || '', inputQueue: [], vfs: testVfs });
+        if (!execRes.success) {
+          allPassed = false;
+          rows.push(`<div class="p-2.5 rounded-lg bg-[#F43F5E]/15 border border-[#F43F5E]/30 text-[#F43F5E] font-semibold">✗ [${execRes.errorKind}] ${escapeHtml(execRes.error)}</div>`);
+          break;
+        }
+        const passed = Boolean(tc.check(execRes));
+        if (!passed) allPassed = false;
+        rows.push(`
+          <div class="p-2.5 rounded-lg border flex items-center justify-between gap-2 ${passed ? 'bg-[#10B981]/10 border-[#10B981]/30 text-[#10B981]' : 'bg-[#F43F5E]/10 border-[#F43F5E]/30 text-[#F43F5E]'}">
+            <span>${passed ? '✓' : '✗'} ${escapeHtml(tc.desc)}</span>
+            <span class="font-mono text-[11px]">Got: "${escapeHtml(execRes.lblOutput)}"</span>
+          </div>
+        `);
+      }
+
+      if (allPassed) {
+        completedChallenges[idx] = true;
+        updateXpAndProgress();
+        rows.unshift(`<div class="p-3 rounded-xl bg-[#10B981] text-[#0B1120] font-extrabold text-center">🎉 All Test Cases Passed! +100 XP Earned!</div>`);
+      }
+
+      resultsEl.innerHTML = rows.join('');
+    }
+
+    function renderQuizQuestions() {
+      const container = document.getElementById('quiz-questions-container');
+      container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="p-4 rounded-xl bg-[#0B1120] border border-[#334155] space-y-3">
+          <div class="font-semibold text-xs sm:text-sm text-white leading-relaxed">${escapeHtml(item.q)}</div>
+          <div class="space-y-1.5">
+            ${item.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-2 rounded-lg border border-[#334155] hover:bg-[#1E293B] cursor-pointer text-xs text-slate-200">
+                <input type="radio" name="quiz-q-${qIdx}" value="${oIdx}" ${quizSelections[qIdx] === oIdx ? 'checked' : ''} onchange="quizSelections[${qIdx}] = ${oIdx}" class="accent-[#10B981]" />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="quiz-exp-${qIdx}" class="hidden text-xs p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, qIdx) => {
+        const expEl = document.getElementById(`quiz-exp-${qIdx}`);
+        expEl.classList.remove('hidden');
+        if (quizSelections[qIdx] === item.correct) {
+          score++;
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30';
+          expEl.textContent = `✓ Correct! ${item.explanation}`;
+        } else {
+          expEl.className = 'text-xs p-2.5 rounded-lg bg-[#F43F5E]/15 text-[#F43F5E] border border-[#F43F5E]/30';
+          expEl.textContent = `✗ Incorrect. ${item.explanation}`;
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      if (score === QUIZ_QUESTIONS.length) {
+        completedChallenges[4] = true;
+        updateXpAndProgress();
+        fb.className = 'p-4 rounded-xl bg-[#10B981]/15 border border-[#10B981]/30 text-[#10B981] text-sm font-bold';
+        fb.textContent = `🎉 5 / 5! +100 XP Earned! You have mastered CAPS Grade 10 Arrays & TextFiles!`;
+      } else {
+        fb.className = 'p-4 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/30 text-[#F59E0B] text-sm font-bold';
+        fb.textContent = `You scored ${score} / ${QUIZ_QUESTIONS.length}. Review the explanations above and try for 5/5!`;
+      }
+    }
+
+    function updateXpAndProgress() {
+      const count = completedChallenges.filter(Boolean).length;
+      const xp = count * 100;
+      document.getElementById('xp-points').textContent = xp;
+      document.getElementById('tasks-done').textContent = `${count}/5`;
+      document.getElementById('rank-badge').textContent = `L${count + 1}`;
+      document.getElementById('practice-summary-pill').textContent = `${count} / 5 Completed (${xp} XP)`;
+
+      completedChallenges.forEach((done, i) => {
+        const st = document.getElementById(`chal-status-${i}`);
+        if (done) {
+          st.textContent = '✓';
+          st.className = 'text-xs font-extrabold text-[#10B981]';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. SYNTAX HIGHLIGHTER & NAVIGATION HELPERS
+    // =========================================================================
+    function highlightDelphiHTML(code) {
+      const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const pattern = /(\/\/[^\n]*|\{[\s\S]*?\}|'(?:''|[^'])*'|\b(?:const|var|begin|end|if|then|else|case|of|for|to|downto|do|while|repeat|until|array|and|or|not|div|mod|in|True|False)\b|\b(?:Integer|Real|Double|String|Char|Boolean|Byte|TextFile)\b|\b(?:ShowMessage|Writeln|Readln|AssignFile|Reset|Rewrite|Append|CloseFile|FileExists|Eof|Pos|Copy|Delete|Length|UpperCase|LowerCase|UpCase|StrToInt|IntToStr|StrToFloat|FloatToStr|FloatToStrF|BoolToStr|Inc|Dec|Round|Trunc|Random|RandomRange|InputBox|Exit)\b|\b\d+(?:\.\d+)?\b|:=|<>|<=|>=|\.\.)/gi;
+
+      return escaped.replace(pattern, (match) => {
+        if (match.startsWith('//') || match.startsWith('{')) return `<span class="tok-com">${match}</span>`;
+        if (match.startsWith("'")) return `<span class="tok-str">${match}</span>`;
+        if (/^(const|var|begin|end|if|then|else|case|of|for|to|downto|do|while|repeat|until|array|and|or|not|div|mod|in|true|false)$/i.test(match)) return `<span class="tok-kw">${match}</span>`;
+        if (/^(integer|real|double|string|char|boolean|byte|textfile)$/i.test(match)) return `<span class="tok-type">${match}</span>`;
+        if (/^(showmessage|writeln|readln|assignfile|reset|rewrite|append|closefile|fileexists|eof|pos|copy|delete|length|uppercase|lowercase|upcase|strtoint|inttostr|strtofloat|floattostr|floattostrf|booltostr|inc|dec|round|trunc|random|randomrange|inputbox|exit)$/i.test(match)) return `<span class="tok-func">${match}</span>`;
+        if (/^\d/.test(match)) return `<span class="tok-num">${match}</span>`;
+        return `<span class="tok-op">${match}</span>`;
+      }) + (code.endsWith('\n') ? ' ' : '');
+    }
+
+    function syncEditor(textareaEl, highlightEl, linesEl) {
+      const val = textareaEl.value;
+      highlightEl.innerHTML = highlightDelphiHTML(val);
+      const lineCount = val.split('\n').length;
+      linesEl.innerHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+    }
+
+    function setupEditorBindings(textareaId, highlightId, linesId, onRunShortcut = null) {
+      const ta = document.getElementById(textareaId);
+      const hl = document.getElementById(highlightId);
+      const ln = document.getElementById(linesId);
+
+      ta.addEventListener('input', () => syncEditor(ta, hl, ln));
+      ta.addEventListener('scroll', () => {
+        hl.scrollTop = ta.scrollTop;
+        hl.scrollLeft = ta.scrollLeft;
+        ln.scrollTop = ta.scrollTop;
+      });
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          ta.value = ta.value.substring(0, start) + '  ' + ta.value.substring(end);
+          ta.selectionStart = ta.selectionEnd = start + 2;
+          syncEditor(ta, hl, ln);
+        } else if (e.key === 'F9' && onRunShortcut) {
+          e.preventDefault();
+          onRunShortcut();
+        }
+      });
+    }
+
+    function switchMainTab(tabId) {
+      document.querySelectorAll('.main-tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.main-nav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#1E293B]', 'text-[#38BDF8]', 'shadow-sm');
+        btn.classList.add('text-slate-400');
+      });
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-[#1E293B]', 'text-[#38BDF8]', 'shadow-sm');
+        activeNav.classList.remove('text-slate-400');
+      }
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#38BDF8]', 'text-[#0B1120]');
+        btn.classList.add('bg-[#1E293B]', 'text-slate-300');
+      });
+      const activeMNav = document.getElementById(`mnav-${tabId}`);
+      if (activeMNav) {
+        activeMNav.classList.add('bg-[#38BDF8]', 'text-[#0B1120]');
+        activeMNav.classList.remove('bg-[#1E293B]', 'text-slate-300');
+      }
+    }
+
+    function switchTheorySub(subId) {
+      document.querySelectorAll('.subtheory-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`subpanel-${subId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.sub-theory-btn').forEach(btn => {
+        btn.classList.remove('bg-[#38BDF8]', 'text-[#0B1120]', 'shadow');
+        btn.classList.add('bg-[#0B1120]', 'text-slate-300', 'border', 'border-[#334155]');
+      });
+      const activeSub = document.getElementById(`subbtn-${subId}`);
+      if (activeSub) {
+        activeSub.classList.add('bg-[#38BDF8]', 'text-[#0B1120]', 'shadow');
+        activeSub.classList.remove('bg-[#0B1120]', 'text-slate-300', 'border', 'border-[#334155]');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      setupEditorBindings('sandbox-code', 'sandbox-highlight', 'sandbox-lines', runSandboxCode);
+      setupEditorBindings('chal-code', 'chal-highlight', 'chal-lines', gradeCurrentChallenge);
+
+      refreshVfsUI();
+      initVizArray();
+      loadTraceScenario();
+      renderBugSpotter();
+      selectChallenge(0);
+
+      // Preload first sample program
+      const firstSample = SAMPLE_PROGRAMS.arrayBasics;
+      const sandboxTa = document.getElementById('sandbox-code');
+      sandboxTa.value = firstSample.code;
+      syncEditor(sandboxTa, document.getElementById('sandbox-highlight'), document.getElementById('sandbox-lines'));
+
+      switchTheorySub('arrays');
+      switchMainTab('theory');
+    });
+  </script>
+</body>
+</html>
